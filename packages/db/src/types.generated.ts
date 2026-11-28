@@ -25588,17 +25588,20 @@ export type Database = {
       merchant_application_session_activity: {
         Row: {
           last_activity_at: string;
+          merchant_started_at: string | null;
           session_id: string;
           user_id: string;
         };
         ComputedFields: never;
         Insert: {
           last_activity_at: string;
+          merchant_started_at?: string | null;
           session_id: string;
           user_id: string;
         };
         Update: {
           last_activity_at?: string;
+          merchant_started_at?: string | null;
           session_id?: string;
           user_id?: string;
         };
@@ -69267,6 +69270,16 @@ export type Database = {
         Args: { p_check_in: string; p_check_out: string };
         Returns: undefined;
       };
+      fn_stay_guest_can_cancel: {
+        Args: {
+          p_pct: number;
+          p_stay: Omit<
+            Database['public']['Tables']['stay']['Row'],
+            Database['public']['Tables']['stay']['ComputedFields']
+          >;
+        };
+        Returns: string;
+      };
       fn_stay_last_try: { Args: { p_stay_id: string }; Returns: string };
       fn_stay_occupies: { Args: { p_hold_expires_at: string; p_status: string }; Returns: boolean };
       fn_stay_payment_status: { Args: { p_stay_id: string }; Returns: string };
@@ -78443,6 +78456,8 @@ export type Database = {
         };
       };
       rpc_stay_confirmation_sent: { Args: { p_stay_id: string }; Returns: boolean };
+      rpc_stay_guest_cancel: { Args: { p_reason?: string; p_stay_id: string }; Returns: Json };
+      rpc_stay_guest_cancel_quote: { Args: { p_stay_id: string }; Returns: Json };
       rpc_stay_guest_guide: { Args: { p_stay_id: string }; Returns: Json };
       rpc_stay_guest_guide_asset_sign: { Args: { p_id: string; p_stay_id: string }; Returns: Json };
       rpc_stay_guest_stays: { Args: { p_limit?: number }; Returns: Json };
