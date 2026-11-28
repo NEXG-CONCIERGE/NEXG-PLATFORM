@@ -17,12 +17,13 @@ export function MerchantAuthBoundary({
   merchantId,
   actorId,
   access,
-  isAnonymous = false,
 }: {
   children: React.ReactNode;
   merchantId: string;
   actorId: string;
   access: MerchantWorkspaceAccess;
+  /* Accepted, no longer used: since 20270346000100 an anonymous applicant's
+     activity counts too, so the idle limit follows their typing. */
   isAnonymous?: boolean;
 }) {
   const expiresAt = access.expires_at;
@@ -155,30 +156,26 @@ export function MerchantAuthBoundary({
     document.addEventListener('visibilitychange', refresh);
     // Reading counts too: scrolling the long agreement or DPA text (scroll
     // events do not bubble, so listen in the capture phase).
-    if (!isAnonymous) {
-      window.addEventListener('pointerdown', activity, { passive: true });
-      window.addEventListener('keydown', activity);
-      window.addEventListener('wheel', activity, { passive: true });
-      window.addEventListener('touchmove', activity, { passive: true });
-      document.addEventListener('scroll', activity, { passive: true, capture: true });
-    }
+    window.addEventListener('pointerdown', activity, { passive: true });
+    window.addEventListener('keydown', activity);
+    window.addEventListener('wheel', activity, { passive: true });
+    window.addEventListener('touchmove', activity, { passive: true });
+    document.addEventListener('scroll', activity, { passive: true, capture: true });
     return () => {
       active = false;
       unsubscribeActor();
       watcher?.stop();
       window.removeEventListener('focus', refresh);
       document.removeEventListener('visibilitychange', refresh);
-      if (!isAnonymous) {
-        window.removeEventListener('pointerdown', activity);
-        window.removeEventListener('keydown', activity);
-        window.removeEventListener('wheel', activity);
-        window.removeEventListener('touchmove', activity);
-        document.removeEventListener('scroll', activity, { capture: true });
-      }
+      window.removeEventListener('pointerdown', activity);
+      window.removeEventListener('keydown', activity);
+      window.removeEventListener('wheel', activity);
+      window.removeEventListener('touchmove', activity);
+      document.removeEventListener('scroll', activity, { capture: true });
       if (expiryTimer) clearTimeout(expiryTimer);
       if (warningTimer) clearTimeout(warningTimer);
     };
-  }, [router, merchantId, actorId, expiresAt, access, isAnonymous]);
+  }, [router, merchantId, actorId, expiresAt, access]);
   if (ended) return <p role="status">Your session has ended. Returning to sign in.</p>;
   return (
     <>
