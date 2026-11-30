@@ -139,8 +139,7 @@ async function staffSessionMiddleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
   const isSignIn = pathname.startsWith('/sign-in');
   const isReviewApi = pathname === '/api/merchant-applications/review';
-  const isWorkspace =
-    pathname === '/accounting/workspace' || pathname.startsWith('/accounting/workspace/');
+  const isWorkspace = /^\/accounting\/(?:workspace|example-workspace)(?:\/|$)/u.test(pathname);
   const redirected = (destination: URL) => {
     const result = NextResponse.redirect(destination);
     response.cookies.getAll().forEach((cookie) => result.cookies.set(cookie));
@@ -287,6 +286,7 @@ async function staffSessionMiddleware(request: NextRequest) {
 export const config = {
   matcher: [
     '/accounting/workspace/:path*',
+    '/accounting/example-workspace/:path*',
     '/((?!_next/static|_next/image|favicon.ico|.*\.(?:svg|png|jpg|jpeg|gif|webp)$).*)',
   ],
 };
