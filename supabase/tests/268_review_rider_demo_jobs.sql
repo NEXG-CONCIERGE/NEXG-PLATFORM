@@ -72,9 +72,9 @@ select is(
     where rider_id = 'c2680000-0000-4000-8000-000000000031'), 0,
   'the rider search never sees the review rider');
 select throws_ok(
-  $$insert into public.rider (user_id, first_name, last_name, phone, city_id, vehicle, plate_no, is_review)
+  $$insert into public.rider (user_id, first_name, last_name, phone, city_id, vehicle, plate_no, status, activated_at, is_review)
     values ('c2680000-0000-4000-8000-000000000003', '[Second]', '[Review]', '+254700026823',
-            (select v::uuid from t where k = 'nbo'), 'motorbike', '[P2]', true)$$,
+            (select v::uuid from t where k = 'nbo'), 'motorbike', '[P2]', 'active', now(), true)$$,
   '23505', null, 'one review rider per city');
 
 select is((public.cron_review_rider_demo() ->> 'offered')::int, 0, 'offline: no demo');
@@ -116,6 +116,9 @@ select is((dispatch.rpc_offer_respond(current_setting('t.offer')::uuid, true) ->
   'the reviewer accepts it');
 reset role;
 select set_config('request.jwt.claims', '', true);
+
+-- This demo's situation may have the shop still preparing (20270350000200): play the shop.
+update public.order set stage = 'ready', ready_at = now() where id = pg_temp.demo() and stage = 'preparing';
 
 -- The review shop timer leaves it alone, however long it waits.
 update public.order_event set at = at - interval '10 minutes' where order_id = pg_temp.demo();

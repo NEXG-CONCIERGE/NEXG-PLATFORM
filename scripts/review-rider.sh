@@ -3,7 +3,9 @@
 # The review rider's login on production, for Apple's and Google's reviewers
 # (see scripts/review-rider.sql).
 #
-# Run it after migration 20270350000100 is on the live database.
+# Run it after migrations 20270350000100 and 20270350000200 are on the live
+# database. --remove takes the two logins away; the hidden demo shop and its
+# demo orders stay, as order history.
 #
 #   bash scripts/review-rider.sh           # make it, or set a new password
 #   bash scripts/review-rider.sh --remove  # take it away again
@@ -20,6 +22,7 @@ if [ "${1:-}" = "--remove" ]; then
   bash scripts/query-production.sh <<'SQL'
 \set ON_ERROR_STOP on
 begin;
+delete from rider_message   where id::text like 'a7a7a7a7-4444-%';
 delete from rider           where id::text like 'a7a7a7a7-3333-%';
 delete from auth.identities where user_id::text like 'a7a7a7a7-0000-%';
 delete from auth.users      where id::text like 'a7a7a7a7-0000-%';
@@ -50,13 +53,11 @@ bash scripts/query-production.sh -v pw="$PW" < scripts/review-rider.sql
 
 cat <<'MSG'
 
-The NexG Rider app now signs in with:
+The NexG Rider app now signs in with (the password you just typed):
 
-  review.rider@nexgapp.com   (the password you just typed)
+  review.rider@nexgapp.com       go online for demo deliveries near you
+  review.applicant@nexgapp.com   the sign-up screens, part-way through
 
-Give it to Apple and Google in the review notes, beside the customer review
-account. Once signed in, tap Go online: within 15 seconds a demo delivery at
-a review shop is offered. Accept it, then: at the shop, picked up, arriving,
-delivered (take any photo as proof). A new one is offered 30 seconds after
-each delivery, decline or timeout. Go offline to stop them.
+Put both in the review notes (docs/review-merchants/RIDER_REVIEWER_GUIDE.md
+says how). Pay in the demos needs a current rider rate card, as real pay does.
 MSG

@@ -1,13 +1,21 @@
--- The review rider: one Rider app login for Apple's and Google's reviewers.
+-- The Rider app's review accounts, for Apple's and Google's reviewers.
 --
--- While this rider is online in the Rider app, it is offered demo deliveries
--- at a review shop, which the reviewer accepts and walks step by step
--- (20270350000100_review_rider_demo_jobs.sql). The rider search never offers
--- it a real order (rider.is_review), and its pay for test orders is test pay.
--- Needs that migration first: it adds rider.is_review.
+--   review.rider@nexgapp.com      an active rider. While online it is offered
+--                                 demo deliveries near wherever the phone is,
+--                                 one situation in turn, which the reviewer
+--                                 walks step by step.
+--   review.applicant@nexgapp.com  a rider part-way through applying, to walk
+--                                 the sign-up screens. Never approved.
 --
--- The password is supplied by whoever runs this, as a psql variable. It is
--- not in this file and not in the repository.
+-- And the demo shop, NexG Demo Kitchen: a test tenant, hidden from Explore,
+-- whose branch the demo deliveries move near the reviewer.
+--
+-- Needs migrations 20270350000100 and 20270350000200 first. The rider search
+-- never offers a review account a real order (rider.is_review), and their pay
+-- is test pay.
+--
+-- The password is supplied by whoever runs this, as a psql variable, and is
+-- the same for both logins. It is not in this file or the repository.
 --
 --   bash scripts/review-rider.sh
 --   bash scripts/review-rider.sh --remove
@@ -34,6 +42,13 @@ values
    crypt(:'pw', gen_salt('bf')), now(), now(), now(),
    '{"provider":"email","providers":["email"]}'::jsonb,
    '{"full_name":"NexG Rider"}'::jsonb,
+   '', '', '', '', '', '', '', ''),
+  ('00000000-0000-0000-0000-000000000000',
+   'a7a7a7a7-0000-4000-8000-000000000002',
+   'authenticated', 'authenticated', 'review.applicant@nexgapp.com',
+   crypt(:'pw', gen_salt('bf')), now(), now(), now(),
+   '{"provider":"email","providers":["email"]}'::jsonb,
+   '{"full_name":"NexG Applicant"}'::jsonb,
    '', '', '', '', '', '', '', '')
 on conflict (id) do update
   set encrypted_password = excluded.encrypted_password,
@@ -49,11 +64,31 @@ select
   jsonb_build_object('sub', u.id::text, 'email', u.email, 'email_verified', true),
   'email', now(), now(), now()
 from auth.users u
-where u.id = 'a7a7a7a7-0000-4000-8000-000000000001'
+where u.id in ('a7a7a7a7-0000-4000-8000-000000000001', 'a7a7a7a7-0000-4000-8000-000000000002')
 on conflict (provider, provider_id) do nothing;
 
-/* Active, on a motorbike, in Nairobi, where the review shops are. The name is
-   what the reviewer sees on the order: "NexG Rider". */
+/* The demo shop: a test tenant, hidden from Explore, so no customer and no
+   consumer-app reviewer ever sees it. The demos move its branch. */
+insert into merchant (
+  id, trading_name, legal_name, contact_name, contact_phone, contact_email,
+  category, city_id, status, submitted_at, went_live_at,
+  accepting_orders, explore_visible, accepts_test_payments)
+select
+  'a7a7a7a7-1111-4000-8000-000000000001',
+  'NexG Demo Kitchen', 'NexG Demo Kitchen', 'NexG', '+254700000178', 'demo.kitchen@nexgapp.com',
+  'restaurant', c.id, 'live', now(), now(), true, false, true
+from city c where c.slug = 'nairobi'
+on conflict (id) do update
+  set status = 'live', explore_visible = false, accepts_test_payments = true;
+
+insert into merchant_branch (
+  id, merchant_id, name, address_text, latitude, longitude, is_primary, source)
+values (
+  'a7a7a7a7-2222-4000-8000-000000000001', 'a7a7a7a7-1111-4000-8000-000000000001',
+  'Demo kitchen', 'Demo address', -1.2676, 36.8108, true, 'manual')
+on conflict (id) do nothing;
+
+/* Active, on a motorbike, in Nairobi. The name is what the reviewer sees. */
 insert into rider (
   id, user_id, first_name, last_name, phone,
   city_id, vehicle, plate_no, status, submitted_at, activated_at, is_review)
@@ -67,8 +102,29 @@ on conflict (id) do update
   set status = 'active', activated_at = coalesce(rider.activated_at, now()),
       offboarded_at = null, is_review = true;
 
+/* The applicant: has started, has not submitted. */
+insert into rider (
+  id, user_id, first_name, last_name, phone,
+  city_id, vehicle, plate_no, status, is_review)
+select
+  'a7a7a7a7-3333-4000-8000-000000000002',
+  'a7a7a7a7-0000-4000-8000-000000000002',
+  'NexG', 'Applicant', '+254700000179',
+  c.id, 'motorbike', 'KDR 179R', 'applied', true
+from city c where c.slug = 'nairobi'
+on conflict (id) do update
+  set status = 'applied', submitted_at = null, offboarded_at = null, is_review = true;
+
+/* A message waiting in Notifications. */
+insert into rider_message (id, rider_id, direction, channel, subject, body)
+values ('a7a7a7a7-4444-4000-8000-000000000001', 'a7a7a7a7-3333-4000-8000-000000000001',
+        'out', 'in_app', 'Welcome to NexG Rider',
+        'This is the review account. Go online to get demo deliveries near you; each one shows a different situation riders meet. Nothing here is a real order or real money.')
+on conflict (id) do nothing;
+
 commit;
 
 select u.email, r.first_name || ' ' || r.last_name as rider, r.status, r.is_review
   from auth.users u join rider r on r.user_id = u.id
- where u.id = 'a7a7a7a7-0000-4000-8000-000000000001';
+ where u.id::text like 'a7a7a7a7-0000-%'
+ order by u.email;
