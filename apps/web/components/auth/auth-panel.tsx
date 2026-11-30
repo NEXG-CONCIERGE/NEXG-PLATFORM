@@ -9,7 +9,7 @@ import * as React from 'react';
 
 import { type AuthResult, createAccount, signIn } from '@/app/(customer)/sign-in/actions';
 import { goTo } from '@/components/auth/password-recovery';
-import { PORTALS, type Portal } from '@/lib/auth-portals';
+import { PORTALS, SIGN_IN_EMAIL_KEY, emailCodeHref, type Portal } from '@/lib/auth-portals';
 import { DATA_PROTECTION_POLICY_URL, NEW_TAB } from '@/lib/legal-documents';
 
 /* Only the Create account tab asks for a phone number, so its field (and
@@ -116,6 +116,17 @@ export function AuthPanel({
 
   const forgotHref =
     portal === 'customer' ? '/forgot-password' : `/forgot-password?portal=${portal}`;
+  const codeHref = emailCodeHref(portal, next);
+  const formRef = React.useRef<HTMLFormElement>(null);
+  /* Carry the typed email to the code page without putting it in the URL. */
+  const rememberEmail = () => {
+    const typed = formRef.current?.querySelector<HTMLInputElement>('input[name="email"]')?.value;
+    try {
+      if (typed) window.sessionStorage.setItem(SIGN_IN_EMAIL_KEY, typed.trim());
+    } catch {
+      /* storage blocked: the visitor types it again */
+    }
+  };
 
   return (
     <div className="w-full max-w-md">
@@ -166,6 +177,12 @@ export function AuthPanel({
                 Open the email and choose <strong>Set your password</strong>, then sign in here.
               </li>
               <li>Not there after a few minutes? Check spam or Promotions. The link works once.</li>
+              {emailOtpEnabled ? (
+                <li>
+                  Link expired or already used? Choose <strong>Sign in with an email code</strong>{' '}
+                  below.
+                </li>
+              ) : null}
             </ul>
           </div>
         ) : null}
@@ -185,7 +202,7 @@ export function AuthPanel({
 
         {tab === 'signin' && social ? <div className="mt-6">{social}</div> : null}
 
-        <form method="post" onSubmit={submit} className="mt-6">
+        <form ref={formRef} method="post" onSubmit={submit} className="mt-6">
           {tab === 'create' && (
             <div className="mb-4 grid gap-4 sm:grid-cols-2">
               <Input
@@ -238,10 +255,11 @@ export function AuthPanel({
               >
                 Forgot password?
               </Link>
-              {portal === 'merchant' && emailOtpEnabled ? (
+              {emailOtpEnabled ? (
                 <Link
                   prefetch={false}
-                  href="/merchants/sign-in/email"
+                  href={codeHref}
+                  onClick={rememberEmail}
                   className="text-ink tap-area inline-block text-sm font-bold underline underline-offset-4"
                 >
                   Sign in with an email code
@@ -249,6 +267,27 @@ export function AuthPanel({
               ) : null}
             </div>
           )}
+
+          {tab === 'signin' && error?.includes('do not match') && emailOtpEnabled ? (
+            <div
+              role="note"
+              className="bg-gold-soft border-gold text-ink mt-4 rounded-xl border-l-4 p-4 text-sm leading-6"
+            >
+              <p className="font-extrabold">Never set a password, or forgot it?</p>
+              <p className="mt-1">
+                If you signed up through an application form, your account may not have a password
+                yet. Get a one-time code by email instead.
+              </p>
+              <Link
+                prefetch={false}
+                href={codeHref}
+                onClick={rememberEmail}
+                className="text-ink mt-2 inline-block font-extrabold underline underline-offset-4"
+              >
+                Email me a sign-in code
+              </Link>
+            </div>
+          ) : null}
 
           {tab === 'create' && (
             <div className="mt-4">

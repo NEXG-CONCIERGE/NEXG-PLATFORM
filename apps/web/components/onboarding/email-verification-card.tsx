@@ -13,6 +13,9 @@ type EmailVerificationCardProps = {
   preview?: boolean;
   /** The small label above the heading. */
   eyebrow?: string;
+  title?: string;
+  /** The line in the footer band. */
+  footnote?: string;
   submitLabel?: string;
   descriptionPrefix?: string;
   resendNotice?: string;
@@ -30,6 +33,8 @@ export function EmailVerificationCard({
   email,
   preview = false,
   eyebrow = 'Merchant onboarding',
+  title = 'Verify your email',
+  footnote = 'Once verified, you can continue setting up your merchant workspace.',
   submitLabel = 'Verify email',
   descriptionPrefix,
   resendNotice = 'A new code has been sent to your email.',
@@ -136,7 +141,7 @@ export function EmailVerificationCard({
           {eyebrow}
         </p>
         <h1 className="text-ink mt-1 text-center text-[24px] font-extrabold leading-tight tracking-tight sm:text-[26px]">
-          Verify your email
+          {title}
         </h1>
         <CardDescription className="mt-2 text-center text-[15px] leading-6">
           {descriptionPrefix ??
@@ -270,7 +275,7 @@ export function EmailVerificationCard({
       </CardContent>
       <div className="border-border bg-gold-soft/60 text-muted flex items-start gap-2 border-t px-6 py-4 text-xs leading-5 sm:px-8">
         <ShieldCheck className="text-gold-text mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
-        <span>Once verified, you can continue setting up your merchant workspace.</span>
+        <span>{footnote}</span>
       </div>
     </Card>
   );

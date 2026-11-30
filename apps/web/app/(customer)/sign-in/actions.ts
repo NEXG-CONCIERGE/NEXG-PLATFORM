@@ -83,11 +83,28 @@ async function merchantLanding(
 
 /** The email code is verified first; this action accepts no identity from the browser. */
 export async function finishMerchantEmailSignIn(): Promise<AuthResult> {
+  return finishEmailCodeSignIn('merchant');
+}
+
+/**
+ * Where an email-code sign-in lands, for any portal. The browser verified
+ * the code with Supabase; this only reads the session that left behind.
+ * Accounts made through the rider, host and business forms often have no
+ * password, so this is their way back in.
+ */
+export async function finishEmailCodeSignIn(
+  portalValue: unknown,
+  nextValue?: unknown,
+): Promise<AuthResult> {
   const supabase = createClient();
   const { data, error } = await supabase.auth.getUser();
   if (error || !data.user || data.user.is_anonymous || !data.user.email_confirmed_at)
     return { ok: false, message: 'We could not confirm your sign-in. Try again shortly.' };
-  return merchantLanding(supabase);
+  const portal = isPortal(portalValue) ? portalValue : 'customer';
+  const next = safeNext(nextValue);
+  if (portal === 'merchant') return merchantLanding(supabase, next);
+  const home = await partnerHome(supabase);
+  return { ok: true, message: 'Signed in.', redirectTo: landingFor(portal, home, next) };
 }
 
 function portalOf(value: FormDataEntryValue | null): Portal {
