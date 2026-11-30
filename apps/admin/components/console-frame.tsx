@@ -453,7 +453,14 @@ function GroupBody({
                       active ? 'bg-gold' : 'bg-white/40',
                     )}
                   />
-                  <span className="min-w-0 truncate">{item.label}</span>
+                  <span
+                    className={cn(
+                      'min-w-0',
+                      group.key === 'accounting' ? 'py-1 leading-tight' : 'truncate',
+                    )}
+                  >
+                    {item.label}
+                  </span>
                 </Link>
               </li>
             );

@@ -50,6 +50,7 @@ export function ConsoleShell({
     staff.modules.flatMap((m) => (m.level === 'full' ? [m.key, `${m.key}:full`] : [m.key])),
   );
   if (staff.accountingAccess) available.add('finance:company-wide');
+  if (staff.accountingAccess === 'full') available.add('finance:company-wide:full');
   const nav = navFor(available);
   const collapsed = cookies().get('console_rail')?.value === 'collapsed';
 

@@ -1,3 +1,5 @@
+import { accountingSections } from './accounting-sections';
+
 /**
  * The console's navigation, grouped the way the admin portal designs group
  * it: Overview, then one group per part of the business, each with the
@@ -186,9 +188,12 @@ export const CONSOLE_NAV: NavGroup[] = [
     key: 'accounting',
     label: 'Accounting',
     icon: 'accounting',
-    href: '/accounting',
-    module: 'finance:company-wide',
-    items: [],
+    items: accountingSections.map(({ tab, label, fullOnly }) => ({
+      label,
+      href: tab === 'overview' ? '/accounting' : '/accounting?tab=' + tab,
+      module: fullOnly ? 'finance:company-wide:full' : 'finance:company-wide',
+      home: tab === 'overview',
+    })),
   },
   {
     key: 'finance',

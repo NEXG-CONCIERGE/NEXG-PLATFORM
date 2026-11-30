@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 
 import { accountingAccessFor } from './accounting-access';
 import { proxyAccounting } from './accounting-proxy';
-import { navFor } from './console-nav';
+import { activeHref, navFor } from './console-nav';
 
 const admin = 'https://admin.example';
 const session = { token: 'user-session', access: 'full' } as const;
@@ -32,11 +32,30 @@ describe('Accounting access', () => {
     ).toBe('view');
   });
 
-  it('places Accounting in its own top-level entry only for authorized staff', () => {
+  it('shows and highlights Accounting destinations only for company-wide Finance grants', () => {
     expect(navFor(new Set(['finance'])).some((g) => g.key === 'accounting')).toBe(false);
-    expect(
-      navFor(new Set(['finance:company-wide'])).find((g) => g.key === 'accounting')?.href,
-    ).toBe('/accounting');
+    const reader = navFor(new Set(['finance:company-wide'])).find(
+      (group) => group.key === 'accounting',
+    )!;
+    expect(reader.items.some((item) => item.label === 'Settings')).toBe(false);
+    const items = navFor(new Set(['finance:company-wide', 'finance:company-wide:full'])).find(
+      (group) => group.key === 'accounting',
+    )!.items;
+    expect(items.map((item) => item.label)).toEqual([
+      'Overview',
+      'Customers',
+      'Vendors',
+      'General ledger',
+      'Reporting',
+      'Configurations',
+      'Settings',
+      'Orders and merchant settlements',
+    ]);
+    expect(activeHref(items, '/accounting', null)).toBe('/accounting');
+    for (const { href } of items.slice(1)) {
+      const tab = new URL(href, admin).searchParams.get('tab');
+      expect(activeHref(items, '/accounting', tab)).toBe(href);
+    }
   });
 });
 
@@ -250,8 +269,15 @@ describe('Native Aureus proxy', () => {
       ).toBe(403);
     }
     expect(
-      (await proxyAccounting(post(mount), 'books', ['livewire-a1b2c3d4', 'upload-file'], viewer, send))
-        .status,
+      (
+        await proxyAccounting(
+          post(mount),
+          'books',
+          ['livewire-a1b2c3d4', 'upload-file'],
+          viewer,
+          send,
+        )
+      ).status,
     ).toBe(403);
     expect(
       (await proxyAccounting(post(mount), 'books', ['admin', 'accounting', 'save'], viewer, send))
