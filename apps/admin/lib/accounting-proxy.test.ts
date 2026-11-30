@@ -165,4 +165,39 @@ describe('Accounting workspace', () => {
     expect((await proxyAccounting(req, [], session, send)).status).toBe(502);
     expect(send.mock.calls[0]?.[1]?.redirect).toBe('manual');
   });
+
+  it('uses the browser-facing Host when Next normalizes its internal request URL', async () => {
+    const path = ['api', 'invoice-draft-transfers', 'export'];
+    const send = vi.fn<typeof fetch>(async () => Response.json({ ok: true }));
+    const post = (headers: Record<string, string>) =>
+      proxyAccounting(
+        new Request('http://localhost:3000/accounting/workspace/' + path.join('/'), {
+          method: 'POST',
+          headers,
+        }),
+        path,
+        { ...session, access: 'view' },
+        send,
+      );
+    expect((await post({ host: 'portal.example', origin: 'https://portal.example' })).status).toBe(
+      200,
+    );
+    expect((await post({ host: '127.0.0.1:3000', origin: 'http://127.0.0.1:3000' })).status).toBe(
+      200,
+    );
+    expect((await post({ host: 'portal.example' })).status).toBe(403);
+    expect((await post({ host: 'portal.example', origin: 'http://portal.example' })).status).toBe(
+      403,
+    );
+    expect(
+      (
+        await post({
+          host: 'portal.example',
+          origin: 'https://different.example',
+          'x-forwarded-host': 'different.example',
+        })
+      ).status,
+    ).toBe(403);
+    expect(send).toHaveBeenCalledTimes(2);
+  });
 });

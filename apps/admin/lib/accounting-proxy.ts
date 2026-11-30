@@ -23,6 +23,16 @@ export function accountingProblem(status: number, error: string) {
 
 type Session = { token: string; access: AccountingAccess };
 
+function sameAdminOrigin(request: Request, url: URL) {
+  // Next may reconstruct request.url with its internal hostname. Host identifies
+  // the authority the browser reached; X-Forwarded-Host is not used for this check.
+  const host = (request.headers.get('host') ?? url.host).toLowerCase();
+  const origin = request.headers.get('origin');
+  if (origin === 'https://' + host) return true;
+  const loopback = /^(?:localhost|127\.0\.0\.1|\[::1\])(?::\d+)?$/u.test(host);
+  return loopback && url.protocol === 'http:' && origin === 'http://' + host;
+}
+
 export async function proxyAccounting(
   request: Request,
   parts: string[],
@@ -35,10 +45,7 @@ export async function proxyAccounting(
   }
   const reading = request.method === 'GET' || request.method === 'HEAD';
   const preview = request.method === 'POST' && readOnlyPosts.has(parts.join('/'));
-  if (
-    !reading &&
-    (request.headers.get('origin') !== url.origin || (!preview && session.access !== 'full'))
-  ) {
+  if (!reading && (!sameAdminOrigin(request, url) || (!preview && session.access !== 'full'))) {
     return accountingProblem(403, 'This request cannot change accounting records.');
   }
   const target = new URL(parts.map(encodeURIComponent).join('/'), engineBase);
