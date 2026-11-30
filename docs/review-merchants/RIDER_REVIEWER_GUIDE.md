@@ -5,7 +5,7 @@
 > Before submitting:
 > 1. The migrations `20270360000100_review_rider_demo_jobs` and `20270360000200_review_rider_scenarios` are on the live database (`20270359000100_host_rider_account_deletion`, for Delete account, is live since 30 Nov 2026).
 > 2. You have run `bash scripts/review-rider.sh` and chosen the password. It makes `review.rider@nexg.test`, `review.applicant@nexg.test`, `delete.rider@nexg.test` and the hidden demo shop. Run it again after a review: it brings back the delete login if a reviewer deleted it.
-> 3. A rider pay rate card is set for Nairobi in the console, so the demos pay and Earnings fill in. Without one, every offer says "pay not set".
+> 3. The Nairobi rider rate card is on file: migration `20270361000200_nairobi_rider_rate_card` (PR #261, merged after this one) sets 180 base, 90 per km after 2 km, 20 per 5 minutes of waiting after 10, and 100 for a cancellation after pickup. Until it is live, every offer says "pay not set" and demo pay shows nothing.
 > 4. The website answers: the app's Privacy link opens `https://www.nexgapp.com/legal/privacy`.
 > 5. The build you submit has the Earnings change (demo pay shown) and Settings → Delete account, by a new build or an over-the-air update (both are in preview update `094f98ab`).
 > 6. You have done the run-through below yourself, on the build you are submitting.

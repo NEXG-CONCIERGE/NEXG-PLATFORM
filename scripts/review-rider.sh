@@ -62,5 +62,5 @@ The NexG Rider app now signs in with (the password you just typed):
                                a reviewer deletes it, to bring it back)
 
 Put all three in the review notes (docs/review-merchants/RIDER_REVIEWER_GUIDE.md
-says how). Pay in the demos needs a current rider rate card, as real pay does.
+says how). Pay in the demos needs the Nairobi rate card (20270361000200), as real pay does.
 MSG
