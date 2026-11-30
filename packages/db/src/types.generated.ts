@@ -67488,6 +67488,7 @@ export type Database = {
       cron_fx_rates: { Args: Record<PropertyKey, never>; Returns: string };
       cron_holiday_reminders: { Args: Record<PropertyKey, never>; Returns: Json };
       cron_host_document_expiry_notices: { Args: Record<PropertyKey, never>; Returns: Json };
+      cron_keep_portals_warm: { Args: Record<PropertyKey, never>; Returns: undefined };
       cron_merchant_deleted_retention: { Args: Record<PropertyKey, never>; Returns: number };
       cron_merchant_live_emails: { Args: Record<PropertyKey, never>; Returns: Json };
       cron_merchant_setup_reminders: { Args: Record<PropertyKey, never>; Returns: Json };
