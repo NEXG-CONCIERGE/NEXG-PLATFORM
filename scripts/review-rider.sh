@@ -3,7 +3,7 @@
 # The review rider's login on production, for Apple's and Google's reviewers
 # (see scripts/review-rider.sql).
 #
-# Run it after migration 20270348000100 is on the live database.
+# Run it after migration 20270350000100 is on the live database.
 #
 #   bash scripts/review-rider.sh           # make it, or set a new password
 #   bash scripts/review-rider.sh --remove  # take it away again

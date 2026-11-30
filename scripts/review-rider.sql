@@ -2,7 +2,7 @@
 --
 -- While this rider is online in the Rider app, it is offered demo deliveries
 -- at a review shop, which the reviewer accepts and walks step by step
--- (20270348000100_review_rider_demo_jobs.sql). The rider search never offers
+-- (20270350000100_review_rider_demo_jobs.sql). The rider search never offers
 -- it a real order (rider.is_review), and its pay for test orders is test pay.
 -- Needs that migration first: it adds rider.is_review.
 --

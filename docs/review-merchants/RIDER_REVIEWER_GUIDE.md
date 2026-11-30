@@ -3,7 +3,7 @@
 > **For the owner, not for Apple or Google.** Paste the section "Review notes" into App Store Connect (App Review Information → Notes) and the Play Console (App content → App access → instructions). The login goes in the consoles' own sign-in fields, never in this file.
 >
 > Before submitting:
-> 1. The migration `20270348000100_review_rider_demo_jobs` is on the live database.
+> 1. The migration `20270350000100_review_rider_demo_jobs` is on the live database.
 > 2. You have run `bash scripts/review-rider.sh` and chosen the password. It makes the login `review.rider@nexgapp.com`.
 > 3. The website answers: the app's Privacy link opens `https://www.nexgapp.com/legal/privacy`. (On 30 Nov 2026 every nexgapp.com page answered "402 DEPLOYMENT_DISABLED" from Vercel.)
 > 4. You have done the run-through below yourself, on the build you are submitting.
