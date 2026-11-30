@@ -84,8 +84,8 @@ select throws_ok($$select public.rpc_my_account_deletion_request()$$, '23514', n
 
 select set_config('request.jwt.claims',
   '{"sub":"c1110000-0000-4000-8000-000000000004","role":"authenticated"}', true);
-select ok(public.rpc_my_account_deletion() -> 'blockers' ? 'business_account',
-  'A rider is sent to support.');
+select ok(not (public.rpc_my_account_deletion() -> 'blockers' ? 'business_account'),
+  'A rider with nothing open is no longer sent to support (20270359000100).');
 
 -- ── the preview
 
