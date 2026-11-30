@@ -37,7 +37,11 @@ insert into public.merchant_user (merchant_id, user_id, role) values
   ('a3480000-0000-4000-8000-0000000000c1', 'a3480000-0000-4000-8000-0000000000a1', 'owner');
 
 insert into public.merchant_application (merchant_id, payload, review_state)
-values ('a3480000-0000-4000-8000-0000000000c1', '{}'::jsonb, 'pending');
+/* The payload must match the merchant row, or the application write guard
+   refuses every later write to this merchant. */
+values ('a3480000-0000-4000-8000-0000000000c1',
+        '{"business":{"name":"Glow 348","firstName":"Njeri","lastName":"Owner","phone":"+254712348001","email":"salon348@shop.example"},"categoryId":"beauty"}'::jsonb,
+        'pending');
 
 -- ------------------------------------------------------------ 1. decisions
 
