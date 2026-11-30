@@ -1,3 +1,5 @@
+import { accountingSections } from './accounting-sections';
+
 /**
  * The console's navigation, grouped the way the admin portal designs group
  * it: Overview, then one group per part of the business, each with the
@@ -21,6 +23,7 @@ export type NavIcon =
   | 'customers'
   | 'riders'
   | 'finance'
+  | 'accounting'
   | 'support'
   | 'marketing'
   | 'growth'
@@ -180,6 +183,17 @@ export const CONSOLE_NAV: NavGroup[] = [
       /* Cash ledger, documents, rate card and comms: the tabbed rider console. */
       { label: 'Rider console', href: '/riders/console', module: 'riders' },
     ],
+  },
+  {
+    key: 'accounting',
+    label: 'Accounting',
+    icon: 'accounting',
+    items: accountingSections.map(({ tab, label, fullOnly }) => ({
+      label,
+      href: tab === 'overview' ? '/accounting' : '/accounting?tab=' + tab,
+      module: fullOnly ? 'finance:company-wide:full' : 'finance:company-wide',
+      home: tab === 'overview',
+    })),
   },
   {
     key: 'finance',

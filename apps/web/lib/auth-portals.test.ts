@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import {
+  emailCodeHref,
   homeAfterReset,
   isAuthPage,
   landingFor,
@@ -95,5 +96,16 @@ describe('portal helpers', () => {
     expect(homeAfterReset('/host')).toBe('/host');
     expect(homeAfterReset('/rider')).toBe('/rider');
     expect(homeAfterReset('https://evil.example')).toBe('/');
+  });
+});
+
+describe('emailCodeHref', () => {
+  it('points each portal at its email-code page', () => {
+    expect(emailCodeHref('customer')).toBe('/sign-in/email');
+    expect(emailCodeHref('merchant')).toBe('/merchants/sign-in/email');
+    expect(emailCodeHref('rider')).toBe('/sign-in/email?portal=rider');
+    expect(emailCodeHref('host', '/host/stays')).toBe(
+      '/sign-in/email?portal=host&next=%2Fhost%2Fstays',
+    );
   });
 });

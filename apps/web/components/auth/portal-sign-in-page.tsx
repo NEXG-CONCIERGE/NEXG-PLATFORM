@@ -4,6 +4,7 @@ import { AuthPanel } from '@/components/auth/auth-panel';
 import { AuthShell } from '@/components/auth/auth-shell';
 import { LazySocialSignIn as SocialSignIn } from '@/components/auth/social-sign-in-lazy';
 import { safeNext, type Portal } from '@/lib/auth-portals';
+import { NEXG_WORK_EMAIL_MESSAGE } from '@/lib/nexg-work-email';
 
 export type SignInSearchParams = {
   tab?: string;
@@ -19,6 +20,7 @@ const REASONS: Record<string, string> = {
   session_expired: 'Your session ended. Sign in again to continue.',
   'workspace-access': 'This account cannot open that workspace. Sign in with the right account.',
   oauth: 'We could not finish signing you in with that provider. Try again, or use your email.',
+  'nexg-work': NEXG_WORK_EMAIL_MESSAGE,
   join: 'Sign in with the email address your team invitation was sent to. No account yet? Create one with that address.',
 };
 
@@ -39,7 +41,9 @@ export function PortalSignInPage({
       : undefined;
   const notice =
     REASONS[searchParams?.reason ?? ''] ??
-    (searchParams?.error === 'oauth' ? REASONS['oauth'] : undefined);
+    (searchParams?.error === 'oauth' || searchParams?.error === 'nexg-work'
+      ? REASONS[searchParams.error]
+      : undefined);
   return (
     <AuthShell portal={portal}>
       <AuthPanel

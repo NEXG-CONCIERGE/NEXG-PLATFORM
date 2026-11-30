@@ -10,8 +10,8 @@
 -- host who is live needs to know what is happening right now.
 -- The only way to know both read correctly is to have both.
 --
---   host.live@nexgapp.com      live, 3 properties, QR activity
---   host.pending@nexgapp.com   registered, 2 of 5 steps done
+--   host.live@nexg.test      live, 3 properties, QR activity
+--   host.pending@nexg.test   registered, 2 of 5 steps done
 --
 -- Password for both: devpassword
 
@@ -54,12 +54,12 @@ begin
     phone_change, phone_change_token, reauthentication_token)
   values
     ('00000000-0000-0000-0000-000000000000', v_live_user,
-     'authenticated', 'authenticated', 'host.live@nexgapp.com',
+     'authenticated', 'authenticated', 'host.live@nexg.test',
      crypt('devpassword', gen_salt('bf')), now(), now(), now(),
      '{"provider":"email","providers":["email"]}'::jsonb,
      '{"full_name":"[Host Live]"}'::jsonb, '', '', '', '', '', '', '', ''),
     ('00000000-0000-0000-0000-000000000000', v_pend_user,
-     'authenticated', 'authenticated', 'host.pending@nexgapp.com',
+     'authenticated', 'authenticated', 'host.pending@nexg.test',
      crypt('devpassword', gen_salt('bf')), now(), now(), now(),
      '{"provider":"email","providers":["email"]}'::jsonb,
      '{"full_name":"[Host Pending]"}'::jsonb, '', '', '', '', '', '', '', '')
@@ -74,7 +74,7 @@ begin
     packages_enabled, billing_method, default_handoff)
   values (
     v_live_host, 'multi_unit', '[Seed Residences]', '[Host Live]',
-    '+254700000211', 'host.live@nexgapp.com', v_city,
+    '+254700000211', 'host.live@nexg.test', v_city,
     'live', now() - interval '20 days', now() - interval '14 days',
     now() - interval '14 days', 'listing_code', now() - interval '18 days',
     true, 'invoice', 'leave_with_askari')
@@ -415,7 +415,7 @@ begin
     status, default_handoff, onboarding_step)
   values (
     v_pend_host, 'single_unit', '[The Curve Residences]', '[Host Pending]',
-    '+254700000221', 'host.pending@nexgapp.com', v_city,
+    '+254700000221', 'host.pending@nexg.test', v_city,
     'applied', 'leave_with_askari', 3)
   on conflict (id) do nothing;
 
@@ -448,7 +448,7 @@ begin
     now() - interval '2 days')
   on conflict (id) do nothing;
 
-  raise notice 'Host seeds ready: host.live@nexgapp.com (live) and host.pending@nexgapp.com (2 of 5), password devpassword';
+  raise notice 'Host seeds ready: host.live@nexg.test (live) and host.pending@nexg.test (2 of 5), password devpassword';
 end
 $$;
 

@@ -52,6 +52,7 @@ interface DocumentsView {
   status: 'applied' | 'verifying' | 'live' | 'paused' | 'offboarded';
   statusReason: string | null;
   submittedAt: string | null;
+  canReapply?: boolean;
   missing: Kind[];
   documents: HostDocument[];
 }
@@ -89,7 +90,7 @@ export function DocumentsPanel() {
   const { notify } = useWorkspace();
   const [view, setView] = useState<DocumentsView | null>(null);
   const [loadError, setLoadError] = useState('');
-  const [busy, setBusy] = useState<Kind | 'submit' | null>(null);
+  const [busy, setBusy] = useState<Kind | 'submit' | 'reapply' | null>(null);
   const [progress, setProgress] = useState(0);
   const [expiry, setExpiry] = useState<Partial<Record<Kind, string>>>({});
   const picker = useRef<HTMLInputElement>(null);
@@ -136,6 +137,24 @@ export function DocumentsPanel() {
       notify('Sent to NexG for review.');
     } catch (error) {
       notify(errorMessage(error, 'Your documents could not be submitted.'));
+    } finally {
+      setBusy(null);
+    }
+  }
+
+  async function reapply() {
+    setBusy('reapply');
+    try {
+      setView(
+        await workspaceRequest<DocumentsView>('/documents', {
+          method: 'PATCH',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify({ reapply: true }),
+        }),
+      );
+      notify('Your application is open again. Upload new documents and submit it for review.');
+    } catch (error) {
+      notify(errorMessage(error, 'Your application could not be reopened. Try again.'));
     } finally {
       setBusy(null);
     }
@@ -189,7 +208,9 @@ export function DocumentsPanel() {
         {view.status === 'live'
           ? 'NexG approved your account. You can list and manage your properties.'
           : view.status === 'offboarded'
-            ? 'NexG could not approve this host account, so your properties stay hidden from guests. Reply to the email NexG sent if you think this is a mistake.'
+            ? view.canReapply
+              ? 'NexG could not approve this host account, so your properties stay hidden from guests. Fix what the reason below says and apply again, or reply to the email NexG sent if you think this is a mistake.'
+              : 'NexG could not approve this host account, so your properties stay hidden from guests. Reply to the email NexG sent if you think this is a mistake.'
             : view.status === 'verifying'
               ? `Submitted${view.submittedAt ? ' ' + dateText(view.submittedAt) : ''}. NexG usually reviews documents within one working day. You can set up your properties meanwhile. They stay hidden from guests until NexG approves your account.`
               : 'Upload these so NexG can approve your account. You can set up your properties meanwhile. They stay hidden from guests until NexG approves your account.'}
@@ -298,6 +319,14 @@ export function DocumentsPanel() {
           })}
         </tbody>
       </Table>
+
+      {view.status === 'offboarded' && view.canReapply && (
+        <div className="mg-row-actions">
+          <Button variant="primary" disabled={busy !== null} onClick={() => void reapply()}>
+            {busy === 'reapply' ? 'Reopening…' : 'Apply again'}
+          </Button>
+        </div>
+      )}
 
       {view.status === 'applied' && (
         <div className="mg-row-actions">

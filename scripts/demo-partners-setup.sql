@@ -38,21 +38,21 @@ insert into auth.users (
 values
   ('00000000-0000-0000-0000-000000000000',
    'eeeeeeee-0000-4000-8000-000000000001',
-   'authenticated', 'authenticated', 'demo.merchant.setup@nexgapp.com',
+   'authenticated', 'authenticated', 'demo.merchant.setup@nexg.test',
    crypt(:'pw', gen_salt('bf')), now(), now(), now(),
    '{"provider":"email","providers":["email"]}'::jsonb,
    '{"full_name":"Demo Merchant Setup"}'::jsonb,
    '', '', '', '', '', '', '', ''),
   ('00000000-0000-0000-0000-000000000000',
    'eeeeeeee-0000-4000-8000-000000000002',
-   'authenticated', 'authenticated', 'demo.rider.setup@nexgapp.com',
+   'authenticated', 'authenticated', 'demo.rider.setup@nexg.test',
    crypt(:'pw', gen_salt('bf')), now(), now(), now(),
    '{"provider":"email","providers":["email"]}'::jsonb,
    '{"full_name":"Demo Rider Setup"}'::jsonb,
    '', '', '', '', '', '', '', ''),
   ('00000000-0000-0000-0000-000000000000',
    'eeeeeeee-0000-4000-8000-000000000003',
-   'authenticated', 'authenticated', 'demo.host.setup@nexgapp.com',
+   'authenticated', 'authenticated', 'demo.host.setup@nexg.test',
    crypt(:'pw', gen_salt('bf')), now(), now(), now(),
    '{"provider":"email","providers":["email"]}'::jsonb,
    '{"full_name":"Demo Host Setup"}'::jsonb,
@@ -64,7 +64,7 @@ values
      of order. */
   ('00000000-0000-0000-0000-000000000000',
    'eeeeeeee-0000-4000-8000-000000000004',
-   'authenticated', 'authenticated', 'demo.merchant.manager@nexgapp.com',
+   'authenticated', 'authenticated', 'demo.merchant.manager@nexg.test',
    crypt(:'pw', gen_salt('bf')), now(), now(), now(),
    '{"provider":"email","providers":["email"]}'::jsonb,
    '{"full_name":"Demo Manager"}'::jsonb,
@@ -103,7 +103,7 @@ insert into merchant (
 select
   'eeeeeeee-1111-4000-8000-000000000001',
   'Demo Kitchen (setting up)', 'Demo Kitchen Setup Limited',
-  'Demo Owner', '+254700000111', 'demo.merchant.setup@nexgapp.com',
+  'Demo Owner', '+254700000111', 'demo.merchant.setup@nexg.test',
   /*
    * `answers` and `hours_pattern` are what steps 1 and 2
    * actually check — `fn_merchant_readiness` wants an answer to
@@ -216,7 +216,7 @@ insert into host (
 select
   'eeeeeeee-5555-4000-8000-000000000001',
   'single_unit', 'Demo Stays (setting up)', 'Demo Host',
-  '+254700000113', 'demo.host.setup@nexgapp.com', c.id,
+  '+254700000113', 'demo.host.setup@nexg.test', c.id,
   'applied', 'leave_with_askari'
 from city c where c.slug = 'nairobi'
 on conflict (id) do update set status = 'applied';

@@ -15,6 +15,7 @@ import {
   type Portal,
 } from '@/lib/auth-portals';
 import { acceptMerchantInvites } from '@/lib/merchant-invites';
+import { isNexgWorkEmail, NEXG_WORK_EMAIL_MESSAGE } from '@/lib/nexg-work-email';
 import { clearedWelcomeMetadata, welcomeMetadata } from '@/lib/merchant-welcome';
 import { createClient } from '@/lib/supabase/server';
 
@@ -59,6 +60,54 @@ async function partnerHome(supabase: ReturnType<typeof createClient>): Promise<P
   return (data as PartnerHome) ?? null;
 }
 
+/** Finish either merchant sign-in method against the saved workspace, not registration. */
+async function merchantLanding(
+  supabase: ReturnType<typeof createClient>,
+  next?: string,
+): Promise<AuthResult> {
+  await acceptMerchantInvites(supabase);
+  const { data, error } = await supabase.rpc('fn_partner_home');
+  if (error || !data)
+    return {
+      ok: false,
+      message: 'You signed in, but we could not load your saved workspace. Try again shortly.',
+    };
+  const home = data as PartnerHome;
+  if (home?.kind !== 'merchant' || !home.home)
+    return {
+      ok: false,
+      message:
+        'You signed in, but this account has no merchant workspace. Use the email you verified on your application or the email that received your team invitation.',
+    };
+  return { ok: true, message: 'Signed in.', redirectTo: landingFor('merchant', home, next) };
+}
+
+/** The email code is verified first; this action accepts no identity from the browser. */
+export async function finishMerchantEmailSignIn(): Promise<AuthResult> {
+  return finishEmailCodeSignIn('merchant');
+}
+
+/**
+ * Where an email-code sign-in lands, for any portal. The browser verified
+ * the code with Supabase; this only reads the session that left behind.
+ * Accounts made through the rider, host and business forms often have no
+ * password, so this is their way back in.
+ */
+export async function finishEmailCodeSignIn(
+  portalValue: unknown,
+  nextValue?: unknown,
+): Promise<AuthResult> {
+  const supabase = createClient();
+  const { data, error } = await supabase.auth.getUser();
+  if (error || !data.user || data.user.is_anonymous || !data.user.email_confirmed_at)
+    return { ok: false, message: 'We could not confirm your sign-in. Try again shortly.' };
+  const portal = isPortal(portalValue) ? portalValue : 'customer';
+  const next = safeNext(nextValue);
+  if (portal === 'merchant') return merchantLanding(supabase, next);
+  const home = await partnerHome(supabase);
+  return { ok: true, message: 'Signed in.', redirectTo: landingFor(portal, home, next) };
+}
+
 function portalOf(value: FormDataEntryValue | null): Portal {
   return isPortal(value) ? value : 'customer';
 }
@@ -97,6 +146,9 @@ export async function signIn(formData: FormData): Promise<AuthResult> {
     return { ok: false, message: parsed.error.issues[0]?.message ?? 'Check the form.' };
   }
 
+  /* nexgapp.com signs in to the console only (owner, 30 Nov 2026). */
+  if (isNexgWorkEmail(parsed.data.email)) return { ok: false, message: NEXG_WORK_EMAIL_MESSAGE };
+
   const supabase = createClient();
   const { error } = await supabase.auth.signInWithPassword({
     email: parsed.data.email.toLowerCase(),
@@ -112,6 +164,7 @@ export async function signIn(formData: FormData): Promise<AuthResult> {
   }
 
   const portal = portalOf(formData.get('portal'));
+  if (portal === 'merchant') return merchantLanding(supabase, safeNext(formData.get('next')));
   const home = await partnerHome(supabase);
   const redirectTo = landingFor(portal, home, safeNext(formData.get('next')));
   /*
@@ -418,6 +471,8 @@ export async function createAccount(formData: FormData): Promise<AuthResult> {
   if (!parsed.success) {
     return { ok: false, message: parsed.error.issues[0]?.message ?? 'Check the form.' };
   }
+
+  if (isNexgWorkEmail(parsed.data.email)) return { ok: false, message: NEXG_WORK_EMAIL_MESSAGE };
 
   if (formData.get('accepted') !== 'on') {
     return { ok: false, message: 'Please accept the terms to continue.' };

@@ -69911,6 +69911,10 @@ export type Database = {
       };
       rpc_audit_sign_out_device: { Args: { p_device_id: string; p_reason: string }; Returns: Json };
       rpc_audit_verify_chain: { Args: Record<PropertyKey, never>; Returns: Json };
+      rpc_aureus_ledger_feed: {
+        Args: { p_limit?: number; p_proof: string; p_received?: string[] };
+        Returns: Json;
+      };
       rpc_basket_clear: { Args: Record<PropertyKey, never>; Returns: Json };
       rpc_basket_get: { Args: Record<PropertyKey, never>; Returns: Json };
       rpc_basket_merge: { Args: { p_lines: Json; p_merchant_id: string }; Returns: Json };
@@ -73159,6 +73163,10 @@ export type Database = {
       rpc_host_payout_mine: { Args: { p_host_id: string }; Returns: Json };
       rpc_host_payout_verify: { Args: { p_host_id: string; p_version: number }; Returns: Json };
       rpc_host_payouts: { Args: Record<PropertyKey, never>; Returns: Json };
+      rpc_host_reapply: {
+        Args: { p_host_id: string };
+        Returns: Database['public']['Enums']['host_status'];
+      };
       rpc_host_referral_link: { Args: { p_host_id: string }; Returns: Json };
       rpc_host_request_create: {
         Args: { p_host_id: string; p_payload: Json };

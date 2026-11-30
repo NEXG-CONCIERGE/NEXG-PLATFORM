@@ -138,3 +138,16 @@ export function landingFor(portal: Portal, home: PartnerHome, next: string | und
   }
   return PORTALS[portal].start;
 }
+
+/** The email typed on a password form, carried to the code page without the URL. */
+export const SIGN_IN_EMAIL_KEY = 'nexg-sign-in-email';
+
+/** Where a portal's email-code sign-in lives. */
+export function emailCodeHref(portal: Portal, next?: string): string {
+  const base = portal === 'merchant' ? '/merchants/sign-in/email' : '/sign-in/email';
+  const query = new URLSearchParams();
+  if (portal === 'rider' || portal === 'host') query.set('portal', portal);
+  if (next) query.set('next', next);
+  const text = query.toString();
+  return text ? `${base}?${text}` : base;
+}

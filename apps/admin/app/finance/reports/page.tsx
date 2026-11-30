@@ -3,6 +3,7 @@ import {
   Activity,
   ArrowLeftRight,
   BarChart3,
+  BookOpen,
   Bike,
   ChevronRight,
   Coins,
@@ -658,6 +659,14 @@ export default async function FinanceReportsPage({
               />
             )}
             <RangeControl from={period.from} to={period.to} />
+            {staff.accountingAccess && (
+              <Button asChild variant="outline" size="md">
+                <Link href="/accounting">
+                  <BookOpen aria-hidden="true" className="h-4 w-4" />
+                  Accounting
+                </Link>
+              </Button>
+            )}
             <Button asChild variant="gold" size="md">
               <Link href={href('exports')}>
                 <Download aria-hidden="true" className="h-4 w-4" />

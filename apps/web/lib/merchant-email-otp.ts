@@ -1,4 +1,5 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
+import { isNexgWorkEmail, NEXG_WORK_BUSINESS_MESSAGE } from '@/lib/nexg-work-email';
 
 type EmailAuth = Pick<
   SupabaseClient['auth'],
@@ -17,6 +18,10 @@ function providerMessage(
   error: { status?: number; code?: string } | null,
   fallback: string,
 ): string {
+  /* The address already belongs to another NexG login (a customer, staff or
+     partner account). Auth refuses to move it onto this applicant. */
+  if (error?.code === 'email_exists' || error?.code === 'user_already_exists')
+    return 'This email already has a NexG account. Sign in with it at nexgapp.com/merchants/sign-in to apply, or use a different business email.';
   if (error?.status === 429 || error?.code?.includes('rate_limit'))
     return 'Too many requests. Please wait a minute before trying again.';
   return fallback;
@@ -32,9 +37,18 @@ async function currentApplicant(auth: EmailAuth, actorId: string) {
 
 /** Request an email-change OTP on the existing applicant, preserving its ID. */
 export async function requestMerchantEmailCode(auth: EmailAuth, actorId: string, email: string) {
+  if (isNexgWorkEmail(email)) throw new Error(NEXG_WORK_BUSINESS_MESSAGE);
   const user = await currentApplicant(auth, actorId);
-  if (!user.is_anonymous && sameEmail(user.email, email) && user.email_confirmed_at)
-    return 'verified' as const;
+  /* A signed-in account (a customer, a merchant adding a business, a staff
+     member) keeps its own login email. Changing it here moved a staff
+     member's login onto a merchant's address (30 Nov 2026), so only an
+     anonymous applicant ever has an email set by this form. */
+  if (!user.is_anonymous) {
+    if (sameEmail(user.email, email) && user.email_confirmed_at) return 'verified' as const;
+    throw new Error(
+      `You are signed in as ${user.email ?? 'another account'}. Use that as the business email, or sign out to register a business with a different email.`,
+    );
+  }
   if (sameEmail(user.new_email, email)) return 'pending' as const;
   const { data, error } = await auth.updateUser({ email: email.trim().toLowerCase() });
   if (error)
@@ -53,6 +67,8 @@ export async function requestMerchantEmailCode(auth: EmailAuth, actorId: string,
 
 export async function resendMerchantEmailCode(auth: EmailAuth, actorId: string, email: string) {
   const user = await currentApplicant(auth, actorId);
+  if (!user.is_anonymous)
+    throw new Error('A signed-in account keeps its own email. Sign out to use a different one.');
   if (!sameEmail(user.new_email, email))
     throw new Error('This verification request has changed. Return to Home and try again.');
   const { data, error } = await auth.updateUser({ email: email.trim().toLowerCase() });

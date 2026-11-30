@@ -113,7 +113,7 @@ async function view(access: HostWorkspaceAccess) {
     currentDocuments(access),
     access.db
       .from('host')
-      .select('status, status_reason, verification_submitted_at')
+      .select('status, status_reason, verification_submitted_at, rejected_at, went_live_at')
       .eq('id', access.hostId)
       .maybeSingle(),
   ]);
@@ -136,6 +136,9 @@ async function view(access: HostWorkspaceAccess) {
     status: host.data.status,
     statusReason: host.data.status_reason,
     submittedAt: host.data.verification_submitted_at,
+    // A declined application (never live) may apply again: rpc_host_reapply.
+    canReapply:
+      host.data.status === 'offboarded' && !!host.data.rejected_at && !host.data.went_live_at,
     missing: [...REQUIRED].filter((kind) => !present.has(kind)),
     documents: documents.map((row) => ({
       id: row.id,
@@ -326,16 +329,22 @@ export async function POST(request: Request) {
   }
 }
 
-/** Ask NexG to review the uploaded documents. */
+/** Ask NexG to review the uploaded documents, or (body { reapply: true }) reopen a declined application. */
 export async function PATCH(request: Request) {
   if (!hostWorkspaceEnabled()) return hostWorkspaceJson({ error: 'Workspace unavailable.' }, 404);
   try {
     requireWorkspaceOrigin(request);
     const access = await hostWorkspaceAccess(request);
     fullAccess(access);
-    const { error } = await (access.db as unknown as Loose).rpc('rpc_host_documents_submit', {
-      p_host_id: access.hostId,
-    });
+    const body = (await request.json().catch(() => null)) as { reapply?: unknown } | null;
+    const { error } =
+      body?.reapply === true
+        ? await (access.db as unknown as Loose).rpc('rpc_host_reapply', {
+            p_host_id: access.hostId,
+          })
+        : await (access.db as unknown as Loose).rpc('rpc_host_documents_submit', {
+            p_host_id: access.hostId,
+          });
     if (error?.code === '42501') throw new HostWorkspaceError(403, error.message);
     if (error?.code === '22023') throw new HostWorkspaceError(400, error.message);
     if (error)

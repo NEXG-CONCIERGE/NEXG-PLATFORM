@@ -139,6 +139,7 @@ async function staffSessionMiddleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
   const isSignIn = pathname.startsWith('/sign-in');
   const isReviewApi = pathname === '/api/merchant-applications/review';
+  const isWorkspace = /^\/accounting\/(?:workspace|example-workspace)(?:\/|$)/u.test(pathname);
   const redirected = (destination: URL) => {
     const result = NextResponse.redirect(destination);
     response.cookies.getAll().forEach((cookie) => result.cookies.set(cookie));
@@ -157,7 +158,7 @@ async function staffSessionMiddleware(request: NextRequest) {
    */
   if (!hasAuthCookie) {
     // The review handler returns authenticated Problem Details, not HTML.
-    if (isSignIn || isReviewApi) return response;
+    if (isSignIn || isReviewApi || isWorkspace) return response;
 
     const signInUrl = request.nextUrl.clone();
     signInUrl.pathname = '/sign-in';
@@ -199,7 +200,7 @@ async function staffSessionMiddleware(request: NextRequest) {
       : null;
 
   if (!user && !isSignIn) {
-    if (isReviewApi) return response;
+    if (isReviewApi || isWorkspace) return response;
     const url = request.nextUrl.clone();
     url.pathname = '/sign-in';
     // So the console returns them where they were headed.
@@ -207,7 +208,9 @@ async function staffSessionMiddleware(request: NextRequest) {
     return redirected(url);
   }
 
-  if (user && isSignIn) {
+  // requireStaff sends an authenticated account without an active staff row
+  // here. Let the sign-in page explain the denial instead of looping to /.
+  if (user && isSignIn && request.nextUrl.searchParams.get('denied') !== '1') {
     const url = request.nextUrl.clone();
     url.pathname = '/';
     url.search = '';
@@ -249,7 +252,12 @@ async function staffSessionMiddleware(request: NextRequest) {
 
       const expired = isReviewApi
         ? reviewProblem(401, 'session_expired', 'Sign in again before reviewing an application.')
-        : NextResponse.redirect(signInUrl);
+        : isWorkspace
+          ? NextResponse.json(
+              { error: 'Your staff session expired. Sign in to Admin again.' },
+              { status: 401 },
+            )
+          : NextResponse.redirect(signInUrl);
       for (const cookie of request.cookies.getAll()) {
         if (cookie.name.startsWith('sb-')) {
           expired.cookies.set(cookie.name, '', { path: '/', maxAge: 0 });
@@ -276,5 +284,9 @@ async function staffSessionMiddleware(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ['/((?!_next/static|_next/image|favicon.ico|.*\.(?:svg|png|jpg|jpeg|gif|webp)$).*)'],
+  matcher: [
+    '/accounting/workspace/:path*',
+    '/accounting/example-workspace/:path*',
+    '/((?!_next/static|_next/image|favicon.ico|.*\.(?:svg|png|jpg|jpeg|gif|webp)$).*)',
+  ],
 };

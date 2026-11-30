@@ -45,14 +45,12 @@ export default async function Registration({
   if (error || !data.user)
     return (
       <MerchantRegistrationPage>
-        <main className="mx-auto max-w-xl p-6">
-          <h2 className="text-2xl font-extrabold">Merchant onboarding</h2>
-          <p className="mt-3">Start with the short form. You can secure your account from Home.</p>
-          <div className="mt-5">
-            <ApplicationSessionBootstrap />
-          </div>
+        <ApplicationSessionBootstrap
+          emailOtpEnabled={process.env.MERCHANT_EMAIL_OTP_ENABLED !== 'false'}
+          {...(prefillFrom(searchParams) ? { prefill: prefillFrom(searchParams) } : {})}
+        >
           <OnboardingDemoEntry />
-        </main>
+        </ApplicationSessionBootstrap>
       </MerchantRegistrationPage>
     );
   const adding = searchParams.add === '1' && !data.user.is_anonymous;
@@ -85,6 +83,21 @@ export default async function Registration({
               Refresh before starting another registration. Your existing records have not changed.
             </p>
             <OnboardingDemoEntry />
+          </main>
+        </MerchantRegistrationPage>
+      );
+    /* A staff login registering a business would become that business's owner,
+       and its email check would move the staff login onto the merchant's
+       address (30 Nov 2026). Staff register merchants from a signed-out window. */
+    if (home.kind === 'staff')
+      return (
+        <MerchantRegistrationPage>
+          <main className="mx-auto max-w-xl p-6">
+            <h2 className="text-2xl font-extrabold">Signed in with a staff account</h2>
+            <p className="mt-3">
+              A business can&apos;t be registered with a NexG staff login. Sign out, or open a
+              private window, and register the business with the owner&apos;s own email.
+            </p>
           </main>
         </MerchantRegistrationPage>
       );

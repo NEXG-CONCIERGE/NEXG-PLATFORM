@@ -19,7 +19,7 @@ create temporary table t (k text primary key, v text) on commit drop;
 insert into t (k, v) values
   ('host', (select hu.host_id::text from public.host_user hu
               join auth.users u on u.id = hu.user_id
-             where u.email = 'host.live@nexgapp.com'));
+             where u.email = 'host.live@nexg.test'));
 
 -- The same 16% as 22_the_ledger, whatever the seed says.
 delete from settings.version where key = 'tax.vat_pct';
