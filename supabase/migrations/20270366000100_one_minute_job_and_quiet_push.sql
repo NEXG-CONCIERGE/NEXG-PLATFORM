@@ -3,14 +3,14 @@
 -- every part of the app").
 --
 -- What the live logs showed on 30 Nov 2026:
---   * Up to 22 jobs started in the same second every five minutes, each on its
---     own database connection. After the row-security fix that afternoon,
---     5.1% of API calls made in the ten seconds after a five-minute mark took
---     over a second, against 0.3% at other times: 80% of the slow calls fell
---     in 3% of the clock.
---   * In the busy afternoon the same jobs took 10-14 s each, the database ran
---     out of its 60 connections ("sorry, too many clients already") and
---     sign-in waited up to 95 s.
+--   * Up to 22 jobs start in the same second every five minutes, each on its
+--     own database connection (20 within 70 ms at 19:50:00 UTC).
+--   * In calm hours they all finish within a second and slow nothing down.
+--     In the busy afternoon the database was overloaded: the same jobs took
+--     10-14 s each, the database ran out of its 60 connections ("sorry, too
+--     many clients already", 67 times) and sign-in waited up to 95 s. Jobs that
+--     start together and run long hold the most connections exactly when they
+--     are scarce.
 --   * The push sender asked its edge function every 5 seconds whether anything
 --     was waiting: about 16,700 edge calls a day, each running the full claim
 --     query, almost always with nothing to send.

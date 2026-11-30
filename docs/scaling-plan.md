@@ -206,9 +206,8 @@ change already does it. The user counts are estimates from today's query costs, 
 ### 13. Background jobs started together: fixed (migration)
 
 On 30 Nov 2026 the live logs showed up to 22 jobs starting in the same second every five minutes,
-each on its own connection. 80% of the API calls that took over a second fell in the ten seconds
-after those marks, and in the busy afternoon the database ran out of its 60 connections, so sign-in
-waited up to 95 s. Migration `20270366000100` runs the ten every-minute workers as one job
+each on its own connection. In calm hours they finish within a second; in the busy afternoon they
+took 10-14 s each, the database ran out of its 60 connections, and sign-in waited up to 95 s. Migration `20270366000100` runs the ten every-minute workers as one job
 (`minute-tick`, a procedure that commits after each worker), starts the two- and five-minute jobs on
 different minutes, lets the 5-second push sender call its edge function only when a delivery is due
 (it used to call it about 16,700 times a day), and keeps one day of run log. Recheck when orders pass
@@ -217,7 +216,9 @@ different minutes, lets the 5-second push sender call its edge function only whe
 The console's page set-up made six requests per page (the sign-in check plus five reads of the
 person's staff row, grants, photo, modules and access). Migration `20270366000200` adds
 `rpc_my_staff_session`, which returns the five reads in one answer under the caller's own row
-security, so a page now waits for two requests.
+security, so a page now waits for two requests. The API runs at most 10 database queries at once
+(PostgREST's pool on this compute size): at 19:50:33 UTC on 30 Nov, about 60 of the console's reads
+arrived together and queued for up to 2.6 s.
 
 ### 14. Read replicas, bigger compute, CDN
 
