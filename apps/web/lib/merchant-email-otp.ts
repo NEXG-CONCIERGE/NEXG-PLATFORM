@@ -1,4 +1,5 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
+import { isNexgWorkEmail, NEXG_WORK_BUSINESS_MESSAGE } from '@/lib/nexg-work-email';
 
 type EmailAuth = Pick<
   SupabaseClient['auth'],
@@ -36,6 +37,7 @@ async function currentApplicant(auth: EmailAuth, actorId: string) {
 
 /** Request an email-change OTP on the existing applicant, preserving its ID. */
 export async function requestMerchantEmailCode(auth: EmailAuth, actorId: string, email: string) {
+  if (isNexgWorkEmail(email)) throw new Error(NEXG_WORK_BUSINESS_MESSAGE);
   const user = await currentApplicant(auth, actorId);
   /* A signed-in account (a customer, a merchant adding a business, a staff
      member) keeps its own login email. Changing it here moved a staff

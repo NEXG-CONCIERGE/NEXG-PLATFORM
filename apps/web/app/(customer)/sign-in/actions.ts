@@ -15,6 +15,7 @@ import {
   type Portal,
 } from '@/lib/auth-portals';
 import { acceptMerchantInvites } from '@/lib/merchant-invites';
+import { isNexgWorkEmail, NEXG_WORK_EMAIL_MESSAGE } from '@/lib/nexg-work-email';
 import { clearedWelcomeMetadata, welcomeMetadata } from '@/lib/merchant-welcome';
 import { createClient } from '@/lib/supabase/server';
 
@@ -144,6 +145,9 @@ export async function signIn(formData: FormData): Promise<AuthResult> {
   if (!parsed.success) {
     return { ok: false, message: parsed.error.issues[0]?.message ?? 'Check the form.' };
   }
+
+  /* nexgapp.com signs in to the console only (owner, 30 Nov 2026). */
+  if (isNexgWorkEmail(parsed.data.email)) return { ok: false, message: NEXG_WORK_EMAIL_MESSAGE };
 
   const supabase = createClient();
   const { error } = await supabase.auth.signInWithPassword({
@@ -467,6 +471,8 @@ export async function createAccount(formData: FormData): Promise<AuthResult> {
   if (!parsed.success) {
     return { ok: false, message: parsed.error.issues[0]?.message ?? 'Check the form.' };
   }
+
+  if (isNexgWorkEmail(parsed.data.email)) return { ok: false, message: NEXG_WORK_EMAIL_MESSAGE };
 
   if (formData.get('accepted') !== 'on') {
     return { ok: false, message: 'Please accept the terms to continue.' };

@@ -136,10 +136,10 @@ In `supabase/seeds/partners.sql`, which runs on `supabase db reset` and never ag
 
 | | state |
 |---|---|
-| `merchant.live@nexgapp.com` | live, two stores, trading, 100% |
-| `merchant.docs@nexgapp.com` | submitted, one document rejected, 83% |
-| `rider.active@nexgapp.com` | active, on shift, earning, a licence expiring this month |
-| `rider.docs@nexgapp.com` | submitted, one document rejected, 66% |
+| `merchant.live@nexg.test` | live, two stores, trading, 100% |
+| `merchant.docs@nexg.test` | submitted, one document rejected, 83% |
+| `rider.active@nexg.test` | active, on shift, earning, a licence expiring this month |
+| `rider.docs@nexg.test` | submitted, one document rejected, 66% |
 
 Password for all four: `devpassword`.
 

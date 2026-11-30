@@ -65,7 +65,7 @@ values
    '', '', '', '', '', '', '', ''),
   ('00000000-0000-0000-0000-000000000000',
    'dddddddd-0000-4000-8000-000000000003',
-   'authenticated', 'authenticated', 'demo.host@nexgapp.com',
+   'authenticated', 'authenticated', 'demo.host@nexg.test',
    crypt(:'pw', gen_salt('bf')), now(), now(), now(),
    '{"provider":"email","providers":["email"]}'::jsonb,
    '{"full_name":"Demo Host"}'::jsonb,
@@ -184,7 +184,7 @@ insert into host (
 select
   'dddddddd-6666-4000-8000-000000000001',
   'multi_unit', 'Demo Stays', 'Demo Host', '+254700000103',
-  'demo.host@nexgapp.com', c.id,
+  'demo.host@nexg.test', c.id,
   'live', now(), now(), now(), 'listing_code', now(), 'leave_with_askari'
 from city c where c.slug = 'nairobi'
 on conflict (id) do update

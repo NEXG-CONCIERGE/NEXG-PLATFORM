@@ -11,6 +11,7 @@ import { EmailVerificationCard } from '@/components/onboarding/email-verificatio
 import { SIGN_IN_EMAIL_KEY, signInHref, type Portal } from '@/lib/auth-portals';
 import { EMAIL_RATE_LIMIT_MESSAGE } from '@/lib/merchant-welcome';
 import { createClient } from '@/lib/supabase/client';
+import { isNexgWorkEmail, NEXG_WORK_EMAIL_MESSAGE } from '@/lib/nexg-work-email';
 
 const COPY: Record<Portal, { eyebrow: string; landing: string }> = {
   customer: { eyebrow: 'NexG account', landing: 'Continue' },
@@ -36,6 +37,7 @@ async function checkCurrentApplication() {
 }
 
 async function sendSignInCode(email: string) {
+  if (isNexgWorkEmail(email)) throw new Error(NEXG_WORK_EMAIL_MESSAGE);
   await checkCurrentApplication();
   const { error } = await createClient().auth.signInWithOtp({
     email,

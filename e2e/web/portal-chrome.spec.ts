@@ -33,7 +33,7 @@ interface Portal {
 const PORTALS: Portal[] = [
   {
     name: 'merchant',
-    email: process.env.E2E_MERCHANT_EMAIL ?? 'merchant.live@nexgapp.com',
+    email: process.env.E2E_MERCHANT_EMAIL ?? 'merchant.live@nexg.test',
     boards: [
       '/merchant',
       '/merchant/orders',
@@ -57,7 +57,7 @@ const PORTALS: Portal[] = [
   },
   {
     name: 'rider',
-    email: process.env.E2E_RIDER_EMAIL ?? 'rider.active@nexgapp.com',
+    email: process.env.E2E_RIDER_EMAIL ?? 'rider.active@nexg.test',
     boards: [
       '/rider',
       '/rider/jobs',

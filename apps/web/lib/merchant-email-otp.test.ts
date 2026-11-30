@@ -133,10 +133,18 @@ describe('merchant email verification', () => {
     await expect(
       resendMerchantEmailCode(signedIn, 'staff-member', 'merchant@example.com'),
     ).rejects.toThrow('keeps its own email');
-    expect(await requestMerchantEmailCode(signedIn, 'staff-member', 'Anita@nexgapp.com')).toBe(
-      'verified',
-    );
+    await expect(
+      requestMerchantEmailCode(signedIn, 'staff-member', 'Anita@nexgapp.com'),
+    ).rejects.toThrow('NexG staff logins');
     expect(changed).toBe(0);
+  });
+
+  it('refuses a nexgapp.com business email before asking Auth', async () => {
+    const a = applicant();
+    await expect(
+      requestMerchantEmailCode(a.auth, 'original-owner', 'Someone@NexgApp.com'),
+    ).rejects.toThrow('NexG staff logins');
+    expect(a.deliveries()).toBe(0);
   });
 
   it('says when the email already belongs to another account', async () => {
