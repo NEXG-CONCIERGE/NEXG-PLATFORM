@@ -1,4 +1,4 @@
--- The Nairobi rider rate card (20270361000200): 180 for the first 2 km, 90
+-- The Nairobi rider rate card (20270365000200): 180 for the first 2 km, 90
 -- for each started km after, 20 per whole 5 minutes of waiting after the
 -- first 10, and 100 for a trip cancelled after pickup.
 

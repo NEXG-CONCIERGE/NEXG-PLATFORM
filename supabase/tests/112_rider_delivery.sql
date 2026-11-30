@@ -77,7 +77,7 @@ select v.id::uuid, v.ref, 'c1120000-0000-4000-8000-000000000011',
     ('c1120000-0000-4000-8000-0000000000f3', 'DELIVERY-112-C', 'mpesa_stk', 'paid')) v (id, ref, method, status);
 
 /* A 5 km road route already known (route_source google), so the straight-line x 1.3
-   estimate (20270361000100) leaves it as it is. */
+   estimate (20270365000100) leaves it as it is. */
 insert into dispatch.job (order_id, city_id, pickup_label, dropoff_label, distance_km, route_source, state,
                           assigned_rider_id, assigned_at)
 select o.id, o.city_id, '[Shop 112]', '[Guest estate]', 5, 'google', 'assigned',

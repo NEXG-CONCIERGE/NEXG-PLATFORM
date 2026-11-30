@@ -45,7 +45,7 @@ alter table dispatch.job
   add column if not exists route_at timestamptz;
 
 comment on column dispatch.job.distance_km is
-  'The trip distance riders are paid on: the road distance from Google once stored (route_source google), else the straight line x 1.3 (20270361000100).';
+  'The trip distance riders are paid on: the road distance from Google once stored (route_source google), else the straight line x 1.3 (20270365000100).';
 comment on column dispatch.job.straight_km is
   'The straight line from the shop to the customer, kept when distance_km became the road estimate.';
 

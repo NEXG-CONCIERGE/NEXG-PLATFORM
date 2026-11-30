@@ -33,6 +33,6 @@ select audit.log(
   'system'::public.actor_type, 'riders', 'rate_card.published',
   p_target_type => 'rate_card', p_target_id => card.id, p_city_id => card.city_id,
   p_after => to_jsonb(card),
-  p_reason => 'Set by migration 20270361000200 at the owner''s request: the console had no rate card editor.',
+  p_reason => 'Set by migration 20270365000200 at the owner''s request: the console had no rate card editor.',
   p_severity => 'high'::public.audit_severity)
   from card;
