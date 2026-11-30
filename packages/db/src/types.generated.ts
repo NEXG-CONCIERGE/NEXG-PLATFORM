@@ -69025,6 +69025,7 @@ export type Database = {
       fn_reservation_code_new: { Args: Record<PropertyKey, never>; Returns: string };
       fn_reservation_name: { Args: { p_name: string }; Returns: string };
       fn_review_checks: { Args: { p_body: string; p_plan_id: string }; Returns: Json };
+      fn_review_rider_demo_pay: { Args: { p_rider_id: string }; Returns: number };
       fn_rider_cash_cap: { Args: { p_rider_id: string }; Returns: number };
       fn_rider_condition_matches: {
         Args: {
