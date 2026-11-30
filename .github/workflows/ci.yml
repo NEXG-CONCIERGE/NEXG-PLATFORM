@@ -71,6 +71,8 @@ jobs:
           node-version: 24
       - name: Injected route provider, authentication and quota boundaries
         run: node --test supabase/functions/maps-routes/handler.test.ts
+      - name: A job's road route, stored once, only with the service role
+        run: node --test supabase/functions/job-route/handler.test.ts
 
   native-push:
     name: Phone push payloads and sender

@@ -453,6 +453,10 @@ enabled = true
 [functions.maps-routes]
 verify_jwt = false
 
+# The rider's own session is checked by rpc_my_job_route; the handler returns its own 401.
+[functions.job-route]
+verify_jwt = false
+
 # The handler checks its own x-native-push-secret header; the scheduler sends no JWT.
 [functions.native-push-dispatch]
 verify_jwt = false
