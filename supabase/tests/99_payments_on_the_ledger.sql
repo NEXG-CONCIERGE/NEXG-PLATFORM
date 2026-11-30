@@ -26,8 +26,8 @@ values ('tax.vat_pct', 'global', '16'::jsonb, 'active', now(), now());
 insert into t (k, v) values
   ('host', (select hu.host_id::text from public.host_user hu
               join auth.users u on u.id = hu.user_id
-             where u.email = 'host.live@nexgapp.com')),
-  ('host_user', (select u.id::text from auth.users u where u.email = 'host.live@nexgapp.com')),
+             where u.email = 'host.live@nexg.test')),
+  ('host_user', (select u.id::text from auth.users u where u.email = 'host.live@nexg.test')),
   ('merchant', (select m.id::text from public.merchant m
                  where m.city_id is not null order by m.id limit 1));
 

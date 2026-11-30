@@ -59,9 +59,9 @@ insert into t (k, v) values
 insert into t (k, v) values
   ('host_a', (select hu.host_id::text from public.host_user hu
                join auth.users u on u.id = hu.user_id
-              where u.email = 'host.live@nexgapp.com')),
+              where u.email = 'host.live@nexg.test')),
   ('user_a', (select u.id::text from auth.users u
-              where u.email = 'host.live@nexgapp.com')),
+              where u.email = 'host.live@nexg.test')),
   ('host_b', (select h.id::text from public.host h
               where h.display_name = '[Riverine Collection]')),
   ('merch_user', (select mu.user_id::text from public.merchant_user mu limit 1));

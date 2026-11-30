@@ -6,14 +6,14 @@ insert into auth.users (
   instance_id, id, aud, role, email, encrypted_password, email_confirmed_at, created_at, updated_at
 )
 values
-  ('00000000-0000-0000-0000-000000000000', '88888888-0000-0000-0000-000000000001', 'authenticated', 'authenticated', 'category.owner@example', '', now(), now(), now()),
-  ('00000000-0000-0000-0000-000000000000', '88888888-0000-0000-0000-000000000002', 'authenticated', 'authenticated', 'category.ops@example', '', now(), now(), now());
+  ('00000000-0000-0000-0000-000000000000', '88888888-0000-0000-0000-000000000001', 'authenticated', 'authenticated', 'category.owner@category.example', '', now(), now(), now()),
+  ('00000000-0000-0000-0000-000000000000', '88888888-0000-0000-0000-000000000002', 'authenticated', 'authenticated', 'category.ops@category.example', '', now(), now(), now());
 
 insert into public.staff_user (id, user_id, email, display_name)
 values (
   '88888888-0000-0000-0000-000000000012',
   '88888888-0000-0000-0000-000000000002',
-  'category.ops@example',
+  'category.ops@category.example',
   'Category operations'
 );
 
@@ -34,7 +34,7 @@ values (
   null,
   'Owner',
   '+254700000821',
-  'category.owner@example'
+  'category.owner@category.example'
 ), (
   '88888888-0000-0000-0000-000000000022',
   'Second Dynamic Shop Limited',
@@ -42,7 +42,7 @@ values (
   null,
   'Owner',
   '+254700000822',
-  'category.second@example'
+  'category.second@category.example'
 );
 
 insert into public.merchant_user (merchant_id, user_id, role)
