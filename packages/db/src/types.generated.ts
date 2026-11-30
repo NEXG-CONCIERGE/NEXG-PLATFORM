@@ -74043,6 +74043,15 @@ export type Database = {
         };
         Returns: string;
       };
+      rpc_job_route_set: {
+        Args: {
+          p_coordinates: Json;
+          p_distance_meters: number;
+          p_duration_seconds: number;
+          p_job_id: string;
+        };
+        Returns: Json;
+      };
       rpc_legal_accept: {
         Args: {
           p_accepted_by_name?: string;
@@ -75829,6 +75838,7 @@ export type Database = {
         Args: { p_engine_booking_id: string; p_merchant_id: string };
         Returns: string;
       };
+      rpc_my_job_route: { Args: { p_job_id: string }; Returns: Json };
       rpc_my_order_codes: { Args: { p_order_id: string }; Returns: Json };
       rpc_my_order_collection_code: { Args: { p_order_id: string }; Returns: Json };
       rpc_my_order_handoff_code: { Args: { p_order_id: string }; Returns: Json };
