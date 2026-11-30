@@ -3,6 +3,7 @@
 import { headers } from 'next/headers';
 import { redirect } from 'next/navigation';
 
+import { afterResponse } from '@/lib/after-response';
 import { createClient } from '@/lib/supabase/server';
 
 export interface SignInResult {
@@ -71,7 +72,9 @@ export async function signIn(
     return { ok: false, message: 'Staff sign-in is temporarily unavailable. Try again shortly.' };
   }
 
-  await record(supabase, email, error ? 'bad_password' : 'success');
+  /* Written after the response so the redirect does not wait for the audit
+     write (about 0.3 s); afterResponse keeps the function alive until it lands. */
+  afterResponse(record(supabase, email, error ? 'bad_password' : 'success'));
 
   if (error) {
     // Deliberately not "no such user" versus "wrong password": that tells an
