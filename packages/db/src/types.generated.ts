@@ -17776,6 +17776,7 @@ export type Database = {
           number: string;
           paid_by: string | null;
           paid_on: string | null;
+          paid_txn_id: string | null;
           payee: string;
           payment_method: string | null;
           payment_reference: string | null;
@@ -17802,6 +17803,7 @@ export type Database = {
           number?: string;
           paid_by?: string | null;
           paid_on?: string | null;
+          paid_txn_id?: string | null;
           payee: string;
           payment_method?: string | null;
           payment_reference?: string | null;
@@ -17827,6 +17829,7 @@ export type Database = {
           number?: string;
           paid_by?: string | null;
           paid_on?: string | null;
+          paid_txn_id?: string | null;
           payee?: string;
           payment_method?: string | null;
           payment_reference?: string | null;
