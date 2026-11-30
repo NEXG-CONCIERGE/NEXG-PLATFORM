@@ -1,3 +1,4 @@
+import { unstable_cache } from 'next/cache';
 import { redirect } from 'next/navigation';
 import * as React from 'react';
 
@@ -143,10 +144,23 @@ async function loadStaffSession(): Promise<StaffSession> {
       }>
     ).then(async ({ data: mine }) => {
       if (!mine?.avatar_path) return null;
-      const { data: signed } = await supabase.storage
-        .from('staff-avatars')
-        .createSignedUrl(mine.avatar_path, 3600);
-      return signed?.signedUrl ?? null;
+      /* A signed link lasts an hour; reuse it for 50 minutes instead of
+         asking Storage on every page (up to 0.3 s on the slowest path of
+         every console page). The path is the person's own file, so the key
+         cannot hand one person's photo to another. A new photo has a new path. */
+      const path = mine.avatar_path;
+      return unstable_cache(
+        async () => {
+          const { data: signed } = await supabase.storage
+            .from('staff-avatars')
+            .createSignedUrl(path, 3600);
+          // A failed signing throws, so it is not cached as "no photo".
+          if (!signed?.signedUrl) throw new Error('Avatar link not signed.');
+          return signed.signedUrl;
+        },
+        ['staff-avatar-url', path],
+        { revalidate: 3000 },
+      )().catch(() => null);
     }),
     supabase.from('console_module').select('key, label, section, href, sort, icon').order('sort'),
     /* The whole matrix is a few hundred rows; filtering here saves a wait. */
