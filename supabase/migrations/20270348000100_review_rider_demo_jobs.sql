@@ -41,9 +41,9 @@
 --   alter table public.rider drop column is_review;
 
 insert into audit.action_registry (action, module, default_severity, money, description) values
-  ('dispatch.review_demo_offered', 'live_ops', 'info', false,
+  ('order.review_demo_offered', 'orders', 'info', false,
    'A demo delivery at a review shop was offered to the review rider'),
-  ('dispatch.review_demo_cancelled', 'live_ops', 'info', false,
+  ('order.review_demo_cancelled', 'orders', 'info', false,
    'A review rider demo delivery was declined, timed out or left unfinished')
 on conflict (action) do nothing;
 
@@ -230,7 +230,7 @@ begin
   insert into public.order_event (order_id, kind, title, detail, actor_type, actor_label)
   values (p_order_id, 'cancelled', 'Demo delivery ended', p_reason, 'system', 'Review rider demo');
 
-  perform audit.log('system'::public.actor_type, 'live_ops', 'dispatch.review_demo_cancelled',
+  perform audit.log('system'::public.actor_type, 'orders', 'order.review_demo_cancelled',
     p_target_type => 'order', p_target_id => p_order_id, p_target_label => o.reference,
     p_city_id => o.city_id, p_reason => p_reason);
 end;
@@ -376,7 +376,7 @@ begin
     insert into public.order_event (order_id, kind, title, actor_type, actor_label)
     values (v_order, 'ready', 'Ready for the rider', 'system', 'Review rider demo');
 
-    perform audit.log('system'::public.actor_type, 'live_ops', 'dispatch.review_demo_offered',
+    perform audit.log('system'::public.actor_type, 'orders', 'order.review_demo_offered',
       p_target_type => 'order', p_target_id => v_order, p_target_label => v_ref,
       p_city_id => r.city_id, p_after => jsonb_build_object('rider_id', r.id, 'job_id', v_job));
     v_offered := v_offered + 1;
