@@ -29,6 +29,7 @@ import { ShareDonut, TrendArea } from '@/components/charts';
 import { ConsoleShell } from '@/components/console-shell';
 import { Exports, type ExportLogRow } from '@/components/finance/exports';
 import { Fees, type FeeLineRow, type TakeRow } from '@/components/finance/fees';
+import { ExpenseReportPicker } from '@/components/finance/expense-report-picker';
 import { MonthlyReportLinks } from '@/components/finance/monthly-report-links';
 import {
   Overview,
@@ -574,6 +575,7 @@ export default async function FinanceReportsPage({
     body = (
       <>
         <MonthlyReportLinks today={today} />
+        <ExpenseReportPicker today={today} />
         <Sheet>
           <PanelHead
             title="Financial Summary"
