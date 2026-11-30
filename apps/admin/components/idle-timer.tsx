@@ -76,6 +76,7 @@ export function IdleTimer() {
       window.addEventListener(type, onEvent, { passive: true });
     }
     window.addEventListener('focus', touch);
+    window.addEventListener('accounting-activity', touch);
 
     const interval = window.setInterval(() => {
       const idleFor = Date.now() - last.current;
@@ -100,6 +101,7 @@ export function IdleTimer() {
         window.removeEventListener(type, onEvent);
       }
       window.removeEventListener('focus', touch);
+      window.removeEventListener('accounting-activity', touch);
       window.clearInterval(interval);
     };
   }, []);

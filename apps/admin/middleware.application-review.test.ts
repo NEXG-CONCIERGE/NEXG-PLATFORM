@@ -172,3 +172,11 @@ describe('staff application review middleware', () => {
     expectPrivate(response);
   });
 });
+
+it('shows access denied instead of looping a signed-in non-staff user back to Admin', async () => {
+  signedIn(SIGN_IN);
+  const response = await middleware(request('/sign-in?denied=1', 'sb-example-auth-token=existing'));
+  expect(response.headers.get('location')).toBeNull();
+  expect(response.headers.get('x-middleware-next')).toBe('1');
+  expectPrivate(response);
+});
