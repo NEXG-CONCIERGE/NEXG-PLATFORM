@@ -393,13 +393,14 @@ select set_config('request.jwt.claims', '{"sub":"c2430000-0000-4000-8000-0000000
 select throws_ok($$select public.rpc_chat_report(current_setting('t.group')::uuid, 'spam', current_setting('t.m_amina')::uuid)$$,
   '54000', null, 'Twenty reports a day is the limit.');
 
--- ── a host is sent to support, and told so
+-- ── a host is no longer sent to support (20270359000100)
 
 select set_config('request.jwt.claims', '{"sub":"c2430000-0000-4000-8000-000000000006","role":"authenticated"}', true);
-select ok((public.rpc_my_account_deletion() -> 'blockers' ->> 'host_account') like '%derrick@nexgapp.com%'
+select ok(not (public.rpc_my_account_deletion() -> 'blockers' ? 'host_account')
           and not (public.rpc_my_account_deletion() -> 'blockers' ? 'business_account'),
-  'A host is told why, and where to write.');
-select throws_ok($$select public.rpc_my_account_deletion_request()$$, '23514', null, 'And nothing is deleted.');
+  'A host is not sent to support.');
+select ok(public.rpc_my_account_deletion() -> 'deleted' @> '["Your access to your host account. If you are its only owner, its listings are taken down and it is closed"]',
+  'And is told what happens to their listings.');
 
 -- ── the organiser deletes their account
 
