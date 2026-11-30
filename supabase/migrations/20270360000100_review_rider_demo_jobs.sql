@@ -52,7 +52,7 @@ on conflict (action) do nothing;
 alter table public.rider add column if not exists is_review boolean not null default false;
 
 comment on column public.rider.is_review is
-  'The review rider for the Rider app''s store review (20270357000100): offered demo deliveries at review shops only, never a real order.';
+  'The review rider for the Rider app''s store review (20270360000100): offered demo deliveries at review shops only, never a real order.';
 
 create unique index if not exists rider_one_review_per_city on public.rider (city_id) where is_review;
 
@@ -127,7 +127,7 @@ as $fn$
   where r.city_id = p_city_id
     and r.status = 'active'
     and r.offboarded_at is null
-    /* The review rider takes demo deliveries only (20270357000100). */
+    /* The review rider takes demo deliveries only (20270360000100). */
     and not r.is_review
 $fn$;
 comment on function dispatch.fn_riders_now(uuid) is
@@ -194,7 +194,7 @@ create table dispatch.review_demo (
 );
 
 comment on table dispatch.review_demo is
-  'Demo deliveries made for the review rider (20270357000100). Only the database writes it.';
+  'Demo deliveries made for the review rider (20270360000100). Only the database writes it.';
 
 alter table dispatch.review_demo enable row level security;
 revoke all on dispatch.review_demo from public, anon, authenticated;
@@ -387,7 +387,7 @@ end;
 $$;
 
 comment on function public.cron_review_rider_demo() is
-  'Every 15 s: offers the online review rider a demo delivery at a review shop, and ends demos left for 45 minutes (20270357000100).';
+  'Every 15 s: offers the online review rider a demo delivery at a review shop, and ends demos left for 45 minutes (20270360000100).';
 revoke execute on function public.cron_review_rider_demo() from public, anon, authenticated;
 grant execute on function public.cron_review_rider_demo() to service_role;
 
@@ -422,7 +422,7 @@ begin
      where ord.stage in ('placed', 'confirmed', 'preparing', 'ready', 'picked_up', 'arriving')
        and ord.payment_status in ('paid', 'collected')
        and coalesce(ord.fulfilment::text, 'delivery') in ('delivery', 'pickup')
-       /* Not a review rider demo: the reviewer takes its steps (20270357000100). */
+       /* Not a review rider demo: the reviewer takes its steps (20270360000100). */
        and not exists (select 1 from dispatch.review_demo d where d.order_id = ord.id)
        and coalesce((select max(e.at) from public.order_event e where e.order_id = ord.id),
                     ord.placed_at)

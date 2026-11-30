@@ -3,7 +3,7 @@
 # The review rider's login on production, for Apple's and Google's reviewers
 # (see scripts/review-rider.sql).
 #
-# Run it after migrations 20270357000100 and 20270357000200 are on the live
+# Run it after migrations 20270360000100 and 20270360000200 are on the live
 # database. --remove takes the three logins away; the hidden demo shop and its
 # demo orders stay, as order history.
 #

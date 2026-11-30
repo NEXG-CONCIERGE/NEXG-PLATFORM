@@ -1,4 +1,4 @@
--- The review rider (20270357000100): while online it is offered demo
+-- The review rider (20270360000100): while online it is offered demo
 -- deliveries at a review shop and walks them with the real rider steps; a
 -- decline or timeout ends the demo without escalating; real riders never see
 -- it and it never sees real orders; its pay for a demo is test pay.
@@ -117,7 +117,7 @@ select is((dispatch.rpc_offer_respond(current_setting('t.offer')::uuid, true) ->
 reset role;
 select set_config('request.jwt.claims', '', true);
 
--- This demo's situation may have the shop still preparing (20270357000200): play the shop.
+-- This demo's situation may have the shop still preparing (20270360000200): play the shop.
 update public.order set stage = 'ready', ready_at = now() where id = pg_temp.demo() and stage = 'preparing';
 
 -- The review shop timer leaves it alone, however long it waits.
