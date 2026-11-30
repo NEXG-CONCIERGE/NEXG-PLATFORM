@@ -10,6 +10,7 @@ import {
 } from '@/components/merchant/agreement-panel';
 import { AddBranch } from '@/components/merchant/branch-client';
 import { DpaPanel, type DpaRecord } from '@/components/merchant/dpa-panel';
+import { OnboardingDetailsPanel } from '@/components/merchant/onboarding-details-panel';
 import {
   BusinessDocumentTools,
   BusinessLocationTools,
@@ -25,6 +26,7 @@ import { ADD_BUSINESS_HREF } from '@/components/merchant/workspace/add-business'
 import { InviteMember, MemberActions } from '@/components/merchant/team-client';
 import { loadApplicationView } from '@/lib/merchant-application-load';
 import { requireMerchant } from '@/lib/partner';
+import { parseOnboardingDetails } from '@nexg/contracts/merchant-onboarding-details';
 import { createClient } from '@/lib/supabase/server';
 
 export const metadata = { title: 'Business' };
@@ -49,6 +51,7 @@ export default async function BusinessPage({ searchParams }: { searchParams?: { 
     agreementDetails,
     agreementCopies,
     dpa,
+    onboarding,
   ] = await Promise.all([
     db
       .from('merchant_home_v')
@@ -88,6 +91,8 @@ export default async function BusinessPage({ searchParams }: { searchParams?: { 
     db.rpc('rpc_merchant_agreement_signed_list', { p_merchant_id: me.id }),
     // The Data Processing Agreement; null until 20270327000100 runs.
     db.rpc('rpc_merchant_dpa_read', { p_merchant_id: me.id }),
+    // Licence and permit details stay editable after go-live (renewed expiry dates).
+    mayManageSetup ? db.rpc('rpc_merchant_onboarding_read', { p_merchant_id: me.id }) : null,
   ]);
 
   if (profile.error || !profile.data?.name || branches.error || members.error || reviews.error) {
@@ -341,6 +346,14 @@ export default async function BusinessPage({ searchParams }: { searchParams?: { 
         team: <InviteMember merchantId={me.id} branches={branchChoices} />,
         documents: (
           <>
+            {onboarding && !onboarding.error && onboarding.data ? (
+              <div id="onboarding-details" className="mb-4 scroll-mt-20">
+                <OnboardingDetailsPanel
+                  merchantId={me.id}
+                  details={parseOnboardingDetails(onboarding.data)}
+                />
+              </div>
+            ) : null}
             <div className="mb-4">
               <AgreementPanel
                 merchantId={me.id}

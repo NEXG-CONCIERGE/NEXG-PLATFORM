@@ -17,6 +17,10 @@ function providerMessage(
   error: { status?: number; code?: string } | null,
   fallback: string,
 ): string {
+  /* The address already belongs to another NexG login (a customer, staff or
+     partner account). Auth refuses to move it onto this applicant. */
+  if (error?.code === 'email_exists' || error?.code === 'user_already_exists')
+    return 'This email already has a NexG account. Sign in with it at nexgapp.com/merchants/sign-in to apply, or use a different business email.';
   if (error?.status === 429 || error?.code?.includes('rate_limit'))
     return 'Too many requests. Please wait a minute before trying again.';
   return fallback;
