@@ -15,7 +15,7 @@
 -- And the demo shop, NexG Demo Kitchen: a test tenant, hidden from Explore,
 -- whose branch the demo deliveries move near the reviewer.
 --
--- Needs migrations 20270360000100 and 20270360000200 first (and 20270359000100
+-- Needs migrations 20270364000100 and 20270364000200 first (and 20270359000100
 -- for the delete login, live since 30 Nov 2026). The rider search
 -- never offers a review account a real order (rider.is_review), and their pay
 -- is test pay.
