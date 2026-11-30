@@ -131,7 +131,9 @@ async function loadStaffSession(accountingOnly = false): Promise<StaffSession> {
   const userId = subjectOf(session?.access_token);
   if (!session || !userId) return { status: 401 };
 
-  const accessQuery = supabase.from('role_module_access').select('role_key, module_key, level, note');
+  const accessQuery = supabase
+    .from('role_module_access')
+    .select('role_key, module_key, level, note');
   const [checked, staffRes, grantsRes, avatarUrl, modules, accessRes] = await Promise.all([
     supabase.auth.getUser(),
     supabase
@@ -148,19 +150,26 @@ async function loadStaffSession(accountingOnly = false): Promise<StaffSession> {
       .is('revoked_at', null),
     /* A photo is optional and never worth failing a page over. The column is
        newer than the generated types, hence the loose read. */
-    accountingOnly ? null : (
-      supabase.rpc('rpc_my_staff_profile' as never) as unknown as Promise<{
-        data: { avatar_path?: string | null } | null;
-      }>
-    ).then(async ({ data: mine }) => {
-      if (!mine?.avatar_path) return null;
-      const { data: signed } = await supabase.storage
-        .from('staff-avatars')
-        .createSignedUrl(mine.avatar_path, 3600);
-      return signed?.signedUrl ?? null;
-    }),
-    accountingOnly ? null : supabase.from('console_module')
-      .select('key, label, section, href, sort, icon').order('sort').then(({ data }) => data),
+    accountingOnly
+      ? null
+      : (
+          supabase.rpc('rpc_my_staff_profile' as never) as unknown as Promise<{
+            data: { avatar_path?: string | null } | null;
+          }>
+        ).then(async ({ data: mine }) => {
+          if (!mine?.avatar_path) return null;
+          const { data: signed } = await supabase.storage
+            .from('staff-avatars')
+            .createSignedUrl(mine.avatar_path, 3600);
+          return signed?.signedUrl ?? null;
+        }),
+    accountingOnly
+      ? null
+      : supabase
+          .from('console_module')
+          .select('key, label, section, href, sort, icon')
+          .order('sort')
+          .then(({ data }) => data),
     accountingOnly ? accessQuery.eq('module_key', 'finance') : accessQuery,
   ]);
 
