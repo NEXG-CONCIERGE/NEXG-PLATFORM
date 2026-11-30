@@ -3,7 +3,7 @@
 > **For the owner, not for Apple or Google.** Paste the section "Review notes" into App Store Connect (App Review Information → Notes) and the Play Console (App content → App access → instructions). Logins and the password go in the consoles' own sign-in fields (Apple has one pair of fields: put the rider login there and the applicant login in the notes with the same password), never in this file.
 >
 > Before submitting:
-> 1. The migrations `20270353000100_review_rider_demo_jobs` and `20270353000200_review_rider_scenarios` are on the live database.
+> 1. The migrations `20270357000100_review_rider_demo_jobs` and `20270357000200_review_rider_scenarios` are on the live database.
 > 2. You have run `bash scripts/review-rider.sh` and chosen the password. It makes `review.rider@nexg.test`, `review.applicant@nexg.test` and the hidden demo shop.
 > 3. A rider pay rate card is set for Nairobi in the console, so the demos pay and Earnings fill in. Without one, every offer says "pay not set".
 > 4. The website answers: the app's Privacy link opens `https://www.nexgapp.com/legal/privacy`.
