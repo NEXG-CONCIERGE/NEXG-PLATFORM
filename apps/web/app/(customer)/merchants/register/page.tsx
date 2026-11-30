@@ -95,8 +95,8 @@ export default async function Registration({
           <main className="mx-auto max-w-xl p-6">
             <h2 className="text-2xl font-extrabold">Signed in with a staff account</h2>
             <p className="mt-3">
-              A business can&apos;t be registered with a NexG staff login. Sign out, or open a private
-              window, and register the business with the owner&apos;s own email.
+              A business can&apos;t be registered with a NexG staff login. Sign out, or open a
+              private window, and register the business with the owner&apos;s own email.
             </p>
           </main>
         </MerchantRegistrationPage>
