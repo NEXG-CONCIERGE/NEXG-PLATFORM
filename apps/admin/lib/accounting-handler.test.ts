@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import type * as AccountingProxy from './accounting-proxy';
 
 const { createClient, proxyAccounting } = vi.hoisted(() => ({
   createClient: vi.fn(),
@@ -8,7 +9,7 @@ const { createClient, proxyAccounting } = vi.hoisted(() => ({
 vi.mock('server-only', () => ({}));
 vi.mock('@/lib/supabase/server', () => ({ createClient }));
 vi.mock('./accounting-proxy', async (importOriginal) => ({
-  ...(await importOriginal<typeof import('./accounting-proxy')>()),
+  ...(await importOriginal<typeof AccountingProxy>()),
   proxyAccounting,
 }));
 
