@@ -18,3 +18,9 @@ export {
   type TaxInvoiceVatRate,
 } from './tax-invoice';
 export { renderTableReport, type TableCell, type TableReportDocument } from './table-report';
+export {
+  renderExpenseReport,
+  type ExpenseReportCategory,
+  type ExpenseReportDocument,
+  type ExpenseReportItem,
+} from './expense-report';
