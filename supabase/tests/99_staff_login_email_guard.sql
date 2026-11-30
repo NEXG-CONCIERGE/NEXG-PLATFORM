@@ -60,7 +60,13 @@ select throws_ok($$ select public.rpc_my_staff_email_change('boss350b@nexgapp.co
 
 insert into public.role_grant (staff_user_id, role_id, city_id, granted_by, approved_by)
 select 'a3500000-0000-4000-8000-0000000000b5', r.id, null,
-       'a3500000-0000-4000-8000-0000000000b5', null
+       'a3500000-0000-4000-8000-0000000000b5',
+       /* Where super admins exist (production), a new grant needs one of them to approve. */
+       (select g.staff_user_id from public.role_grant g join public.role r2 on r2.id = g.role_id
+         join public.staff_user su on su.id = g.staff_user_id
+         where r2.key = 'super_admin' and g.revoked_at is null and su.status = 'active'
+           and g.staff_user_id <> 'a3500000-0000-4000-8000-0000000000b5'
+         limit 1)
 from public.role r where r.key = 'super_admin';
 select throws_ok($$ select public.rpc_my_staff_email_change('boss350@gmail.com', 'Right-pass-350') $$,
   '23514', 'Staff sign-in emails are nexgapp.com addresses.',
