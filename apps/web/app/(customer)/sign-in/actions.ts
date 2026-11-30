@@ -59,6 +59,37 @@ async function partnerHome(supabase: ReturnType<typeof createClient>): Promise<P
   return (data as PartnerHome) ?? null;
 }
 
+/** Finish either merchant sign-in method against the saved workspace, not registration. */
+async function merchantLanding(
+  supabase: ReturnType<typeof createClient>,
+  next?: string,
+): Promise<AuthResult> {
+  await acceptMerchantInvites(supabase);
+  const { data, error } = await supabase.rpc('fn_partner_home');
+  if (error || !data)
+    return {
+      ok: false,
+      message: 'You signed in, but we could not load your saved workspace. Try again shortly.',
+    };
+  const home = data as PartnerHome;
+  if (home?.kind !== 'merchant' || !home.home)
+    return {
+      ok: false,
+      message:
+        'You signed in, but this account has no merchant workspace. Use the email you verified on your application or the email that received your team invitation.',
+    };
+  return { ok: true, message: 'Signed in.', redirectTo: landingFor('merchant', home, next) };
+}
+
+/** The email code is verified first; this action accepts no identity from the browser. */
+export async function finishMerchantEmailSignIn(): Promise<AuthResult> {
+  const supabase = createClient();
+  const { data, error } = await supabase.auth.getUser();
+  if (error || !data.user || data.user.is_anonymous || !data.user.email_confirmed_at)
+    return { ok: false, message: 'We could not confirm your sign-in. Try again shortly.' };
+  return merchantLanding(supabase);
+}
+
 function portalOf(value: FormDataEntryValue | null): Portal {
   return isPortal(value) ? value : 'customer';
 }
@@ -112,6 +143,7 @@ export async function signIn(formData: FormData): Promise<AuthResult> {
   }
 
   const portal = portalOf(formData.get('portal'));
+  if (portal === 'merchant') return merchantLanding(supabase, safeNext(formData.get('next')));
   const home = await partnerHome(supabase);
   const redirectTo = landingFor(portal, home, safeNext(formData.get('next')));
   /*

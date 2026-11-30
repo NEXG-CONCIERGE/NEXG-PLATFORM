@@ -207,7 +207,9 @@ async function staffSessionMiddleware(request: NextRequest) {
     return redirected(url);
   }
 
-  if (user && isSignIn) {
+  // requireStaff sends an authenticated account without an active staff row
+  // here. Let the sign-in page explain the denial instead of looping to /.
+  if (user && isSignIn && request.nextUrl.searchParams.get('denied') !== '1') {
     const url = request.nextUrl.clone();
     url.pathname = '/';
     url.search = '';

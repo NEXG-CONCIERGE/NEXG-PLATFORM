@@ -64,6 +64,13 @@ export async function signIn(
     };
   }
 
+  if (error?.status === 429) {
+    return { ok: false, message: 'Too many sign-in attempts. Wait a moment and try again.' };
+  }
+  if (error?.name === 'AuthRetryableFetchError' || (error?.status ?? 0) >= 500) {
+    return { ok: false, message: 'Staff sign-in is temporarily unavailable. Try again shortly.' };
+  }
+
   await record(supabase, email, error ? 'bad_password' : 'success');
 
   if (error) {

@@ -6,6 +6,7 @@ import { useRouter } from 'next/navigation';
 import { useState, type FormEvent } from 'react';
 
 import { EmailVerificationCard } from './email-verification-card';
+import { finishMerchantEmailSignIn } from '@/app/(customer)/sign-in/actions';
 import { EMAIL_RATE_LIMIT_MESSAGE } from '@/lib/merchant-welcome';
 import { createClient } from '@/lib/supabase/client';
 
@@ -45,6 +46,7 @@ export function MerchantEmailSignIn() {
   const [email, setEmail] = useState('');
   const [sentTo, setSentTo] = useState('');
   const [pending, setPending] = useState(false);
+  const [verified, setVerified] = useState(false);
   const [error, setError] = useState('');
 
   async function submit(event: FormEvent<HTMLFormElement>) {
@@ -64,6 +66,50 @@ export function MerchantEmailSignIn() {
       setPending(false);
     }
   }
+
+  async function openWorkspace() {
+    setPending(true);
+    setError('');
+    try {
+      const result = await finishMerchantEmailSignIn();
+      if (!result.ok || !result.redirectTo) {
+        setError(result.message);
+        return;
+      }
+      router.replace(result.redirectTo);
+      router.refresh();
+    } catch {
+      setError('You signed in, but we could not load your saved workspace. Try again shortly.');
+    } finally {
+      setPending(false);
+    }
+  }
+
+  if (verified)
+    return (
+      <Card className="p-7 sm:p-8">
+        <h1 className="text-ink text-xl font-extrabold">Open your merchant workspace</h1>
+        {error && (
+          <p role="alert" className="mt-3 text-sm">
+            {error}
+          </p>
+        )}
+        <Button className="mt-4" disabled={pending} onClick={() => void openWorkspace()}>
+          {pending ? 'Checking…' : 'Open workspace'}
+        </Button>
+        <button
+          type="button"
+          className="text-ink mt-5 w-full text-center text-sm font-bold underline"
+          onClick={() => {
+            setVerified(false);
+            setSentTo('');
+            setError('');
+          }}
+        >
+          Use a different email
+        </button>
+      </Card>
+    );
 
   if (sentTo)
     return (
@@ -91,8 +137,8 @@ export function MerchantEmailSignIn() {
               throw new Error(
                 'That code is invalid or has expired. Request another code and try again.',
               );
-            router.replace('/merchant');
-            router.refresh();
+            setVerified(true);
+            await openWorkspace();
           }}
         />
         <button
