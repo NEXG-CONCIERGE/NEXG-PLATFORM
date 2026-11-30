@@ -10,7 +10,12 @@
 // When Google cannot answer, the job keeps its straight-line estimate and the
 // answer says so; nothing waits on a route.
 
-import { isCoordinate, isObject, readBoundedJson, type Coordinate } from '../maps-routes/contract.ts';
+import {
+  isCoordinate,
+  isObject,
+  readBoundedJson,
+  type Coordinate,
+} from '../maps-routes/contract.ts';
 import { computeGoogleRoute } from '../maps-routes/google.ts';
 
 const REQUEST_TIMEOUT_MS = 12_000;
@@ -82,7 +87,11 @@ export function createJobRouteHandler(config: Config, options: Options = {}) {
       return failure('unavailable');
     }
     const authorization = request.headers.get('authorization');
-    if (!authorization || authorization.length > 8_192 || !/^Bearer [\w.-]+$/i.test(authorization)) {
+    if (
+      !authorization ||
+      authorization.length > 8_192 ||
+      !/^Bearer [\w.-]+$/i.test(authorization)
+    ) {
       return failure('unauthenticated');
     }
 
@@ -115,7 +124,11 @@ export function createJobRouteHandler(config: Config, options: Options = {}) {
       if (!mine.ok) {
         void mine.body?.cancel().catch(() => {});
         if (mine.status === 401) return failure('unauthenticated');
-        return failure(mine.status === 400 || mine.status === 404 || mine.status === 403 ? 'not_found' : 'unavailable');
+        return failure(
+          mine.status === 400 || mine.status === 404 || mine.status === 403
+            ? 'not_found'
+            : 'unavailable',
+        );
       }
       const job = await readBoundedJson(mine, MAX_RPC_RESPONSE_BYTES, signal);
       if (!isObject(job) || job.jobId !== jobId) return failure('unavailable');
@@ -127,7 +140,12 @@ export function createJobRouteHandler(config: Config, options: Options = {}) {
       const dropoff = job.dropoff;
       const estimate = typeof job.distanceKm === 'number' ? job.distanceKm : null;
       if (!isCoordinate(pickup) || !isCoordinate(dropoff)) {
-        return json({ jobId, status: 'unavailable', source: 'straight_line', distanceKm: estimate });
+        return json({
+          jobId,
+          status: 'unavailable',
+          source: 'straight_line',
+          distanceKm: estimate,
+        });
       }
 
       /* 2. Google, driving, shop to customer. */
@@ -148,7 +166,12 @@ export function createJobRouteHandler(config: Config, options: Options = {}) {
       );
       const leg = route.status === 'available' ? route.legs[0] : undefined;
       if (!leg) {
-        return json({ jobId, status: 'unavailable', source: 'straight_line', distanceKm: estimate });
+        return json({
+          jobId,
+          status: 'unavailable',
+          source: 'straight_line',
+          distanceKm: estimate,
+        });
       }
 
       /* 3. Stored with the service role; the first route stored stays. */
@@ -164,7 +187,12 @@ export function createJobRouteHandler(config: Config, options: Options = {}) {
       );
       if (!set.ok) {
         void set.body?.cancel().catch(() => {});
-        return json({ jobId, status: 'unavailable', source: 'straight_line', distanceKm: estimate });
+        return json({
+          jobId,
+          status: 'unavailable',
+          source: 'straight_line',
+          distanceKm: estimate,
+        });
       }
       void set.body?.cancel().catch(() => {});
       return json({

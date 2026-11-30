@@ -49,7 +49,17 @@ function mock(options: Mock = {}) {
         return (
           options.google?.() ??
           Response.json({
-            routes: [{ legs: [{ distanceMeters: 2345, duration: '420s', polyline: { encodedPolyline: polyline } }] }],
+            routes: [
+              {
+                legs: [
+                  {
+                    distanceMeters: 2345,
+                    duration: '420s',
+                    polyline: { encodedPolyline: polyline },
+                  },
+                ],
+              },
+            ],
           })
         );
       case '/rest/v1/rpc/rpc_job_route_set':
@@ -72,11 +82,14 @@ test('asks Google once and stores the road with the service role, never the ride
   assert.equal(body.source, 'google');
   assert.equal(body.distanceKm, 2.35);
   assert.ok(body.coordinates.length >= 2);
-  assert.deepEqual(calls.map((c) => c.path), [
-    '/rest/v1/rpc/rpc_my_job_route',
-    '/directions/v2:computeRoutes',
-    '/rest/v1/rpc/rpc_job_route_set',
-  ]);
+  assert.deepEqual(
+    calls.map((c) => c.path),
+    [
+      '/rest/v1/rpc/rpc_my_job_route',
+      '/directions/v2:computeRoutes',
+      '/rest/v1/rpc/rpc_job_route_set',
+    ],
+  );
   assert.equal(headerOf(calls[0].init, 'authorization'), 'Bearer mock-rider-token');
   assert.equal(headerOf(calls[2].init, 'authorization'), 'Bearer mock-service-key');
   const stored = JSON.parse(String(calls[2].init.body));
@@ -97,14 +110,22 @@ test('a stored route is answered from the store, without Google', async () => {
   const body = await (await handler(request())).json();
   assert.equal(body.source, 'google');
   assert.equal(body.distanceKm, 2.35);
-  assert.deepEqual(calls.map((c) => c.path), ['/rest/v1/rpc/rpc_my_job_route']);
+  assert.deepEqual(
+    calls.map((c) => c.path),
+    ['/rest/v1/rpc/rpc_my_job_route'],
+  );
 });
 
-test('somebody else\'s job is not found, and Google is not asked', async () => {
-  const { calls, handler } = mock({ mine: () => Response.json({ message: 'This job is not yours.' }, { status: 404 }) });
+test("somebody else's job is not found, and Google is not asked", async () => {
+  const { calls, handler } = mock({
+    mine: () => Response.json({ message: 'This job is not yours.' }, { status: 404 }),
+  });
   const res = await handler(request());
   assert.equal(res.status, 404);
-  assert.deepEqual(calls.map((c) => c.path), ['/rest/v1/rpc/rpc_my_job_route']);
+  assert.deepEqual(
+    calls.map((c) => c.path),
+    ['/rest/v1/rpc/rpc_my_job_route'],
+  );
 });
 
 test('when Google cannot answer, the straight-line estimate stands and nothing is stored', async () => {
@@ -122,7 +143,10 @@ test('when Google cannot answer, the straight-line estimate stands and nothing i
 
 test('no session, a bad job id, or the function switched off', async () => {
   const { handler } = mock();
-  assert.equal((await handler(request({ jobId }, { headers: { 'content-type': 'application/json' } }))).status, 401);
+  assert.equal(
+    (await handler(request({ jobId }, { headers: { 'content-type': 'application/json' } }))).status,
+    401,
+  );
   assert.equal((await handler(request({ jobId: 'not-a-job' }))).status, 400);
   const off = createJobRouteHandler({ ...config, enabled: 'false' });
   assert.equal((await off(request())).status, 503);
