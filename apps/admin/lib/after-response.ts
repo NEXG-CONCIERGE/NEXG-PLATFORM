@@ -7,7 +7,9 @@
  * reads too. Elsewhere (local dev, tests) the promise simply runs on.
  * Failures are swallowed: callers pass work that must never break a request.
  */
-type RequestContext = { get?: () => { waitUntil?: (promise: Promise<unknown>) => void } | undefined };
+type RequestContext = {
+  get?: () => { waitUntil?: (promise: Promise<unknown>) => void } | undefined;
+};
 
 export function afterResponse(work: Promise<unknown>): void {
   const settled = work.catch(() => undefined);
