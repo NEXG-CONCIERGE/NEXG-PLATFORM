@@ -79,6 +79,16 @@ type StaffSession =
 
 export const readStaffSession = cache(loadStaffSession);
 
+export async function readAccountingStaffSession() {
+  const session = await readStaffSession(true);
+  if (session.status !== 200) return session;
+  return {
+    status: 200 as const,
+    accessToken: session.accessToken,
+    access: session.staff.accountingAccess,
+  };
+}
+
 export const requireStaff = cache(async () => {
   const result = await readStaffSession();
   if (result.status !== 200) redirect(result.status === 401 ? '/sign-in' : '/sign-in?denied=1');
@@ -113,7 +123,7 @@ function subjectOf(token: string | undefined): string | null {
  * every query is made with that same token, so RLS refuses a forged one.
  * cache() makes a page that calls this twice pay for it once.
  */
-async function loadStaffSession(): Promise<StaffSession> {
+async function loadStaffSession(accountingOnly = false): Promise<StaffSession> {
   const supabase = createClient();
 
   const {
@@ -122,7 +132,10 @@ async function loadStaffSession(): Promise<StaffSession> {
   const userId = subjectOf(session?.access_token);
   if (!session || !userId) return { status: 401 };
 
-  const [checked, staffRes, grantsRes, profileRes, modulesRes, accessRes] = await Promise.all([
+  const accessQuery = supabase
+    .from('role_module_access')
+    .select('role_key, module_key, level, note');
+  const [checked, staffRes, grantsRes, avatarUrl, modules, accessRes] = await Promise.all([
     supabase.auth.getUser(),
     supabase
       .from('staff_user')
@@ -138,33 +151,40 @@ async function loadStaffSession(): Promise<StaffSession> {
       .is('revoked_at', null),
     /* A photo is optional and never worth failing a page over. The column is
        newer than the generated types, hence the loose read. */
-    (
-      supabase.rpc('rpc_my_staff_profile' as never) as unknown as Promise<{
-        data: { avatar_path?: string | null } | null;
-      }>
-    ).then(async ({ data: mine }) => {
-      if (!mine?.avatar_path) return null;
-      /* A signed link lasts an hour; reuse it for 50 minutes instead of
+    accountingOnly
+      ? null
+      : (
+          supabase.rpc('rpc_my_staff_profile' as never) as unknown as Promise<{
+            data: { avatar_path?: string | null } | null;
+          }>
+        ).then(async ({ data: mine }) => {
+          if (!mine?.avatar_path) return null;
+          /* A signed link lasts an hour; reuse it for 50 minutes instead of
          asking Storage on every page (up to 0.3 s on the slowest path of
          every console page). The path is the person's own file, so the key
          cannot hand one person's photo to another. A new photo has a new path. */
-      const path = mine.avatar_path;
-      return unstable_cache(
-        async () => {
-          const { data: signed } = await supabase.storage
-            .from('staff-avatars')
-            .createSignedUrl(path, 3600);
-          // A failed signing throws, so it is not cached as "no photo".
-          if (!signed?.signedUrl) throw new Error('Avatar link not signed.');
-          return signed.signedUrl;
-        },
-        ['staff-avatar-url', path],
-        { revalidate: 3000 },
-      )().catch(() => null);
-    }),
-    supabase.from('console_module').select('key, label, section, href, sort, icon').order('sort'),
-    /* The whole matrix is a few hundred rows; filtering here saves a wait. */
-    supabase.from('role_module_access').select('role_key, module_key, level, note'),
+          const path = mine.avatar_path;
+          return unstable_cache(
+            async () => {
+              const { data: signed } = await supabase.storage
+                .from('staff-avatars')
+                .createSignedUrl(path, 3600);
+              // A failed signing throws, so it is not cached as "no photo".
+              if (!signed?.signedUrl) throw new Error('Avatar link not signed.');
+              return signed.signedUrl;
+            },
+            ['staff-avatar-url', path],
+            { revalidate: 3000 },
+          )().catch(() => null);
+        }),
+    accountingOnly
+      ? null
+      : supabase
+          .from('console_module')
+          .select('key, label, section, href, sort, icon')
+          .order('sort')
+          .then(({ data }) => data),
+    accountingOnly ? accessQuery.eq('module_key', 'finance') : accessQuery,
   ]);
 
   const user = checked.data.user;
@@ -172,8 +192,6 @@ async function loadStaffSession(): Promise<StaffSession> {
 
   const staff = staffRes.data;
   if (!staff || staff.status !== 'active') return { status: 403 };
-
-  const avatarUrl = profileRes;
 
   const rows = grantsRes.data ?? [];
   const roles = rows.flatMap((g) => {
@@ -192,7 +210,6 @@ async function loadStaffSession(): Promise<StaffSession> {
   ].sort();
 
   /* Modules, merged across every role held. */
-  const modules = modulesRes.data;
   const access = (accessRes.data ?? []).filter((a) => roles.includes(a.role_key));
 
   const best = new Map<string, { level: AccessLevel; note: string | null }>();
