@@ -34,12 +34,14 @@ export default async function AccountingPage({
               : 'View company books, documents and financial reports.'
         }
         actions={
-          <Link
-            className="rounded-lg border border-white/40 px-4 py-2 text-sm font-semibold text-white hover:bg-white/10"
-            href={example ? '/accounting' : '/accounting?example=orders'}
-          >
-            {example ? 'Back to company books' : 'Order settlement example'}
-          </Link>
+          example && (
+            <Link
+              className="rounded-lg border border-white/40 px-4 py-2 text-sm font-semibold text-white hover:bg-white/10"
+              href="/accounting"
+            >
+              Back to company books
+            </Link>
+          )
         }
       />
       <AccountingWorkspace
