@@ -46,9 +46,11 @@ begin
   end if;
 
   select decrypted_secret into v_secret
-    from vault.decrypted_secrets where name = 'aureus_ledger_feed_key';
-  if v_secret is null or not authz.payment_proof_equal(
-      extensions.digest(p_proof, 'sha256'), extensions.digest(v_secret, 'sha256')) then
+    from vault.decrypted_secrets where name = 'aureus_ledger_feed_key_sha256';
+  if v_secret is null or v_secret !~ '^[0-9a-f]{64}$' then
+    raise exception 'Finance feed authentication failed.' using errcode = '42501';
+  end if;
+  if not authz.payment_proof_equal(extensions.digest(p_proof, 'sha256'), decode(v_secret, 'hex')) then
     raise exception 'Finance feed authentication failed.' using errcode = '42501';
   end if;
 
@@ -62,13 +64,22 @@ begin
       'version', 1, 'id', t.id, 'kind', t.kind, 'currency', t.currency,
       'effective_at', t.effective_at, 'recorded_at', t.recorded_at,
       'order_id', t.order_id, 'order_reference', o.reference, 'reversal_of', t.reversal_of,
+      'requires_posted_id', (
+        select prior.id from ledger.transaction prior
+        where prior.idempotency_key = case
+          when t.kind = 'stay_cancelled_refund_due' then 'stay_paid:' || (t.related->>'payment_id')
+          when t.kind = 'stay_refunded' then 'stay_paid:' || (t.related->>'payment_id')
+          when t.kind = 'client_invoice_paid' then 'fin_invoice:' || (t.related->>'fin_invoice_id')
+        end
+      ),
       'test', coalesce(t.related->>'is_test' = 'true', false) or (
         exists (select 1 from public.payment p where p.order_id = t.order_id and p.is_test and p.paid_at is not null)
         and not exists (select 1 from public.payment p where p.order_id = t.order_id and not p.is_test and p.paid_at is not null)
       ),
       'provider_reference', coalesce(
-        t.related->>'provider_ref', t.related->>'provider_reference', t.related->>'transfer_reference',
-        t.related->>'payout_reference', t.related->>'paystack_reference', t.related->>'reference'
+        t.related->>'refund_reference', t.related->>'provider_ref', t.related->>'provider_reference',
+        t.related->>'transfer_reference', t.related->>'payout_reference', t.related->>'paystack_reference',
+        t.related->>'reference', t.related->>'number'
       ),
       'entries', (
         select coalesce(jsonb_agg(jsonb_build_object(
