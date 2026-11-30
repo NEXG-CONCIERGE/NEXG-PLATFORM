@@ -106,7 +106,7 @@ Two logins now work on https://nexg-sepia.vercel.app/sign-in :
 
 And with --setup, the same three roles mid-onboarding:
 
-  demo.merchant.setup@nexgapp.com   ->  /merchant   4 of 7
+  demo.merchant.setup@nexg.test   ->  /merchant   4 of 7
   demo.rider.setup@nexgapp.com      ->  /rider      3 of 7
   demo.host.setup@nexgapp.com       ->  /host       2 of 5
 

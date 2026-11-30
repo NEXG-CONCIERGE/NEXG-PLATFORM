@@ -9,8 +9,8 @@
 -- waiting on a document, and the only way to know either reads
 -- right is to have both.
 --
---   merchant.live@nexgapp.com   live, two stores, trading
---   merchant.docs@nexgapp.com   submitted, one document short
+--   merchant.live@nexg.test   live, two stores, trading
+--   merchant.docs@nexg.test   submitted, one document short
 --   rider.active@nexgapp.com    active, on shift, earning
 --   rider.docs@nexgapp.com      submitted, one document short
 --
@@ -77,8 +77,8 @@ begin
     jsonb_build_object('full_name', v.name),
     '', '', '', '', '', '', '', ''
   from (values
-    (v_merchant_live, 'merchant.live@nexgapp.com',  '[Merchant Live]'),
-    (v_merchant_docs, 'merchant.docs@nexgapp.com',  '[Merchant Pending]'),
+    (v_merchant_live, 'merchant.live@nexg.test',  '[Merchant Live]'),
+    (v_merchant_docs, 'merchant.docs@nexg.test',  '[Merchant Pending]'),
     (v_rider_active,  'rider.active@nexgapp.com',   '[Rider Active]'),
     (v_rider_docs,    'rider.docs@nexgapp.com',     '[Rider Pending]')
   ) as v(id, email, name)
@@ -95,7 +95,7 @@ begin
     onboarding_source)
   values (
     v_m_live, '[Westlands Kitchen Ltd]', '[Westlands Kitchen]', 'restaurant',
-    '[Owner One]', '+254700000901', 'merchant.live@nexgapp.com',
+    '[Owner One]', '+254700000901', 'merchant.live@nexg.test',
     v_city, 'live', 7, now() - interval '40 days', now() - interval '30 days', v_admin,
     true, true, false, null,
     'same_daily', 25, 6, 2,
@@ -174,7 +174,7 @@ begin
     payout_rail, payout_account, answers, onboarding_source)
   values (
     v_m_docs, '[Kilimani Laundry Ltd]', '[Kilimani Laundry]', 'laundry',
-    '[Owner Two]', '+254700000902', 'merchant.docs@nexgapp.com',
+    '[Owner Two]', '+254700000902', 'merchant.docs@nexg.test',
     v_city, 'documents_pending', 6, now() - interval '3 days',
     'same_daily', 45, 2,
     'mpesa_paybill', '{"paybill":"[—]","account":"[—]"}'::jsonb,

@@ -5,6 +5,14 @@ type EmailAuth = Pick<
   'getUser' | 'updateUser' | 'verifyOtp' | 'refreshSession'
 >;
 
+/** nexgapp.com addresses are NexG work logins: console only, never a business. */
+export function isNexgWorkEmail(email: string | null | undefined): boolean {
+  return /@nexgapp\.com\s*$/i.test(email ?? '');
+}
+
+export const NEXG_WORK_EMAIL_MESSAGE =
+  "nexgapp.com emails are NexG staff logins and sign in to the console at control.nexgapp.com. Use the business owner's own email.";
+
 export function isMerchantEmailCode(code: string): boolean {
   return /^(?:\d{6}|\d{8})$/.test(code);
 }
@@ -36,6 +44,7 @@ async function currentApplicant(auth: EmailAuth, actorId: string) {
 
 /** Request an email-change OTP on the existing applicant, preserving its ID. */
 export async function requestMerchantEmailCode(auth: EmailAuth, actorId: string, email: string) {
+  if (isNexgWorkEmail(email)) throw new Error(NEXG_WORK_EMAIL_MESSAGE);
   const user = await currentApplicant(auth, actorId);
   /* A signed-in account (a customer, a merchant adding a business, a staff
      member) keeps its own login email. Changing it here moved a staff

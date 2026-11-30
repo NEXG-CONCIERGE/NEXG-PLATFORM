@@ -8,7 +8,7 @@
 --
 -- Scoped hard to the three seeded accounts:
 --
---   merchant.live@nexgapp.com   b1000000-…-0001
+--   merchant.live@nexg.test   b1000000-…-0001
 --   rider.active@nexgapp.com    b1000000-…-0003
 --   host.live@nexgapp.com       c2000000-…-0001
 --
@@ -223,17 +223,17 @@ begin
   values
     -- merchant
     ('NX-T-2041', 'in_app', 'merchant', 'partner_merchant', '[Owner One]',
-     'merchant.live@nexgapp.com', '+254700000901', null,
+     'merchant.live@nexg.test', '+254700000901', null,
      'Counter phone stops making the new-order sound after the screen locks on Android 12.',
      'answered', now() - interval '3 days' + interval '4 min', null,
      now() - interval '3 days', now() - interval '1 day', '{}'::jsonb, 'merchant_portal', v_merchant_user),
     ('NX-T-2032', 'in_app', 'merchant', 'hotel_partnership', '[Owner One]',
-     'merchant.live@nexgapp.com', '+254700000901', null,
+     'merchant.live@nexg.test', '+254700000901', null,
      'Please add the Lavington branch to our agreement before we open it.',
      'resolved', now() - interval '11 days' + interval '9 min', now() - interval '9 days',
      now() - interval '11 days', now() - interval '9 days', '{}'::jsonb, 'merchant_portal', v_merchant_user),
     ('NX-T-2018', 'whatsapp', 'merchant', 'something_else', '[Owner One]',
-     'merchant.live@nexgapp.com', '+254700000901', null,
+     'merchant.live@nexg.test', '+254700000901', null,
      'Can we bulk mark a whole category sold out at once?',
      'resolved', now() - interval '26 days' + interval '41 min', now() - interval '23 days',
      now() - interval '26 days', now() - interval '23 days', '{}'::jsonb, null, v_merchant_user),
