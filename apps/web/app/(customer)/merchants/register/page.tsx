@@ -45,14 +45,12 @@ export default async function Registration({
   if (error || !data.user)
     return (
       <MerchantRegistrationPage>
-        <main className="mx-auto max-w-xl p-6">
-          <h2 className="text-2xl font-extrabold">Merchant onboarding</h2>
-          <p className="mt-3">Start with the short form. You can secure your account from Home.</p>
-          <div className="mt-5">
-            <ApplicationSessionBootstrap />
-          </div>
+        <ApplicationSessionBootstrap
+          emailOtpEnabled={process.env.MERCHANT_EMAIL_OTP_ENABLED !== 'false'}
+          {...(prefillFrom(searchParams) ? { prefill: prefillFrom(searchParams) } : {})}
+        >
           <OnboardingDemoEntry />
-        </main>
+        </ApplicationSessionBootstrap>
       </MerchantRegistrationPage>
     );
   const adding = searchParams.add === '1' && !data.user.is_anonymous;

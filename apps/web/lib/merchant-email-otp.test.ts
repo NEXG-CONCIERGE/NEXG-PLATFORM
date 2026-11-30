@@ -106,6 +106,20 @@ describe('merchant email verification', () => {
     expect(a.current()).toMatchObject({ id: 'original-owner', is_anonymous: true, email: '' });
   });
 
+  it('says when the email already belongs to another account', async () => {
+    const a = applicant();
+    const taken = {
+      ...a.auth,
+      updateUser: async () => ({
+        data: { user: null },
+        error: { status: 422, code: 'email_exists' },
+      }),
+    } as unknown as Auth;
+    await expect(
+      requestMerchantEmailCode(taken, 'original-owner', 'owner@example.com'),
+    ).rejects.toThrow('already has a NexG account');
+  });
+
   it('refuses to send a code after the browser session changes owner', async () => {
     const a = applicant();
     await expect(

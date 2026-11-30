@@ -27,7 +27,12 @@ vi.mock('@/components/onboarding/connected-application', () => ({
   ),
 }));
 vi.mock('@/components/onboarding/application-session-bootstrap', () => ({
-  ApplicationSessionBootstrap: () => <div data-session-bootstrap="true">Secure session</div>,
+  ApplicationSessionBootstrap: ({ children }: { children?: React.ReactNode }) => (
+    <div data-session-bootstrap="true">
+      Secure session
+      {children}
+    </div>
+  ),
 }));
 vi.mock('next/navigation', () => ({
   redirect: (href: string) => {
