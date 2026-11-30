@@ -33,9 +33,9 @@
 -- 5. The review accounts cannot change their phone number: the change texts a
 --    code, and their numbers are made up.
 -- 6. The applicant: a second review login part-way through applying, to walk
---    the sign-up screens. A submitted application goes back to the start 30
---    minutes later, so the next reviewer can walk it again. It is never
---    approved.
+--    the sign-up screens. An application goes back to the start 30 minutes
+--    after its last submit or upload, its documents set aside, so the next
+--    reviewer can walk it again. It is never approved.
 --
 -- Real riders, shops, customers and money are untouched: every branch here is
 -- for rider.is_review accounts or dispatch.review_demo orders only.
@@ -75,6 +75,7 @@ as $$
 declare
   r public.rider;
   d record;
+  v_stale uuid[];
   v_old uuid;
   v_shop record;
   v_guest uuid := 'a7a7a7a7-5555-4000-8000-000000000001';
@@ -159,11 +160,23 @@ begin
   update public.rider set cooldown_until = null, cooldown_reason = null
    where is_review and cooldown_until is not null;
 
-  -- The submitted applicant goes back to the start after 30 minutes.
+  -- The applicant goes back to the start 30 minutes after it last submitted
+  -- or uploaded, its documents set aside too, so the next reviewer uploads
+  -- afresh. Documents first: setting one aside recomputes the status, which
+  -- the second update then puts back to applied.
+  select coalesce(array_agg(x.id), '{}') into v_stale
+    from public.rider x
+   where x.is_review and x.status in ('documents_pending', 'under_review')
+     and greatest(x.submitted_at,
+                  (select max(dd.created_at) from public.document dd
+                    where dd.owner_type = 'rider' and dd.owner_id = x.id))
+         < now() - interval '30 minutes';
+  update public.document
+     set superseded_at = now()
+   where owner_type = 'rider' and owner_id = any (v_stale) and superseded_at is null;
   update public.rider
      set status = 'applied', submitted_at = null
-   where is_review and status in ('documents_pending', 'under_review')
-     and submitted_at < now() - interval '30 minutes';
+   where id = any (v_stale);
 
   for r in
     select * from public.rider x

@@ -4,7 +4,7 @@
 # (see scripts/review-rider.sql).
 #
 # Run it after migrations 20270357000100 and 20270357000200 are on the live
-# database. --remove takes the two logins away; the hidden demo shop and its
+# database. --remove takes the three logins away; the hidden demo shop and its
 # demo orders stay, as order history.
 #
 #   bash scripts/review-rider.sh           # make it, or set a new password
@@ -23,6 +23,7 @@ if [ "${1:-}" = "--remove" ]; then
 \set ON_ERROR_STOP on
 begin;
 delete from rider_message   where id::text like 'a7a7a7a7-4444-%';
+delete from document        where owner_type = 'rider' and owner_id::text like 'a7a7a7a7-3333-%';
 delete from rider           where id::text like 'a7a7a7a7-3333-%';
 delete from auth.identities where user_id::text like 'a7a7a7a7-0000-%';
 delete from auth.users      where id::text like 'a7a7a7a7-0000-%';
@@ -57,7 +58,9 @@ The NexG Rider app now signs in with (the password you just typed):
 
   review.rider@nexg.test       go online for demo deliveries near you
   review.applicant@nexg.test   the sign-up screens, part-way through
+  delete.rider@nexg.test       Settings > Delete account (run this again after
+                               a reviewer deletes it, to bring it back)
 
-Put both in the review notes (docs/review-merchants/RIDER_REVIEWER_GUIDE.md
+Put all three in the review notes (docs/review-merchants/RIDER_REVIEWER_GUIDE.md
 says how). Pay in the demos needs a current rider rate card, as real pay does.
 MSG

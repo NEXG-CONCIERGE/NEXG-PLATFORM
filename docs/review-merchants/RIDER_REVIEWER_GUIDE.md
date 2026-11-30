@@ -1,13 +1,13 @@
 # NexG Rider: notes for App Store and Google Play review
 
-> **For the owner, not for Apple or Google.** Paste the section "Review notes" into App Store Connect (App Review Information → Notes) and the Play Console (App content → App access → instructions). Logins and the password go in the consoles' own sign-in fields (Apple has one pair of fields: put the rider login there and the applicant login in the notes with the same password), never in this file.
+> **For the owner, not for Apple or Google.** Paste the section "Review notes" into App Store Connect (App Review Information → Notes) and the Play Console (App content → App access → instructions). Logins and the password go in the consoles' own sign-in fields (Apple has one pair of fields: put the rider login there and the applicant and delete logins in the notes with the same password), never in this file.
 >
 > Before submitting:
-> 1. The migrations `20270357000100_review_rider_demo_jobs` and `20270357000200_review_rider_scenarios` are on the live database.
-> 2. You have run `bash scripts/review-rider.sh` and chosen the password. It makes `review.rider@nexg.test`, `review.applicant@nexg.test` and the hidden demo shop.
+> 1. The migrations `20270357000100_review_rider_demo_jobs` and `20270357000200_review_rider_scenarios` are on the live database (`20270359000100_host_rider_account_deletion`, for Delete account, is live since 30 Nov 2026).
+> 2. You have run `bash scripts/review-rider.sh` and chosen the password. It makes `review.rider@nexg.test`, `review.applicant@nexg.test`, `delete.rider@nexg.test` and the hidden demo shop. Run it again after a review: it brings back the delete login if a reviewer deleted it.
 > 3. A rider pay rate card is set for Nairobi in the console, so the demos pay and Earnings fill in. Without one, every offer says "pay not set".
 > 4. The website answers: the app's Privacy link opens `https://www.nexgapp.com/legal/privacy`.
-> 5. The build you submit has the Earnings change (Rider app `nexg-backend.ts`, demo pay shown), by a new build or an over-the-air update.
+> 5. The build you submit has the Earnings change (demo pay shown) and Settings → Delete account, by a new build or an over-the-air update (both are in preview update `094f98ab`).
 > 6. You have done the run-through below yourself, on the build you are submitting.
 
 ---
@@ -41,9 +41,9 @@ A new offer comes 30 seconds after each delivery ends. Tap **Pause availability*
 
 **Your account:** Earnings shows the pay for your demo deliveries. You can ask for an early payout to M-Pesa: the review account gets the answer a rider would, but nothing is sent or paid. Also try Notifications (a welcome message is waiting), Settings, Privacy, help and support, and Sign out. The phone number can't be changed on the review account.
 
-**Applying to ride.** Sign out and sign in with the applicant email (same password). This account is part-way through applying: walk the profile, motorbike and document screens and submit. A submitted application waits for NexG's review, as a real one would; it starts again 30 minutes later.
+**Applying to ride.** Sign out and sign in with the applicant email (same password). This account is part-way through applying: walk the profile, motorbike and document screens and submit. A submitted application waits for NexG's review, as a real one would; it starts again, documents and all, 30 minutes after the last submit or upload. The rider account's own documents are all on file and verified, as an approved rider's are.
 
-**Account deletion.** Rider accounts are made on nexgapp.com, not in the app. To close one, a rider contacts NexG support from Settings → Ask support; NexG closes it after any cash or payouts are settled.
+**Account deletion.** Sign out and sign in with the delete email (same password). Open **Settings → Delete account**: it shows what is deleted and what NexG must keep, then **Delete my account** and **Yes, delete it for good** close it and return you to sign-in. That login then no longer works. A real rider is asked to finish any delivery, hand in cash, or wait for a payout first; this account has none. Please use this login for deletion, so the other two stay available.
 
 ---
 
@@ -51,11 +51,11 @@ A new offer comes 30 seconds after each delivery ends. Tap **Pause availability*
 
 | What they look at | Where NexG Rider stands |
 |---|---|
-| A working demo login that shows every main feature | PR #255 adds both logins and the five situations. **Not live** until the migrations are pushed and the script is run. |
+| A working demo login that shows every main feature | PR #255 adds the three logins and the five situations. **Not live** until the migrations are pushed and the script is run. |
 | The app doesn't crash and every button does something | Test on the build you submit (run-through below). |
 | A privacy policy link that opens, in the app and in the store listing | The website was back up on 30 Nov 2026 (it had been down with a Vercel 402). Check again before submitting. |
 | Each permission explained and used only for its purpose (location, camera, photos, notifications) | Explained in app.config.ts. Location is foreground-only, so no background-location declaration is needed. |
-| Account deletion if accounts are made in the app | Accounts are made on the website, so it isn't required. An in-app "Delete account" button is still safer. |
+| Account deletion, in the app | Settings → Delete account (preview update `094f98ab`, backend 20270359000100 live). Reviewers use `delete.rider@nexg.test`; re-run the script to bring it back. |
 | No test or demo screens in the store build | "Preview all screens" only appears in development builds. |
 | Store listing: screenshots, description, category, contact, support URL | Not prepared yet. |
 | Google Play: Data safety form, content rating, target audience, App access instructions | Not filled yet; App access = the notes above. |
@@ -66,7 +66,7 @@ A new offer comes 30 seconds after each delivery ends. Tap **Pause availability*
 
 1. Do the "Before submitting" steps at the top.
 2. Install the build you will submit (for Android today: the preview build from Expo, plus the over-the-air update for Earnings).
-3. Follow "Review notes" exactly, as a reviewer would: all five deliveries, then the account screens, then the applicant.
+3. Follow "Review notes" exactly, as a reviewer would: all five deliveries, then the account screens, then the applicant, then Delete account with the delete login (and run the script again afterwards to bring it back).
 4. Check each screen looks finished: the offer's pay, Earnings, the delivery note on each card.
 5. Tap Privacy (Settings and the sign-in screen) and check the page opens.
 

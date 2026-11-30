@@ -4,7 +4,7 @@
 
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(31);
+select plan(33);
 
 create temp table t (k text primary key, v text);
 insert into t values ('nbo', (select id::text from public.city where slug = 'nairobi'));
@@ -50,6 +50,16 @@ insert into public.rider (id, user_id, first_name, last_name, phone, city_id, ve
 values ('c2690000-0000-4000-8000-000000000032', 'c2690000-0000-4000-8000-000000000002',
         'NexG', 'Applicant', '+254700026922', (select v::uuid from t where k = 'nbo'),
         'motorbike', '[PLATE269A]', 'under_review', true, now() - interval '2 hours');
+
+-- The applicant uploaded a document two hours ago; the review rider's is verified.
+insert into public.document (owner_type, owner_id, requirement_id, storage_path, mime, size_bytes,
+                             status, reviewed_at, created_at)
+select 'rider', o.id, q.id, 'rider/269/' || o.id || '.jpg', 'image/jpeg', 1, o.st,
+       case when o.st = 'verified' then now() end, now() - interval '2 hours'
+  from (values ('c2690000-0000-4000-8000-000000000032'::uuid, 'uploaded'::public.document_status),
+               ('c2690000-0000-4000-8000-000000000031'::uuid, 'verified'::public.document_status)) o(id, st)
+  cross join public.document_requirement q
+ where q.owner_type = 'rider' and q.kind = 'good_conduct';
 
 select throws_ok(
   $$insert into public.rider (user_id, first_name, last_name, phone, city_id, vehicle, plate_no,
@@ -248,6 +258,15 @@ select is((select full_name from public.support_ticket where reference = 'NX-T-2
 
 select is((select status::text from public.rider where id = 'c2690000-0000-4000-8000-000000000032'), 'applied',
   'the applicant goes back to the start after 30 minutes');
+
+select is((select count(*)::int from public.document
+            where owner_id = 'c2690000-0000-4000-8000-000000000032' and superseded_at is null), 0,
+  'its uploads are set aside, so the next reviewer uploads afresh');
+
+select is((select count(*)::int from public.document
+            where owner_id = 'c2690000-0000-4000-8000-000000000031' and superseded_at is null
+              and status = 'verified'), 1,
+  'the active review rider keeps its verified documents');
 
 select is((select count(*)::int from dispatch.fn_riders_now((select v::uuid from t where k = 'nbo'))
             where rider_id in ('c2690000-0000-4000-8000-000000000031', 'c2690000-0000-4000-8000-000000000032')), 0,
