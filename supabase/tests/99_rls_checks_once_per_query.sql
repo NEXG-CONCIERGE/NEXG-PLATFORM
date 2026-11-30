@@ -1,4 +1,4 @@
--- Row-level security checks without row values run once per query (20270357000100).
+-- Row-level security checks without row values run once per query (20270353000100).
 -- A policy added later with a bare authz.x() / auth.uid() call fails here: wrap
 -- it as ( SELECT authz.x() ), or the check runs again for every row.
 
