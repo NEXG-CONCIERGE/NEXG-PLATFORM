@@ -118,6 +118,6 @@ The deposit is half of the top of the shown price range (KES 7,500), as a test p
 
 ### After ordering or booking
 
-Every order and booking appears in **Activity** with its stages. Review orders are completed by our staff, and no real rider is dispatched.
+Every order and booking appears in **Activity** with its stages. A paid order at a review shop moves on by itself, about one stage a minute. A delivery shows a rider on the map, from the shop to your address, and is delivered within about eight minutes. No real rider is sent.
 
 **Account deletion:** Account → Settings → Privacy → Delete account.
