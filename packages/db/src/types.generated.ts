@@ -40279,6 +40279,7 @@ export type Database = {
           health_score: number | null;
           id: string;
           insurance: Database['public']['Enums']['insurance_type'] | null;
+          is_review: boolean;
           kit_deposit_kes: number | null;
           kit_deposit_status: string | null;
           kit_has: string[];
@@ -40360,6 +40361,7 @@ export type Database = {
           health_score?: number | null;
           id?: string;
           insurance?: Database['public']['Enums']['insurance_type'] | null;
+          is_review?: boolean;
           kit_deposit_kes?: number | null;
           kit_deposit_status?: string | null;
           kit_has?: string[];
@@ -40440,6 +40442,7 @@ export type Database = {
           health_score?: number | null;
           id?: string;
           insurance?: Database['public']['Enums']['insurance_type'] | null;
+          is_review?: boolean;
           kit_deposit_kes?: number | null;
           kit_deposit_status?: string | null;
           kit_has?: string[];
@@ -67502,6 +67505,7 @@ export type Database = {
       cron_qr_scan_partitions: { Args: Record<PropertyKey, never>; Returns: Json };
       cron_qr_scan_rollup: { Args: Record<PropertyKey, never>; Returns: Json };
       cron_retention: { Args: Record<PropertyKey, never>; Returns: number };
+      cron_review_rider_demo: { Args: Record<PropertyKey, never>; Returns: Json };
       cron_review_shop_orders: { Args: Record<PropertyKey, never>; Returns: Json };
       cron_stay_review_requests: { Args: Record<PropertyKey, never>; Returns: Json };
       cron_stays_fee_invoices: { Args: Record<PropertyKey, never>; Returns: Json };
@@ -69072,6 +69076,7 @@ export type Database = {
           health_score: number | null;
           id: string;
           insurance: Database['public']['Enums']['insurance_type'] | null;
+          is_review: boolean;
           kit_deposit_kes: number | null;
           kit_deposit_status: string | null;
           kit_has: string[];
@@ -69418,6 +69423,7 @@ export type Database = {
           health_score: number | null;
           id: string;
           insurance: Database['public']['Enums']['insurance_type'] | null;
+          is_review: boolean;
           kit_deposit_kes: number | null;
           kit_deposit_status: string | null;
           kit_has: string[];
@@ -77162,6 +77168,7 @@ export type Database = {
           health_score: number | null;
           id: string;
           insurance: Database['public']['Enums']['insurance_type'] | null;
+          is_review: boolean;
           kit_deposit_kes: number | null;
           kit_deposit_status: string | null;
           kit_has: string[];
@@ -77251,6 +77258,7 @@ export type Database = {
           health_score: number | null;
           id: string;
           insurance: Database['public']['Enums']['insurance_type'] | null;
+          is_review: boolean;
           kit_deposit_kes: number | null;
           kit_deposit_status: string | null;
           kit_has: string[];
@@ -77358,6 +77366,7 @@ export type Database = {
               health_score: number | null;
               id: string;
               insurance: Database['public']['Enums']['insurance_type'] | null;
+              is_review: boolean;
               kit_deposit_kes: number | null;
               kit_deposit_status: string | null;
               kit_has: string[];
@@ -77572,6 +77581,7 @@ export type Database = {
           health_score: number | null;
           id: string;
           insurance: Database['public']['Enums']['insurance_type'] | null;
+          is_review: boolean;
           kit_deposit_kes: number | null;
           kit_deposit_status: string | null;
           kit_has: string[];
@@ -77679,6 +77689,7 @@ export type Database = {
           health_score: number | null;
           id: string;
           insurance: Database['public']['Enums']['insurance_type'] | null;
+          is_review: boolean;
           kit_deposit_kes: number | null;
           kit_deposit_status: string | null;
           kit_has: string[];
@@ -77841,6 +77852,7 @@ export type Database = {
           health_score: number | null;
           id: string;
           insurance: Database['public']['Enums']['insurance_type'] | null;
+          is_review: boolean;
           kit_deposit_kes: number | null;
           kit_deposit_status: string | null;
           kit_has: string[];
