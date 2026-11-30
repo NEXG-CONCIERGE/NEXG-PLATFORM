@@ -11,8 +11,8 @@
 --
 --   merchant.live@nexg.test   live, two stores, trading
 --   merchant.docs@nexg.test   submitted, one document short
---   rider.active@nexgapp.com    active, on shift, earning
---   rider.docs@nexgapp.com      submitted, one document short
+--   rider.active@nexg.test    active, on shift, earning
+--   rider.docs@nexg.test      submitted, one document short
 --
 -- Password for all four: devpassword
 
@@ -79,8 +79,8 @@ begin
   from (values
     (v_merchant_live, 'merchant.live@nexg.test',  '[Merchant Live]'),
     (v_merchant_docs, 'merchant.docs@nexg.test',  '[Merchant Pending]'),
-    (v_rider_active,  'rider.active@nexgapp.com',   '[Rider Active]'),
-    (v_rider_docs,    'rider.docs@nexgapp.com',     '[Rider Pending]')
+    (v_rider_active,  'rider.active@nexg.test',   '[Rider Active]'),
+    (v_rider_docs,    'rider.docs@nexg.test',     '[Rider Pending]')
   ) as v(id, email, name)
   on conflict (id) do nothing;
 

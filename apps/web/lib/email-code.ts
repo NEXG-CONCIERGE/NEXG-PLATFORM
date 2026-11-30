@@ -1,5 +1,6 @@
 import { getCaptchaToken } from '@nexg/ui';
 import type { SupabaseClient, User } from '@supabase/supabase-js';
+import { isNexgWorkEmail, NEXG_WORK_EMAIL_MESSAGE } from '@/lib/nexg-work-email';
 
 /*
  * Email verification inside a registration form (hosts, customers).
@@ -101,6 +102,7 @@ export async function sendEmailCode(
 ): Promise<{ userId: string; verified: boolean }> {
   const clean = email.trim().toLowerCase();
   if (!EMAIL_PATTERN.test(clean)) throw new EmailCodeError('Enter a valid email address.');
+  if (isNexgWorkEmail(clean)) throw new EmailCodeError(NEXG_WORK_EMAIL_MESSAGE);
   const user = await applicant(auth);
   if (!user.is_anonymous) {
     if (same(user.email, clean) && user.email_confirmed_at)

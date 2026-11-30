@@ -45,14 +45,14 @@ values
    '', '', '', '', '', '', '', ''),
   ('00000000-0000-0000-0000-000000000000',
    'eeeeeeee-0000-4000-8000-000000000002',
-   'authenticated', 'authenticated', 'demo.rider.setup@nexgapp.com',
+   'authenticated', 'authenticated', 'demo.rider.setup@nexg.test',
    crypt(:'pw', gen_salt('bf')), now(), now(), now(),
    '{"provider":"email","providers":["email"]}'::jsonb,
    '{"full_name":"Demo Rider Setup"}'::jsonb,
    '', '', '', '', '', '', '', ''),
   ('00000000-0000-0000-0000-000000000000',
    'eeeeeeee-0000-4000-8000-000000000003',
-   'authenticated', 'authenticated', 'demo.host.setup@nexgapp.com',
+   'authenticated', 'authenticated', 'demo.host.setup@nexg.test',
    crypt(:'pw', gen_salt('bf')), now(), now(), now(),
    '{"provider":"email","providers":["email"]}'::jsonb,
    '{"full_name":"Demo Host Setup"}'::jsonb,
@@ -216,7 +216,7 @@ insert into host (
 select
   'eeeeeeee-5555-4000-8000-000000000001',
   'single_unit', 'Demo Stays (setting up)', 'Demo Host',
-  '+254700000113', 'demo.host.setup@nexgapp.com', c.id,
+  '+254700000113', 'demo.host.setup@nexg.test', c.id,
   'applied', 'leave_with_askari'
 from city c where c.slug = 'nairobi'
 on conflict (id) do update set status = 'applied';

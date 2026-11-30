@@ -5,6 +5,7 @@ import { landingFor, safeNext, type PartnerHome } from '@/lib/auth-portals';
 import { INVALID_LINK_PATH, safeAuthNext } from '@/lib/auth-next';
 import { acceptMerchantInvites } from '@/lib/merchant-invites';
 import { createClient } from '@/lib/supabase/server';
+import { isNexgWorkEmail } from '@/lib/nexg-work-email';
 
 /**
  * The PKCE return leg, for password links requested in this browser and for
@@ -46,6 +47,13 @@ export async function GET(request: NextRequest) {
   const { data, error } = await supabase.auth.exchangeCodeForSession(code);
   if (error || !data.user) {
     return go(flow === 'oauth' ? '/sign-in?error=oauth' : INVALID_LINK_PATH);
+  }
+
+  /* nexgapp.com signs in to the console only. Password-reset links still
+     land here, so staff can set a new password. */
+  if (flow === 'oauth' && isNexgWorkEmail(data.user.email)) {
+    await supabase.auth.signOut();
+    return go('/sign-in?error=nexg-work');
   }
 
   // A team invitation for this account's confirmed email joins it now.

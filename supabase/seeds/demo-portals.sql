@@ -9,8 +9,8 @@
 -- Scoped hard to the three seeded accounts:
 --
 --   merchant.live@nexg.test   b1000000-…-0001
---   rider.active@nexgapp.com    b1000000-…-0003
---   host.live@nexgapp.com       c2000000-…-0001
+--   rider.active@nexg.test    b1000000-…-0003
+--   host.live@nexg.test       c2000000-…-0001
 --
 -- Idempotent: it clears its own rows first, by the same ids it
 -- writes, so re-running it does not double anything. It never
@@ -239,28 +239,28 @@ begin
      now() - interval '26 days', now() - interval '23 days', '{}'::jsonb, null, v_merchant_user),
     -- rider
     ('NX-T-2044', 'in_app', 'rider', 'partner_rider', '[Rider] [Active]',
-     'rider.active@nexgapp.com', '+254700000903', 'NX-D-10070',
+     'rider.active@nexg.test', '+254700000903', 'NX-D-10070',
      'I was held at a police check near Yaya for twenty minutes and the order ran late. Can the on-time figure be looked at?',
      'open', null, null, now() - interval '2 days', now() - interval '2 days',
      '{}'::jsonb, 'rider_portal', v_rider_user),
     ('NX-T-2029', 'in_app', 'rider', 'payment_or_refund', '[Rider] [Active]',
-     'rider.active@nexgapp.com', '+254700000903', null,
+     'rider.active@nexg.test', '+254700000903', null,
      'A deposit of KES 2,600 has not matched against my account. Reference SJ73RT20CV.',
      'answered', now() - interval '20 hours' + interval '12 min', null,
      now() - interval '20 hours', now() - interval '6 hours', '{}'::jsonb, 'rider_portal', v_rider_user),
     ('NX-T-1994', 'phone', 'rider', 'account', '[Rider] [Active]',
-     'rider.active@nexgapp.com', '+254700000903', null,
+     'rider.active@nexg.test', '+254700000903', null,
      'Asked to add Westlands to my areas.',
      'resolved', now() - interval '34 days' + interval '3 min', now() - interval '34 days',
      now() - interval '34 days', now() - interval '34 days', '{}'::jsonb, null, v_rider_user),
     -- host
     ('NX-T-2039', 'in_app', 'hotel', 'hotel_partnership', '[Seed Host]',
-     'host.live@nexgapp.com', '+254700000801', null,
+     'host.live@nexg.test', '+254700000801', null,
      'We are adding eight units in the north block next month. What do you need from us?',
      'answered', now() - interval '5 days' + interval '18 min', null,
      now() - interval '5 days', now() - interval '2 days', '{}'::jsonb, 'host_portal', v_host_user),
     ('NX-T-2001', 'in_app', 'hotel', 'something_else', '[Seed Host]',
-     'host.live@nexgapp.com', '+254700000801', null,
+     'host.live@nexg.test', '+254700000801', null,
      'Can the welcome package be scheduled for the evening of check-in rather than the morning after?',
      'resolved', now() - interval '29 days' + interval '52 min', now() - interval '27 days',
      now() - interval '29 days', now() - interval '27 days', '{}'::jsonb, 'host_portal', v_host_user);
