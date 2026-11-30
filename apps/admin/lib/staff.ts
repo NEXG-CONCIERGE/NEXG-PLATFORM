@@ -2,6 +2,7 @@ import { redirect } from 'next/navigation';
 import * as React from 'react';
 
 import { createClient } from '@/lib/supabase/server';
+import { accountingAccessFor, type AccountingAccess } from '@/lib/accounting-access';
 
 export type AccessLevel =
   | 'full'
@@ -25,6 +26,7 @@ export interface ConsoleModule {
 }
 
 export interface StaffContext {
+  accountingAccess: AccountingAccess | null;
   staffId: string;
   displayName: string;
   email: string;
@@ -70,7 +72,17 @@ const STRENGTH: Record<AccessLevel, number> = {
 const cache: <T extends (...args: never[]) => unknown>(fn: T) => T =
   (React as { cache?: <T>(fn: T) => T }).cache ?? ((fn) => fn);
 
-export const requireStaff = cache(loadStaff);
+type StaffSession =
+  | { status: 200; staff: StaffContext; accessToken: string }
+  | { status: 401 | 403 };
+
+export const readStaffSession = cache(loadStaffSession);
+
+export const requireStaff = cache(async () => {
+  const result = await readStaffSession();
+  if (result.status !== 200) redirect(result.status === 401 ? '/sign-in' : '/sign-in?denied=1');
+  return result.staff;
+});
 
 /** The user id inside the access token, read without a network call (and
     without touching session.user, which logs a warning on the server). */
@@ -100,14 +112,14 @@ function subjectOf(token: string | undefined): string | null {
  * every query is made with that same token, so RLS refuses a forged one.
  * cache() makes a page that calls this twice pay for it once.
  */
-async function loadStaff(): Promise<StaffContext> {
+async function loadStaffSession(): Promise<StaffSession> {
   const supabase = createClient();
 
   const {
     data: { session },
   } = await supabase.auth.getSession();
   const userId = subjectOf(session?.access_token);
-  if (!userId) redirect('/sign-in');
+  if (!session || !userId) return { status: 401 };
 
   const [checked, staffRes, grantsRes, profileRes, modulesRes, accessRes] = await Promise.all([
     supabase.auth.getUser(),
@@ -119,7 +131,7 @@ async function loadStaff(): Promise<StaffContext> {
     supabase
       .from('role_grant')
       .select(
-        'city_id, city(name), role(key), staff_user!role_grant_staff_user_id_fkey!inner(user_id)',
+        'city_id, expires_at, city(name), role(key), staff_user!role_grant_staff_user_id_fkey!inner(user_id)',
       )
       .eq('staff_user.user_id', userId)
       .is('revoked_at', null),
@@ -142,10 +154,10 @@ async function loadStaff(): Promise<StaffContext> {
   ]);
 
   const user = checked.data.user;
-  if (!user || user.id !== userId) redirect('/sign-in');
+  if (!user || user.id !== userId) return { status: 401 };
 
   const staff = staffRes.data;
-  if (!staff || staff.status !== 'active') redirect('/sign-in?denied=1');
+  if (!staff || staff.status !== 'active') return { status: 403 };
 
   const avatarUrl = profileRes;
 
@@ -198,7 +210,8 @@ async function loadStaff(): Promise<StaffContext> {
     }))
     .filter((m) => m.level !== 'none');
 
-  return {
+  const context: StaffContext = {
+    accountingAccess: accountingAccessFor(rows, access),
     staffId: staff.id,
     displayName: staff.display_name ?? staff.email,
     email: staff.email,
@@ -215,6 +228,7 @@ async function loadStaff(): Promise<StaffContext> {
     cities,
     modules: reachable,
   };
+  return { status: 200, staff: context, accessToken: session.access_token };
 }
 
 /**

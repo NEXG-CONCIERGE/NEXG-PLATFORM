@@ -3,6 +3,7 @@
 import { cn } from '@nexg/ui';
 import {
   BarChart3,
+  BookOpen,
   BedDouble,
   Bike,
   Building2,
@@ -59,6 +60,7 @@ const ICONS: Record<NavIcon, React.ComponentType<{ className?: string }>> = {
   customers: Users,
   riders: Bike,
   finance: Landmark,
+  accounting: BookOpen,
   support: Headphones,
   marketing: Megaphone,
   growth: TrendingUp,

@@ -21,6 +21,7 @@ export type NavIcon =
   | 'customers'
   | 'riders'
   | 'finance'
+  | 'accounting'
   | 'support'
   | 'marketing'
   | 'growth'
@@ -180,6 +181,14 @@ export const CONSOLE_NAV: NavGroup[] = [
       /* Cash ledger, documents, rate card and comms: the tabbed rider console. */
       { label: 'Rider console', href: '/riders/console', module: 'riders' },
     ],
+  },
+  {
+    key: 'accounting',
+    label: 'Accounting',
+    icon: 'accounting',
+    href: '/accounting',
+    module: 'finance:company-wide',
+    items: [],
   },
   {
     key: 'finance',

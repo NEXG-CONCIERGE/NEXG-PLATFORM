@@ -46,11 +46,11 @@ export function ConsoleShell({
     : staff.roles.map((r) => r.replace(/_/g, ' ')).join(' · ') || 'No role';
 
   /* "settings:full" lets an entry ask for full access to a module, not just any. */
-  const nav = navFor(
-    new Set(
-      staff.modules.flatMap((m) => (m.level === 'full' ? [m.key, `${m.key}:full`] : [m.key])),
-    ),
+  const available = new Set(
+    staff.modules.flatMap((m) => (m.level === 'full' ? [m.key, `${m.key}:full`] : [m.key])),
   );
+  if (staff.accountingAccess) available.add('finance:company-wide');
+  const nav = navFor(available);
   const collapsed = cookies().get('console_rail')?.value === 'collapsed';
 
   return (
