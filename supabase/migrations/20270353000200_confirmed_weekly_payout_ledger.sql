@@ -23,6 +23,7 @@ declare
   v_bases integer;
   v_legs jsonb;
   v_allocations jsonb;
+  v_prerequisites jsonb;
 begin
   select * into strict l from public.fin_settlement_line where id = p_line_id for update;
   select id into v_tx from ledger.transaction
@@ -99,6 +100,8 @@ begin
   if v_source_count = 0 or v_source_count <> v_claim_count then
     raise exception 'The weekly payout needs its complete set of live payable entries.' using errcode = '23514';
   end if;
+  select jsonb_agg(distinct a->>'source_transaction_id' order by a->>'source_transaction_id')
+    into v_prerequisites from jsonb_array_elements(v_allocations) as a;
   if v_sum <> l.net_cents then
     -- A rider can keep cash they already hold and receive only the remainder.
     -- There is one rider payable account, but the run never apportions retained
@@ -119,7 +122,7 @@ begin
     p_related => jsonb_build_object('settlement_line_id',l.id,'settlement_run_id',l.run_id,
       'transfer_reference',evidence.receipt,'cash_account',v_cash,'rail',l.rail,
       'statement_import_id',evidence.import_id,'statement_line_id',evidence.id,
-      'amount_minor',l.net_cents,'allocations',v_allocations));
+      'amount_minor',l.net_cents,'allocations',v_allocations,'requires_posted_ids',v_prerequisites));
 
   -- The run builder reads ALL unclaimed payable entries, including debits.
   -- Claim our clearing entries so the next run cannot deduct this payout again.

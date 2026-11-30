@@ -171,6 +171,9 @@ begin
         where e.transaction_id = t.id
       )
     ) || coalesce(d.document_context, '{}'::jsonb) || case
+      when t.kind = 'weekly_payout_confirmed' then
+        jsonb_build_object('requires_posted_ids', t.related->'requires_posted_ids')
+      else '{}'::jsonb end || case
       when t.kind = 'merchant_paid_by_paystack' or jsonb_typeof(t.related->'allocations') = 'array' then
         jsonb_build_object('payout', jsonb_build_object('allocations', ledger.aureus_payout_allocations(t.id)))
       else '{}'::jsonb end as body
