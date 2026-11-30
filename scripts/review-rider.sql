@@ -10,7 +10,7 @@
 -- And the demo shop, NexG Demo Kitchen: a test tenant, hidden from Explore,
 -- whose branch the demo deliveries move near the reviewer.
 --
--- Needs migrations 20270350000100 and 20270350000200 first. The rider search
+-- Needs migrations 20270353000100 and 20270353000200 first. The rider search
 -- never offers a review account a real order (rider.is_review), and their pay
 -- is test pay.
 --

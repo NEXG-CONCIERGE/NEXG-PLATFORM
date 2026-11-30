@@ -2,7 +2,7 @@
 -- build all"; "review is just I ... come online, then I get rides, then I
 -- can simulate moving to them and all workflows after").
 --
--- Builds on 20270350000100 (the review rider and its demo deliveries).
+-- Builds on 20270353000100 (the review rider and its demo deliveries).
 --
 -- Deliveries
 -- 1. Near the reviewer. Each demo is picked up at the demo shop (NexG Demo
@@ -40,7 +40,7 @@
 -- Real riders, shops, customers and money are untouched: every branch here is
 -- for rider.is_review accounts or dispatch.review_demo orders only.
 --
--- Rollback: re-run cron_review_rider_demo from 20270350000100, and
+-- Rollback: re-run cron_review_rider_demo from 20270353000100, and
 -- rpc_rider_payout_overview and rpc_rider_payout_request from
 -- 20270310000100; drop the triggers review_rider_phone_change_blocked and
 -- support_ticket_marks_app_review with their functions; drop column
@@ -281,7 +281,7 @@ end;
 $$;
 
 comment on function public.cron_review_rider_demo() is
-  'Every 15 s: offers the online review rider a demo delivery near them, one situation in turn, plays the shop and live operations for it, and ends demos left for 45 minutes (20270350000100, 20270350000200).';
+  'Every 15 s: offers the online review rider a demo delivery near them, one situation in turn, plays the shop and live operations for it, and ends demos left for 45 minutes (20270353000100, 20270353000200).';
 revoke execute on function public.cron_review_rider_demo() from public, anon, authenticated;
 grant execute on function public.cron_review_rider_demo() to service_role;
 
@@ -368,7 +368,7 @@ begin
       from (select * from public.rider_settlement_line where rider_id = r.id) l
       join public.rider_settlement_run run on run.id = l.run_id), '[]'::jsonb));
 
-  /* The review rider (20270350000200): its demo pay, which is test pay. */
+  /* The review rider (20270353000200): its demo pay, which is test pay. */
   if r.is_review then
     v_result := v_result || jsonb_build_object(
       'earnedKes', public.fn_review_rider_demo_pay(r.id),
@@ -405,7 +405,7 @@ begin
     raise exception 'No rider account on this login.' using errcode = '42501';
   end if;
 
-  /* The review rider (20270350000200): a demo answer, nothing saved or paid. */
+  /* The review rider (20270353000200): a demo answer, nothing saved or paid. */
   if r.is_review then
     v_available := public.fn_review_rider_demo_pay(r.id);
     if p_amount_kes is null or p_amount_kes < v_min then
