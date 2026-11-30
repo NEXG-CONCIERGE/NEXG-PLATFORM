@@ -4,7 +4,7 @@
 >
 > Before submitting:
 > 1. The migrations `20270353000100_review_rider_demo_jobs` and `20270353000200_review_rider_scenarios` are on the live database.
-> 2. You have run `bash scripts/review-rider.sh` and chosen the password. It makes `review.rider@nexgapp.com`, `review.applicant@nexgapp.com` and the hidden demo shop.
+> 2. You have run `bash scripts/review-rider.sh` and chosen the password. It makes `review.rider@nexg.test`, `review.applicant@nexg.test` and the hidden demo shop.
 > 3. A rider pay rate card is set for Nairobi in the console, so the demos pay and Earnings fill in. Without one, every offer says "pay not set".
 > 4. The website answers: the app's Privacy link opens `https://www.nexgapp.com/legal/privacy`.
 > 5. The build you submit has the Earnings change (Rider app `nexg-backend.ts`, demo pay shown), by a new build or an over-the-air update.

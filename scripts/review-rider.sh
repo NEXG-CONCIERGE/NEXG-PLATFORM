@@ -55,8 +55,8 @@ cat <<'MSG'
 
 The NexG Rider app now signs in with (the password you just typed):
 
-  review.rider@nexgapp.com       go online for demo deliveries near you
-  review.applicant@nexgapp.com   the sign-up screens, part-way through
+  review.rider@nexg.test       go online for demo deliveries near you
+  review.applicant@nexg.test   the sign-up screens, part-way through
 
 Put both in the review notes (docs/review-merchants/RIDER_REVIEWER_GUIDE.md
 says how). Pay in the demos needs a current rider rate card, as real pay does.

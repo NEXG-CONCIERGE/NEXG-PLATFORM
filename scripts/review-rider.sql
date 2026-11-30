@@ -1,10 +1,10 @@
 -- The Rider app's review accounts, for Apple's and Google's reviewers.
 --
---   review.rider@nexgapp.com      an active rider. While online it is offered
+--   review.rider@nexg.test      an active rider. While online it is offered
 --                                 demo deliveries near wherever the phone is,
 --                                 one situation in turn, which the reviewer
 --                                 walks step by step.
---   review.applicant@nexgapp.com  a rider part-way through applying, to walk
+--   review.applicant@nexg.test  a rider part-way through applying, to walk
 --                                 the sign-up screens. Never approved.
 --
 -- And the demo shop, NexG Demo Kitchen: a test tenant, hidden from Explore,
@@ -19,6 +19,9 @@
 --
 --   bash scripts/review-rider.sh
 --   bash scripts/review-rider.sh --remove
+--
+-- The logins are on nexg.test, not nexgapp.com: since 20270351000100 a
+-- nexgapp.com login is staff only and can never be a rider.
 --
 -- Fixed ids with the a7a7a7a7- prefix, so the rows can always be found and
 -- removed without guessing.
@@ -38,14 +41,14 @@ insert into auth.users (
 values
   ('00000000-0000-0000-0000-000000000000',
    'a7a7a7a7-0000-4000-8000-000000000001',
-   'authenticated', 'authenticated', 'review.rider@nexgapp.com',
+   'authenticated', 'authenticated', 'review.rider@nexg.test',
    crypt(:'pw', gen_salt('bf')), now(), now(), now(),
    '{"provider":"email","providers":["email"]}'::jsonb,
    '{"full_name":"NexG Rider"}'::jsonb,
    '', '', '', '', '', '', '', ''),
   ('00000000-0000-0000-0000-000000000000',
    'a7a7a7a7-0000-4000-8000-000000000002',
-   'authenticated', 'authenticated', 'review.applicant@nexgapp.com',
+   'authenticated', 'authenticated', 'review.applicant@nexg.test',
    crypt(:'pw', gen_salt('bf')), now(), now(), now(),
    '{"provider":"email","providers":["email"]}'::jsonb,
    '{"full_name":"NexG Applicant"}'::jsonb,
@@ -75,7 +78,7 @@ insert into merchant (
   accepting_orders, explore_visible, accepts_test_payments)
 select
   'a7a7a7a7-1111-4000-8000-000000000001',
-  'NexG Demo Kitchen', 'NexG Demo Kitchen', 'NexG', '+254700000178', 'demo.kitchen@nexgapp.com',
+  'NexG Demo Kitchen', 'NexG Demo Kitchen', 'NexG', '+254700000178', 'demo.kitchen@nexg.test',
   'restaurant', c.id, 'live', now(), now(), true, false, true
 from city c where c.slug = 'nairobi'
 on conflict (id) do update
