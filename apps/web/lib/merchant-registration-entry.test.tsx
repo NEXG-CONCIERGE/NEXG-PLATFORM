@@ -117,6 +117,12 @@ describe('real onboarding entry and resume', () => {
     await expect(Registration({ searchParams: {} })).rejects.toThrow('redirect:/merchant');
     expect(mocks.rpc).toHaveBeenCalledTimes(1);
   });
+  it('keeps a staff login out of merchant registration', async () => {
+    mocks.rpc.mockResolvedValue({ data: { kind: 'staff' }, error: null });
+    const html = renderToStaticMarkup(await Registration({ searchParams: {} }));
+    expect(html).toContain('Signed in with a staff account');
+    expect(html).not.toContain('data-connected-registration');
+  });
   it('shows the real authenticated form for a new account', async () => {
     const html = renderToStaticMarkup(await Registration({ searchParams: {} }));
     expect(html).toContain(`data-connected-registration="${actorId}"`);

@@ -106,6 +106,39 @@ describe('merchant email verification', () => {
     expect(a.current()).toMatchObject({ id: 'original-owner', is_anonymous: true, email: '' });
   });
 
+  it('never changes the login email of a signed-in account', async () => {
+    const a = applicant();
+    let changed = 0;
+    const signedIn = {
+      ...a.auth,
+      getUser: async () => ({
+        data: {
+          user: {
+            id: 'staff-member',
+            is_anonymous: false,
+            email: 'anita@nexgapp.com',
+            email_confirmed_at: '2026-10-27T13:24:50Z',
+          },
+        },
+        error: null,
+      }),
+      updateUser: async () => {
+        changed++;
+        return { data: { user: null }, error: null };
+      },
+    } as unknown as Auth;
+    await expect(
+      requestMerchantEmailCode(signedIn, 'staff-member', 'merchant@example.com'),
+    ).rejects.toThrow('You are signed in as anita@nexgapp.com');
+    await expect(
+      resendMerchantEmailCode(signedIn, 'staff-member', 'merchant@example.com'),
+    ).rejects.toThrow('keeps its own email');
+    expect(await requestMerchantEmailCode(signedIn, 'staff-member', 'Anita@nexgapp.com')).toBe(
+      'verified',
+    );
+    expect(changed).toBe(0);
+  });
+
   it('says when the email already belongs to another account', async () => {
     const a = applicant();
     const taken = {
@@ -137,20 +170,18 @@ describe('merchant email verification', () => {
     expect(a.current()).toMatchObject({ is_anonymous: true, new_email: 'owner@example.com' });
   });
 
-  it('lets the same applicant verify a changed email without changing owner identity', async () => {
+  it('keeps a verified applicant on the email they verified', async () => {
     const a = applicant();
     await requestMerchantEmailCode(a.auth, 'original-owner', 'owner@example.com');
     await verifyMerchantEmailCode(a.auth, 'original-owner', 'owner@example.com', '246810');
 
-    expect(await requestMerchantEmailCode(a.auth, 'original-owner', 'new-owner@example.com')).toBe(
-      'sent',
-    );
-    await verifyMerchantEmailCode(a.auth, 'original-owner', 'new-owner@example.com', '246810');
+    await expect(
+      requestMerchantEmailCode(a.auth, 'original-owner', 'new-owner@example.com'),
+    ).rejects.toThrow('You are signed in as owner@example.com');
     expect(a.current()).toMatchObject({
       id: 'original-owner',
-      email: 'new-owner@example.com',
+      email: 'owner@example.com',
       is_anonymous: false,
-      email_confirmed_at: '2026-11-02T12:00:00Z',
     });
   });
 });
