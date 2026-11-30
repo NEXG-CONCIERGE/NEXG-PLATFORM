@@ -152,13 +152,17 @@ async function readStaffParts(
   userId: string,
   accountingOnly: boolean,
 ): Promise<StaffParts> {
-  const { data, error } = await (supabase.rpc(
-    'rpc_my_staff_session' as never,
-    { p_accounting_only: accountingOnly } as never,
-  ) as unknown as Promise<{
+  type Answer = {
     data: (Omit<StaffParts, 'avatarPath'> & { avatar_path: string | null }) | null;
     error: unknown;
-  }>);
+  };
+  /* A refusal and a thrown error both mean the five reads. */
+  const { data, error } = await (
+    supabase.rpc(
+      'rpc_my_staff_session' as never,
+      { p_accounting_only: accountingOnly } as never,
+    ) as unknown as Promise<Answer>
+  ).catch((thrown: unknown): Answer => ({ data: null, error: thrown }));
   if (!error && data) {
     return {
       staff: data.staff,

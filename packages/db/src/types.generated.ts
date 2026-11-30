@@ -75888,6 +75888,7 @@ export type Database = {
         };
         Returns: Json;
       };
+      rpc_my_staff_session: { Args: { p_accounting_only?: boolean }; Returns: Json };
       rpc_my_stay_code: { Args: { p_stay_id: string }; Returns: string };
       rpc_my_support_ticket_create: {
         Args: {

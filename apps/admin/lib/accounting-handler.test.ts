@@ -23,7 +23,15 @@ function staffFixture({
   status = 'active',
   city = null,
   level = 'view',
-}: { userId?: string; status?: string; city?: string | null; level?: string } = {}) {
+  oneCall = true,
+}: {
+  userId?: string;
+  status?: string;
+  city?: string | null;
+  level?: string;
+  /** False: the database has no rpc_my_staff_session yet, so the five reads run. */
+  oneCall?: boolean;
+} = {}) {
   const calls: string[] = [];
   const data: Record<string, unknown> = {
     staff_user: { id: 'staff-record', status },
@@ -38,8 +46,21 @@ function staffFixture({
         return { data: { user: { id: userId } } };
       },
     },
-    rpc: vi.fn(() => {
-      throw new Error('Accounting should not fetch avatar data');
+    rpc: vi.fn(async (name: string, args?: { p_accounting_only?: boolean }) => {
+      if (name !== 'rpc_my_staff_session')
+        throw new Error('Accounting should not fetch avatar data');
+      calls.push(`rpc_my_staff_session:${String(args?.p_accounting_only)}`);
+      if (!oneCall) return { data: null, error: { code: 'PGRST202' } };
+      return {
+        data: {
+          staff: data.staff_user,
+          avatar_path: null,
+          grants: data.role_grant,
+          modules: null,
+          access: data.role_module_access,
+        },
+        error: null,
+      };
     }),
     from(table: string) {
       calls.push(table);
@@ -71,10 +92,20 @@ describe('Accounting workspace requests', () => {
     const response = await accountingHandler('books')(request, { params: {} });
     expect(await response.text()).toBe('native accounting');
     expect(proxyAccounting).toHaveBeenCalledWith(request, 'books', [], { token, access: 'view' });
+    expect(calls.sort()).toEqual(['rpc_my_staff_session:true', 'verify-user']);
+  });
+
+  it('falls back to the five reads while the database has no rpc_my_staff_session', async () => {
+    const calls = staffFixture({ oneCall: false });
+    const request = incoming();
+    const response = await accountingHandler('books')(request, { params: {} });
+    expect(await response.text()).toBe('native accounting');
+    expect(proxyAccounting).toHaveBeenCalledWith(request, 'books', [], { token, access: 'view' });
     expect(calls.sort()).toEqual([
       'module_key:finance',
       'role_grant',
       'role_module_access',
+      'rpc_my_staff_session:true',
       'staff_user',
       'verify-user',
     ]);
@@ -84,6 +115,9 @@ describe('Accounting workspace requests', () => {
     [{ city: 'Nairobi' }, 403],
     [{ status: 'suspended' }, 403],
     [{ userId: 'different-login' }, 401],
+    [{ city: 'Nairobi', oneCall: false }, 403],
+    [{ status: 'suspended', oneCall: false }, 403],
+    [{ userId: 'different-login', oneCall: false }, 401],
   ] as const)('still refuses %j before proxying', async (fixture, expectedStatus) => {
     staffFixture(fixture);
     const response = await accountingHandler('books')(incoming(), { params: {} });
