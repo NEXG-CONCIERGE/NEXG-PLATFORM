@@ -2,12 +2,13 @@ import 'server-only';
 
 import type { AccountingBook } from './accounting-mounts';
 import { accountingProblem, proxyAccounting } from './accounting-proxy';
-import { readAccountingStaffSession } from './staff';
+import { accountingSession } from './accounting-session';
 
 export function accountingHandler(book: AccountingBook) {
   return async (request: Request, { params }: { params: { path?: string[] } }) => {
     try {
-      const session = await readAccountingStaffSession();
+      /* One staff check per sign-in per minute, not one per file: see accounting-session.ts. */
+      const session = await accountingSession();
       if (session.status === 401)
         return accountingProblem(401, 'Sign in to Admin to open Accounting.');
       if (session.status !== 200 || !session.access) {

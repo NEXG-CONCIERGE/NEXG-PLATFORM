@@ -1,3 +1,4 @@
+import { CaptchaPreload } from '@nexg/ui';
 import type { Metadata } from 'next';
 
 import { Logo } from '@/components/logo';
@@ -18,6 +19,8 @@ export default function SignInPage({
 }) {
   return (
     <div className="grid min-h-dvh lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
+      {/* The robot check's script downloads with the page, not after it. */}
+      <CaptchaPreload />
       {/* The dark half, as the A0 artboard draws it. */}
       <div className="bg-ink relative hidden flex-col justify-between overflow-hidden p-10 text-white lg:flex">
         <div className="flex items-center gap-3">

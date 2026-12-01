@@ -135,7 +135,6 @@ export function LiveAvailability({
           open
           activities={activities}
           onClose={() => setEditing(false)}
-          onSaved={() => router.refresh()}
           onUnavailable={legacyHoursHref ? () => router.push(legacyHoursHref) : undefined}
         />
       )}

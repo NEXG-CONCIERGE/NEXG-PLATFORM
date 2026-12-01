@@ -28,6 +28,12 @@ const nextConfig = {
   images: { unoptimized: true },
   experimental: {
     optimizePackageImports: ['lucide-react'],
+    /*
+     * A page the sidebar loaded ahead of a click (components/nav-link.tsx) may
+     * be shown for 30 seconds, not Next's default five minutes: the console
+     * shows live operations, and the click follows the preload by a second.
+     */
+    staleTimes: { static: 30 },
   },
   /*
    * The support desk was called `Concierge desk` and lived at /concierge.

@@ -724,7 +724,6 @@ export function ConnectedApplication({
         <SetupLocationEditor
           open
           onClose={closeSetupEditor}
-          onSaved={refreshSetup}
           activities={setupActivities}
           onUnavailable={openLegacySetup}
         />
@@ -736,7 +735,6 @@ export function ConnectedApplication({
         <SetupHours
           open
           onClose={closeSetupEditor}
-          onSaved={refreshSetup}
           activities={setupActivities}
           onUnavailable={openLegacySetup}
         />
