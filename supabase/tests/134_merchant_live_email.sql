@@ -172,10 +172,10 @@ select ok(
     and not has_function_privilege('authenticated', 'public.fn_merchant_live_next_steps(uuid)', 'execute'),
   'anon reaches neither RPC, and nobody signed in queues an email directly');
 
-select is(
-  (select schedule from cron.job where jobname = 'merchant-live-emails'),
-  '* * * * *',
-  'the minute job that writes and queues the emails is scheduled');
+select ok(
+  exists (select 1 from cron.job where jobname = 'minute-tick' and schedule = '* * * * *')
+  and pg_get_functiondef('public.cron_minute_tick'::regproc) like '%public.cron_merchant_live_emails()%',
+  'the minute job that writes and queues the emails is scheduled, in the minute tick');
 
 -- ------------------------------------------------- signing a live business
 

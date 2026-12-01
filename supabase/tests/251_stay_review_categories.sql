@@ -141,14 +141,14 @@ select ok(exists (select 1 from audit.audit_event where action = 'stay_review.su
 
 set local role authenticated;
 select set_config('request.jwt.claims', '{"sub":"c2510000-0000-4000-8000-000000000003","role":"authenticated"}', true);
-select is((public.rpc_console_stays_reviews(current_date - 30, current_date, null, 'all')
+select is((public.rpc_console_stays_reviews((now() at time zone 'Africa/Nairobi')::date - 30, (now() at time zone 'Africa/Nairobi')::date, null, 'all')
              -> 'categories' -> 'cleanliness' ->> 'avg')::numeric, 3.00::numeric,
   'cleanliness averages the two reviews that rated it');
-select is((public.rpc_console_stays_reviews(current_date - 30, current_date, null, 'all', 'Wanjiru')
+select is((public.rpc_console_stays_reviews((now() at time zone 'Africa/Nairobi')::date - 30, (now() at time zone 'Africa/Nairobi')::date, null, 'all', 'Wanjiru')
              -> 'rows' -> 0 ->> 'rating_location'), '5',
   'and each row carries its category ratings');
 select set_config('request.jwt.claims', '{"sub":"c2510000-0000-4000-8000-000000000001","role":"authenticated"}', true);
-select throws_ok($$ select public.rpc_console_stays_reviews(current_date - 30, current_date) $$,
+select throws_ok($$ select public.rpc_console_stays_reviews((now() at time zone 'Africa/Nairobi')::date - 30, (now() at time zone 'Africa/Nairobi')::date) $$,
   '42501', null, 'a guest cannot read the console reader');
 
 select * from finish();

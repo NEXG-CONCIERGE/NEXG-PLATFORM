@@ -357,8 +357,9 @@ select ok(
 
 select ok(
   not exists (select 1 from pg_extension where extname = 'pg_cron')
-  or exists (select 1 from cron.job where jobname = 'api-webhooks' and schedule = '* * * * *'),
-  'the dispatcher runs every minute');
+  or (exists (select 1 from cron.job where jobname = 'minute-tick' and schedule = '* * * * *')
+      and pg_get_functiondef('public.cron_minute_tick'::regproc) like '%public.fn_api_webhook_dispatch()%'),
+  'the dispatcher runs every minute, in the minute tick');
 
 select * from finish();
 rollback;

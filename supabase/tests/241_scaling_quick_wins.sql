@@ -15,8 +15,8 @@ select is(
   'select dispatch.cron_advance_tick()', 'Each tick is its own short call.');
 
 select ok(
-  (select command from cron.job where jobname = 'cron-run-log-trim') like '%7 days%',
-  'The scheduler run log keeps seven days.');
+  (select command from cron.job where jobname = 'cron-run-log-trim') like '%1 day%',
+  'The scheduler run log keeps one day (seven until 20270366000100).');
 
 select ok(
   not has_function_privilege('anon', 'dispatch.cron_advance_tick()', 'execute')
