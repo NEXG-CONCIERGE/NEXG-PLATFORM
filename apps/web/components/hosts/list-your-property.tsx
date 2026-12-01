@@ -34,7 +34,7 @@ import {
 } from '@/lib/host-email';
 import { createClient } from '@/lib/supabase/client';
 import nairobi from '@/public/images/cities/nairobi.jpg';
-import sunset from '@/public/images/hero/stay-sunset.jpg';
+import heroPhoto from '@/public/images/hero/hosts-nairobi.jpg';
 import bedroom from '@/public/images/stays/bedroom-white.jpg';
 import lounge from '@/public/images/stays/lounge-window.jpg';
 import terrace from '@/public/images/stays/terrace-deck.jpg';
@@ -124,17 +124,17 @@ export function ListYourProperty() {
       {/* ─────────────────────────────────────────────── hero */}
       <section aria-labelledby="hosts-hero-title" className="relative isolate overflow-hidden">
         <Image
-          src={sunset}
+          src={heroPhoto}
           alt=""
           fill
           priority
           placeholder="blur"
           sizes="100vw"
-          className="-z-20 object-cover object-[70%_center]"
+          className="-z-20 object-cover object-[60%_center]"
         />
         <div
           aria-hidden="true"
-          className="absolute inset-0 -z-10 bg-[linear-gradient(90deg,rgba(10,9,8,0.94)_0%,rgba(10,9,8,0.82)_40%,rgba(10,9,8,0.45)_70%,rgba(10,9,8,0.35)_100%)]"
+          className="absolute inset-0 -z-10 bg-[linear-gradient(90deg,rgba(10,9,8,0.85)_0%,rgba(10,9,8,0.62)_40%,rgba(10,9,8,0.25)_70%,rgba(10,9,8,0.15)_100%)]"
         />
         <div className="mx-auto max-w-[120rem] px-4 pb-12 pt-14 sm:px-[30px] lg:pb-14 lg:pr-[470px] lg:pt-20 xl:pr-[500px]">
           <p className="text-gold text-[0.8125rem] font-bold uppercase tracking-[0.12em]">

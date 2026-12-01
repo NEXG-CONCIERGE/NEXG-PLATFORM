@@ -150,10 +150,10 @@
 /* ───────────────────────────────────────────── the hero */
 
 .photo {
-  /* Transparent on the left, where the copy sits; the photograph only
-     shows from the middle of the page to the right edge. */
-  -webkit-mask-image: linear-gradient(to right, transparent 15%, #000 70%);
-  mask-image: linear-gradient(to right, transparent 15%, #000 70%);
+  /* Dimmed under the copy on the left, full strength from the middle;
+     the photograph runs the full width of the hero. */
+  -webkit-mask-image: linear-gradient(to right, rgb(0 0 0 / 55%) 0%, #000 50%);
+  mask-image: linear-gradient(to right, rgb(0 0 0 / 55%) 0%, #000 50%);
 }
 
 .glow {
@@ -170,7 +170,7 @@
   .photo {
     -webkit-mask-image: none;
     mask-image: none;
-    opacity: 0.35;
+    opacity: 0.6;
   }
 }
 
