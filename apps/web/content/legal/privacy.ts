@@ -4,7 +4,8 @@ import type { LegalDocument } from './types';
  * Privacy Policy, transcribed from the client's Word document "Nexg Privacy
  * Policy". The operative wording is theirs; the clause number for section 11
  * (lost in the Word list formatting) has been restored. The plain-English
- * notes are ours.
+ * notes are ours. The "Riders' Data" section (1 December 2026) was drafted at
+ * the owner's request and is not from the Word document.
  */
 export const privacy: LegalDocument = {
   slug: 'privacy',
@@ -14,7 +15,7 @@ export const privacy: LegalDocument = {
   intro:
     'This Privacy Policy explains how NexGenius Concierge Limited collects, uses, shares and protects personal data in connection with the Platform, in compliance with the Data Protection Act, 2019 and its Regulations.',
   version: null,
-  lastUpdated: '18 November 2026',
+  lastUpdated: '1 December 2026',
   draft: false,
   sections: [
     {
@@ -74,6 +75,25 @@ export const privacy: LegalDocument = {
       ],
       plainEnglish:
         'Only with those who make your order happen, our service providers, and the authorities when the law requires. Never sold.',
+    },
+    {
+      id: 'riders-data',
+      heading: 'Riders’ Data',
+      body: [
+        'This section applies to persons who apply to deliver, or who deliver, through the NexGenius rider application (“Riders”). The rest of this Policy applies to Riders as it does to any other user, and this section adds to it. It is the Rider Privacy Notice referred to in the Rider Agreement.',
+        'In addition to the data described above, we collect from Riders:',
+        '(a) identity and eligibility data: national identity document or passport, date of birth, driving licence, motor insurance, PSV/boda-boda licence where required, and any photograph or copy of those documents that the Rider uploads;',
+        '(b) vehicle data: details of the motorcycle used for deliveries;',
+        '(c) location data: the Rider’s location while the Rider is online in the rider application and during active deliveries. The rider application collects location only while it is open and in use, and not in the background;',
+        '(d) payout data: the M-Pesa number or bank account details to which the Rider is paid, and records of earnings, payouts and customer cash handled;',
+        '(e) delivery data: the deliveries offered, accepted, declined and completed, their times, any proof of collection or delivery, and any issue the Rider or another person reports about a delivery; and',
+        '(f) agreement data: the Rider’s signed Rider Agreement and the record of when it was accepted.',
+        'We use Riders’ data to verify identity and eligibility, offer and route deliveries, show an End-User the progress of their delivery, calculate and pay earnings, keep Riders, End-Users and Merchants safe, monitor service quality, resolve disputes, and comply with legal obligations.',
+        'We share Riders’ data: with the End-User and the Merchant or Property Partner of a delivery, limited to the Rider’s first name, contact number and location during that delivery; with our payment service provider, to pay the Rider; with our data processors; and with regulators, law enforcement, courts or insurers where required by law or needed after an incident. We do not show a Rider’s identity documents to End-Users or Merchants, and we do not sell Riders’ data.',
+        'Riders’ records, including documents and earnings, are retained on the same terms as account data under “Data Retention”, and a Rider’s trip geolocation data for ninety (90) days after each delivery on the terms of that section. Riders have the rights set out under “Your Rights” and may exercise them in the same way.',
+      ],
+      plainEnglish:
+        'If you ride with NexG we also hold your ID and licence documents, your bike details, where you are while you are online, and your payout number. Customers see your first name, number and location only during their delivery. We never show them your documents.',
     },
     {
       id: 'cross-border-transfers',
