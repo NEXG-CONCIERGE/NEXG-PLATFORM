@@ -237,7 +237,10 @@ export const CONSOLE_NAV: NavGroup[] = [
     key: 'marketing',
     label: 'Marketing',
     icon: 'marketing',
-    items: [{ label: 'Featured slots', href: '/featured', module: 'featured', home: true }],
+    items: [
+      { label: 'Featured slots', href: '/featured', module: 'featured', home: true },
+      { label: 'Discovery banners', href: '/discovery-banners', module: 'featured', home: true },
+    ],
   },
   {
     key: 'growth',

@@ -107,7 +107,13 @@ export default defineConfig(({ command, mode }) => {
         // The website's /discover page loads these two by name (apps/web/components/discovery/discovery-app.tsx).
         output: {
           entryFileNames: 'assets/discovery.js',
-          assetFileNames: (asset) => (asset.names.includes('index.css') ? 'assets/discovery.css' : 'assets/[name]-[hash][extname]'),
+          // The built-in banner pictures keep their names: the console shows them from
+          // /discover/assets/homepage-features/<file> (apps/admin/lib/discovery-banners.ts).
+          assetFileNames: (asset) => (asset.names.includes('index.css')
+            ? 'assets/discovery.css'
+            : asset.originalFileNames.some((file) => file.includes('assets/homepage-features/'))
+              ? 'assets/homepage-features/[name][extname]'
+              : 'assets/[name]-[hash][extname]'),
         },
       },
     },

@@ -13147,6 +13147,82 @@ export type Database = {
           },
         ];
       };
+      discovery_banner: {
+        Row: {
+          accent: string;
+          action_label: string;
+          builtin_image: string | null;
+          category_ids: string[];
+          created_at: string;
+          created_by: string | null;
+          description: string;
+          ends_at: string | null;
+          id: string;
+          image_path: string | null;
+          is_active: boolean;
+          slug: string | null;
+          sort: number;
+          starts_at: string | null;
+          title: string;
+          updated_at: string;
+          updated_by: string | null;
+        };
+        ComputedFields: never;
+        Insert: {
+          accent: string;
+          action_label: string;
+          builtin_image?: string | null;
+          category_ids: string[];
+          created_at?: string;
+          created_by?: string | null;
+          description: string;
+          ends_at?: string | null;
+          id?: string;
+          image_path?: string | null;
+          is_active?: boolean;
+          slug?: string | null;
+          sort?: number;
+          starts_at?: string | null;
+          title: string;
+          updated_at?: string;
+          updated_by?: string | null;
+        };
+        Update: {
+          accent?: string;
+          action_label?: string;
+          builtin_image?: string | null;
+          category_ids?: string[];
+          created_at?: string;
+          created_by?: string | null;
+          description?: string;
+          ends_at?: string | null;
+          id?: string;
+          image_path?: string | null;
+          is_active?: boolean;
+          slug?: string | null;
+          sort?: number;
+          starts_at?: string | null;
+          title?: string;
+          updated_at?: string;
+          updated_by?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'discovery_banner_created_by_fkey';
+            columns: ['created_by'];
+            isOneToOne: false;
+            referencedRelation: 'staff_user';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'discovery_banner_updated_by_fkey';
+            columns: ['updated_by'];
+            isOneToOne: false;
+            referencedRelation: 'staff_user';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
       dispatch_zone_setting: {
         Row: {
           expires_at: string | null;
@@ -71370,6 +71446,10 @@ export type Database = {
         };
       };
       rpc_developer_session: { Args: { p_activity?: boolean }; Returns: Json };
+      rpc_discovery_banner_delete: { Args: { p_id: string }; Returns: Json };
+      rpc_discovery_banner_reorder: { Args: { p_ids: string[] }; Returns: Json };
+      rpc_discovery_banner_save: { Args: { p_banner: Json; p_id: string }; Returns: Json };
+      rpc_discovery_banner_set_active: { Args: { p_active: boolean; p_id: string }; Returns: Json };
       rpc_dispatch_assign_manual: {
         Args: { p_job_id: string; p_reason: string; p_rider_id: string };
         Returns: Json;

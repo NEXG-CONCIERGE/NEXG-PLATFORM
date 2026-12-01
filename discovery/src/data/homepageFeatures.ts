@@ -1,5 +1,4 @@
-import { findCategory } from './taxonomy';
-import type { DiscoveryCategory } from './taxonomy';
+import { toHomepageFeatures, type HomepageFeature, type HomepageFeatureSeed } from './homepageBanners';
 import restaurantsImage from '../../assets/homepage-features/01-restaurants-kenyan.webp';
 import groceriesImage from '../../assets/homepage-features/02-groceries.webp';
 import marketplaceImage from '../../assets/homepage-features/03-marketplace-tech.webp';
@@ -11,21 +10,30 @@ import homeServicesImage from '../../assets/homepage-features/08-laundry-concier
 import experiencesImage from '../../assets/homepage-features/09-experiences.webp';
 import toursImage from '../../assets/homepage-features/10-safari-kenya.webp';
 
-interface HomepageFeatureSeed {
-  id: string;
-  categoryIds: string[];
-  title: string;
-  description: string;
-  action: string;
-  accent: string;
-  image: string;
-}
+export type { HomepageFeature } from './homepageBanners';
 
-export interface HomepageFeature extends Omit<HomepageFeatureSeed, 'categoryIds'> {
-  category: DiscoveryCategory;
-  relatedCategories: DiscoveryCategory[];
-}
+/**
+ * The pictures shipped with Discovery, by file name. The console's seeded banners name them
+ * (discovery_banner.builtin_image), and vite.config.ts keeps their names in the build so the console can show them
+ * from /discover/assets/homepage-features/<file>.
+ */
+export const builtinBannerImages: Readonly<Record<string, string>> = {
+  '01-restaurants-kenyan.webp': restaurantsImage,
+  '02-groceries.webp': groceriesImage,
+  '03-marketplace-tech.webp': marketplaceImage,
+  '04-health-wellness.webp': wellnessImage,
+  '05-apparel-family.webp': apparelImage,
+  '06-mobility-transfers.webp': mobilityImage,
+  '07-flowers-gifts.webp': giftsImage,
+  '08-laundry-concierge.webp': homeServicesImage,
+  '09-experiences.webp': experiencesImage,
+  '10-safari-kenya.webp': toursImage,
+};
 
+/**
+ * The banner cards as they were before the console managed them; 20270374000100 seeded discovery_banner with
+ * them. Discovery shows these when the banners can't be read or none are on (useHomepageFeatures).
+ */
 const featureSeeds: HomepageFeatureSeed[] = [
   {
     id: 'dinner-plans',
@@ -119,18 +127,5 @@ const featureSeeds: HomepageFeatureSeed[] = [
   },
 ];
 
-export const homepageFeatures: HomepageFeature[] = featureSeeds.map(({ categoryIds, ...feature }) => {
-  const [primaryCategoryId, ...relatedCategoryIds] = categoryIds;
-  const category = findCategory(primaryCategoryId);
-  if (!category) throw new Error(`Homepage feature references unknown category: ${primaryCategoryId}`);
-
-  return {
-    ...feature,
-    category,
-    relatedCategories: relatedCategoryIds.map((id) => {
-      const relatedCategory = findCategory(id);
-      if (!relatedCategory) throw new Error(`Homepage feature references unknown category: ${id}`);
-      return relatedCategory;
-    }),
-  };
-});
+export const homepageFeatures: HomepageFeature[] = toHomepageFeatures(featureSeeds);
+if (homepageFeatures.length !== featureSeeds.length) throw new Error('A built-in homepage feature references an unknown category');
