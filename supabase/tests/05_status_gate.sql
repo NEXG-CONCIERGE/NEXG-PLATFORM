@@ -107,16 +107,16 @@ values ('cccccccc-0000-0000-0000-00000000000f', 'Afya Pharmacy Ltd', 'Afya Pharm
 -- a pharmacy no longer owes the county permit.
 select is(
   (select count(*)::int from public.fn_merchant_required_docs('cccccccc-0000-0000-0000-00000000000f')),
-  5,
-  'a dispensing pharmacy needs the three common documents plus both licences'
+  3,
+  'a dispensing pharmacy is asked for the three documents every merchant owes, no licences (20270368000100)'
 );
 
 select ok(
-  exists (
+  not exists (
     select 1 from public.fn_merchant_required_docs('cccccccc-0000-0000-0000-00000000000f')
     where kind = 'pharmacy_premises_licence'
   ),
-  'the PPB premises licence is one of them'
+  'the PPB premises licence is no longer asked for'
 );
 
 -- ------------------------------------------------- uploading moves the status

@@ -76,7 +76,7 @@ export async function uploadDocument({
   ownerType,
   ownerId,
   kind,
-  file,
+  file: original,
   expiresAt,
   side,
   onProgress,
@@ -91,6 +91,13 @@ export async function uploadDocument({
   /** Called as the upload moves along, so the screen can show it. */
   onProgress?: (progress: UploadProgress) => void;
 }): Promise<UploadOutcome> {
+  /*
+   * Phone photos are 3-12 MB; a document only needs to be readable. Shrink
+   * photos in the browser first, so the upload is a few hundred KB and goes
+   * up in seconds on mobile data. PDFs, and anything the browser cannot
+   * decode (HEIC outside Safari), go up as they are.
+   */
+  const file = await shrinkPhoto(original);
   /*
    * The bucket takes 10 MB of JPG, PNG, WebP or PDF (20260101001400). Say so
    * before sending: on a phone the storage refusal only came after the
@@ -198,6 +205,45 @@ export async function uploadDocument({
   }
 
   return { ok: true, documentId: data as unknown as string };
+}
+
+/** Longest side of a shrunk photo: every word on an A4 certificate stays readable. */
+const PHOTO_MAX_SIDE = 2000;
+/** Photos smaller than this already go up fast; they are sent as they are. */
+const PHOTO_SHRINK_FROM_BYTES = 600 * 1024;
+const PHOTO_TYPES = ['image/jpeg', 'image/png', 'image/webp', 'image/heic', 'image/heif'];
+
+/**
+ * A JPEG of the photo at most PHOTO_MAX_SIDE pixels on its longest side, or
+ * the photo itself when it is small already, cannot be decoded, or the JPEG
+ * would not be smaller. Never throws: the original is always a fallback.
+ */
+export async function shrinkPhoto(file: File): Promise<File> {
+  if (!PHOTO_TYPES.includes(file.type) || file.size < PHOTO_SHRINK_FROM_BYTES) return file;
+  if (typeof createImageBitmap !== 'function' || typeof document === 'undefined') return file;
+  try {
+    const bitmap = await createImageBitmap(file, { imageOrientation: 'from-image' });
+    const scale = Math.min(1, PHOTO_MAX_SIDE / Math.max(bitmap.width, bitmap.height));
+    const width = Math.round(bitmap.width * scale);
+    const height = Math.round(bitmap.height * scale);
+    const canvas = document.createElement('canvas');
+    canvas.width = width;
+    canvas.height = height;
+    const context = canvas.getContext('2d');
+    if (!context) return file;
+    context.fillStyle = '#fff';
+    context.fillRect(0, 0, width, height);
+    context.drawImage(bitmap, 0, 0, width, height);
+    bitmap.close();
+    const blob = await new Promise<Blob | null>((resolve) =>
+      canvas.toBlob(resolve, 'image/jpeg', 0.82),
+    );
+    if (!blob || blob.size >= file.size) return file;
+    const name = file.name.replace(/\.[^.]+$/, '') + '.jpg';
+    return new File([blob], name, { type: 'image/jpeg', lastModified: file.lastModified });
+  } catch {
+    return file;
+  }
 }
 
 /**

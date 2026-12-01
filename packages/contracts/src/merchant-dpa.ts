@@ -438,9 +438,12 @@ export const MerchantDpaAnnex = z
             'Enter your compliance contact’s phone in digits, for example +254 700 000 000.',
           ),
       ),
+    // Stored answers keep "none" as null (the transform below), and the
+    // console parses the stored row again to sign it: accept null here.
     odpc_registration: z
       .string()
-      .transform(tidy)
+      .nullish()
+      .transform((value) => tidy(value ?? ''))
       .refine(
         (value) => value.length <= 60,
         'Enter the registration number from your Data Commissioner certificate, or leave it empty.',
