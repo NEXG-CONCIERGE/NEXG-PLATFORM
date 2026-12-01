@@ -34,6 +34,7 @@ export function StoreHero({ merchant, cover, eyebrow, facts, onBack, backLabel =
       <div className="store-hero__text">
         {eyebrow && <p className="store-hero__eyebrow">{eyebrow}</p>}
         <h1>{merchant.name}</h1>
+        {merchant.about && <p className="store-hero__about">{merchant.about}</p>}
         {(shown.length > 0 || eyebrow) && <ul className={`store-hero__facts${shown.length ? '' : ' store-hero__facts--type-only'}`}>
           {eyebrow && <li className="store-hero__type">{eyebrow}</li>}
           {shown.map((fact, index) => <li key={index}>{fact}</li>)}

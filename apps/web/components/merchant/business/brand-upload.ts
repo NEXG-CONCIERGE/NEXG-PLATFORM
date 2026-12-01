@@ -41,3 +41,25 @@ export async function saveBrandImage(
   if (error) throw new Error(error.message || 'The image could not be saved. Try again.');
   return url;
 }
+
+/**
+ * Save a live business's short description (up to 160 characters; empty
+ * text clears it). rpc_merchant_set_short_description checks the caller is
+ * the owner or a manager, and returns the stored text, trimmed.
+ */
+export async function saveShortDescription(merchantId: string, text: string): Promise<string> {
+  const supabase = createClient();
+  const { data, error } = await (
+    supabase.rpc as unknown as (
+      fn: string,
+      args: Record<string, unknown>,
+    ) => Promise<{ data: string | null; error: { message: string; code?: string } | null }>
+  )('rpc_merchant_set_short_description', { p_merchant_id: merchantId, p_text: text });
+  if (error) {
+    // PGRST202: the database does not have the save yet (migration 20270372000100).
+    if (error.code === 'PGRST202')
+      throw new Error('Saving the description is not available yet. Try again later.');
+    throw new Error(error.message || 'The description could not be saved. Try again.');
+  }
+  return data ?? '';
+}

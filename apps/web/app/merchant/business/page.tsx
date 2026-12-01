@@ -227,10 +227,11 @@ export default async function BusinessPage({ searchParams }: { searchParams?: { 
       },
     ];
   });
-  /* logo_path is newer than the generated types, hence the loose read. */
+  /* logo_path and short_description are newer than the generated types, hence the loose read. */
   const merchantRow = (taxonomy.data ?? {}) as {
     logo_path?: string | null;
     cover_photo_path?: string | null;
+    short_description?: string | null;
   };
   const brand = { logo: merchantRow.logo_path ?? '', cover: merchantRow.cover_photo_path ?? '' };
   const myRole = (members.data ?? []).find((member) => member.user_id === me.userId)?.role;
@@ -246,7 +247,7 @@ export default async function BusinessPage({ searchParams }: { searchParams?: { 
         : 'Approved',
     profile: {
       name: profile.data.name,
-      description: '',
+      description: merchantRow.short_description ?? '',
       email: profile.data.contact_email ?? '',
       contact: profile.data.contact_phone ?? '',
       logo: brand.logo,

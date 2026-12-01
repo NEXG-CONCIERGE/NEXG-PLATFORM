@@ -24252,6 +24252,7 @@ export type Database = {
           rider_parking: string | null;
           self_suspended: Json | null;
           settlement_account: Json | null;
+          short_description: string | null;
           source_url: string | null;
           status: Database['public']['Enums']['partner_status'];
           status_reason: string | null;
@@ -24353,6 +24354,7 @@ export type Database = {
           rider_parking?: string | null;
           self_suspended?: Json | null;
           settlement_account?: Json | null;
+          short_description?: string | null;
           source_url?: string | null;
           status?: Database['public']['Enums']['partner_status'];
           status_reason?: string | null;
@@ -24453,6 +24455,7 @@ export type Database = {
           rider_parking?: string | null;
           self_suspended?: Json | null;
           settlement_account?: Json | null;
+          short_description?: string | null;
           source_url?: string | null;
           status?: Database['public']['Enums']['partner_status'];
           status_reason?: string | null;
@@ -61285,6 +61288,7 @@ export type Database = {
           public_answers: Json | null;
           rating_avg: number | null;
           rating_count: number | null;
+          short_description: string | null;
           subcategory: string | null;
           trading_name: string | null;
           zone_id: string | null;
@@ -68149,6 +68153,7 @@ export type Database = {
           rider_parking: string | null;
           self_suspended: Json | null;
           settlement_account: Json | null;
+          short_description: string | null;
           source_url: string | null;
           status: Database['public']['Enums']['partner_status'];
           status_reason: string | null;
@@ -74149,6 +74154,7 @@ export type Database = {
           rider_parking: string | null;
           self_suspended: Json | null;
           settlement_account: Json | null;
+          short_description: string | null;
           source_url: string | null;
           status: Database['public']['Enums']['partner_status'];
           status_reason: string | null;
@@ -74290,6 +74296,7 @@ export type Database = {
           rider_parking: string | null;
           self_suspended: Json | null;
           settlement_account: Json | null;
+          short_description: string | null;
           source_url: string | null;
           status: Database['public']['Enums']['partner_status'];
           status_reason: string | null;
@@ -74672,6 +74679,7 @@ export type Database = {
           rider_parking: string | null;
           self_suspended: Json | null;
           settlement_account: Json | null;
+          short_description: string | null;
           source_url: string | null;
           status: Database['public']['Enums']['partner_status'];
           status_reason: string | null;
@@ -74854,6 +74862,7 @@ export type Database = {
           rider_parking: string | null;
           self_suspended: Json | null;
           settlement_account: Json | null;
+          short_description: string | null;
           source_url: string | null;
           status: Database['public']['Enums']['partner_status'];
           status_reason: string | null;
@@ -74975,6 +74984,7 @@ export type Database = {
           rider_parking: string | null;
           self_suspended: Json | null;
           settlement_account: Json | null;
+          short_description: string | null;
           source_url: string | null;
           status: Database['public']['Enums']['partner_status'];
           status_reason: string | null;
@@ -75084,6 +75094,7 @@ export type Database = {
           rider_parking: string | null;
           self_suspended: Json | null;
           settlement_account: Json | null;
+          short_description: string | null;
           source_url: string | null;
           status: Database['public']['Enums']['partner_status'];
           status_reason: string | null;
@@ -75120,6 +75131,10 @@ export type Database = {
           p_merchant_id: string;
           p_name?: string;
         };
+        Returns: string;
+      };
+      rpc_merchant_set_short_description: {
+        Args: { p_merchant_id: string; p_text: string };
         Returns: string;
       };
       rpc_merchant_set_subcategory: {
@@ -75211,6 +75226,7 @@ export type Database = {
           rider_parking: string | null;
           self_suspended: Json | null;
           settlement_account: Json | null;
+          short_description: string | null;
           source_url: string | null;
           status: Database['public']['Enums']['partner_status'];
           status_reason: string | null;
@@ -75403,6 +75419,7 @@ export type Database = {
           rider_parking: string | null;
           self_suspended: Json | null;
           settlement_account: Json | null;
+          short_description: string | null;
           source_url: string | null;
           status: Database['public']['Enums']['partner_status'];
           status_reason: string | null;
