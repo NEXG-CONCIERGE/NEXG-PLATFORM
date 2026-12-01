@@ -161,7 +161,7 @@ test('an email that names no attachments sends none and reads nothing', async ()
   );
 });
 
-test('a signed DPA is attachable too, alongside the agreement (20270369000100)', async () => {
+test('a signed DPA is attachable too, alongside the agreement (20270371000100)', async () => {
   const dpaPath =
     'dpa/a1340000-0000-4000-8000-0000000000c1/a1340000-0000-4000-8000-0000000000f2.pdf';
   const dpa = new TextEncoder().encode('%PDF-1.7 the signed DPA %%EOF');

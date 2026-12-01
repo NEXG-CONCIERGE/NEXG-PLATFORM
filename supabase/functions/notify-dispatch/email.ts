@@ -164,7 +164,7 @@ export function contentFrom(payload: Record<string, unknown> | null | undefined)
 /**
  * The files an email may carry, by bucket: a path must match. Signed
  * merchant agreements (signed/) and signed Data Processing Agreements (dpa/,
- * 20270369000100) only; anything else in a payload is refused, so a mistake
+ * 20270371000100) only; anything else in a payload is refused, so a mistake
  * elsewhere cannot mail a private file.
  */
 export const ATTACHABLE: Record<string, RegExp> = {

@@ -1,5 +1,5 @@
 -- The merchant gets its signed documents by email, for safe keeping
--- (20270369000100): one email per signed document, documents signed together
+-- (20270371000100): one email per signed document, documents signed together
 -- in one email, an agreement the "business is live" email already carries
 -- not sent twice, the business email first, Send again only when it did not
 -- go, and the signing itself only marks it due.

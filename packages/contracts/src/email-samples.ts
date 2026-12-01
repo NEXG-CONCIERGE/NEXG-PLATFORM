@@ -49,7 +49,7 @@ const SAMPLES: Record<string, Sample> = {
       preheader: 'Your business is live. Your signed merchant agreement is attached.',
     },
   },
-  /* What fn_merchant_signed_copies_queue sends for both documents (20270369000100). */
+  /* What fn_merchant_signed_copies_queue sends for both documents (20270371000100). */
   'merchant.signed_documents': {
     subject: 'Your signed agreements with NexG',
     content: {

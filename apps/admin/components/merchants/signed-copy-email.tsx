@@ -13,7 +13,7 @@ import {
 
 /**
  * Under a signed copy: whether the merchant was emailed it, for safe keeping
- * (20270369000100), and Send again when it did not go.
+ * (20270371000100), and Send again when it did not go.
  */
 export function SignedCopyEmailStatus({
   merchantId,

@@ -4,7 +4,7 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 /**
  * The email that sends the merchant each document NexG signed (the merchant
  * agreement and the DPA), with the signed PDF attached, for safe keeping
- * (20270369000100). The database sends it by itself within a minute or two
+ * (20270371000100). The database sends it by itself within a minute or two
  * of the signing, once per signed document; an agreement signed for a live
  * business goes with the "business is live" email instead. Staff see where
  * it stands here and can send it again when it did not go.
