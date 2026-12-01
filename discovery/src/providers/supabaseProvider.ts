@@ -392,8 +392,23 @@ export class SupabaseDiscoveryProvider implements DiscoveryProvider {
     if (row.id !== merchantId || rows.length > 1) throw unavailable();
     const [merchant] = await this.#hydrate([row], DETAIL_ITEMS, undefined, signal, true);
     if (!merchant) throw unavailable();
-    const promotion = await this.#promotion(merchantId, signal);
-    return promotion ? { ...merchant, promotion } : merchant;
+    const [promotion, about] = await Promise.all([this.#promotion(merchantId, signal), this.#about(merchantId, signal)]);
+    return { ...merchant, ...(promotion ? { promotion } : {}), ...(about ? { about } : {}) };
+  }
+
+  /**
+   * The store's short description (merchant_public.short_description, migration 20270372000100). A read of its own,
+   * so the store still opens before that migration runs or when the read fails.
+   */
+  async #about(merchantId: string, signal?: AbortSignal): Promise<string | undefined> {
+    try {
+      const { rows } = await this.#read('merchant_public', { select: 'short_description', id: `eq.${merchantId}`, limit: '1' }, false, signal);
+      const value = rows.length ? text(fields(rows[0]).short_description)?.trim() : undefined;
+      return value ? value.slice(0, 160) : undefined;
+    } catch (error) {
+      if (signal?.aborted) throw error;
+      return undefined;
+    }
   }
 
   /**

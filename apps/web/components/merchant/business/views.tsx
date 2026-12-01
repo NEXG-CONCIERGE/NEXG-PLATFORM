@@ -116,10 +116,19 @@ export function ProfileView({
   preview,
   message,
   onImage,
+  onDescription,
+  saving,
 }: {
   data: Business;
   readOnly: boolean;
   live?: boolean;
+  /**
+   * Saves the short description straight away (a live business's owner or
+   * manager). Without it the description is saved with the rest of the profile.
+   */
+  onDescription?: (text: string) => void;
+  /** A live save is running. */
+  saving?: boolean;
   /**
    * Saves a logo or banner straight away (a live business). Without it the
    * image joins the draft and is saved with the rest of the profile.
@@ -135,6 +144,9 @@ export function ProfileView({
 }) {
   const patch = (value: Partial<Business['profile']>) => onChange({ ...draft, ...value });
   const imagesLocked = readOnly && !onImage;
+  const descriptionLocked = onDescription ? Boolean(saving) : readOnly;
+  const descriptionChanged =
+    Boolean(onDescription) && draft.description.trim() !== data.profile.description.trim();
   const setImage = (target: 'logo' | 'cover', value: string) =>
     onImage ? onImage(target, value || null) : patch({ [target]: value });
   function image(file: File | undefined, target: 'logo' | 'cover') {
@@ -293,14 +305,34 @@ export function ProfileView({
               <div className="bu-description">
                 <textarea
                   aria-label="Short description"
-                  disabled={readOnly}
+                  disabled={descriptionLocked}
                   maxLength={160}
+                  placeholder={
+                    onDescription ? 'One or two lines customers see on your store.' : undefined
+                  }
                   value={draft.description}
-                  onChange={(e) => patch({ description: e.target.value })}
+                  onChange={(e) => patch({ description: e.target.value.slice(0, 160) })}
                 />
                 <p className="bu-small bu-muted" style={{ textAlign: 'right' }}>
                   {draft.description.length}/160
                 </p>
+                {descriptionChanged && onDescription && (
+                  <div className="bu-media-actions" style={{ justifyContent: 'flex-end' }}>
+                    <Button
+                      disabled={saving}
+                      onClick={() => patch({ description: data.profile.description })}
+                    >
+                      Cancel
+                    </Button>
+                    <Button
+                      primary
+                      disabled={saving}
+                      onClick={() => onDescription(draft.description)}
+                    >
+                      {saving ? 'Saving…' : 'Save description'}
+                    </Button>
+                  </div>
+                )}
               </div>
             </label>
             <label className="bu-profile-field">
