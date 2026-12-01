@@ -156,13 +156,18 @@ async function readStaffParts(
     data: (Omit<StaffParts, 'avatarPath'> & { avatar_path: string | null }) | null;
     error: unknown;
   };
-  /* A refusal and a thrown error both mean the five reads. */
-  const { data, error } = await (
-    supabase.rpc(
+  /* A refusal and a thrown error both mean the five reads. The query builder
+     is a thenable with no .catch, so it is awaited inside try. */
+  let answer: Answer;
+  try {
+    answer = (await supabase.rpc(
       'rpc_my_staff_session' as never,
       { p_accounting_only: accountingOnly } as never,
-    ) as unknown as Promise<Answer>
-  ).catch((thrown: unknown): Answer => ({ data: null, error: thrown }));
+    )) as unknown as Answer;
+  } catch (thrown: unknown) {
+    answer = { data: null, error: thrown };
+  }
+  const { data, error } = answer;
   if (!error && data) {
     return {
       staff: data.staff,

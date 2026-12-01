@@ -46,20 +46,28 @@ function staffFixture({
         return { data: { user: { id: userId } } };
       },
     },
-    rpc: vi.fn(async (name: string, args?: { p_accounting_only?: boolean }) => {
+    /* Like supabase-js's query builder: a thenable with no .catch. */
+    rpc: vi.fn((name: string, args?: { p_accounting_only?: boolean }) => {
       if (name !== 'rpc_my_staff_session')
         throw new Error('Accounting should not fetch avatar data');
       calls.push(`rpc_my_staff_session:${String(args?.p_accounting_only)}`);
-      if (!oneCall) return { data: null, error: { code: 'PGRST202' } };
+      const answer = oneCall
+        ? {
+            data: {
+              staff: data.staff_user,
+              avatar_path: null,
+              grants: data.role_grant,
+              modules: null,
+              access: data.role_module_access,
+            },
+            error: null,
+          }
+        : { data: null, error: { code: 'PGRST202' } };
       return {
-        data: {
-          staff: data.staff_user,
-          avatar_path: null,
-          grants: data.role_grant,
-          modules: null,
-          access: data.role_module_access,
-        },
-        error: null,
+        then: (
+          resolve: (result: typeof answer) => unknown,
+          reject?: (thrown: unknown) => unknown,
+        ) => Promise.resolve(answer).then(resolve, reject),
       };
     }),
     from(table: string) {
