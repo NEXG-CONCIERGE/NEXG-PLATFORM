@@ -8,7 +8,7 @@ import { TailorForm } from '@/components/stays/tailor-form';
 import { SiteFooter } from '@/components/site-footer';
 import { SiteHeader } from '@/components/site-header';
 import { createPublicClient } from '@/lib/supabase/public';
-import sunset from '@/public/images/hero/stay-sunset.jpg';
+import heroPhoto from '@/public/images/hero/stay-apartment.jpg';
 
 export const metadata: Metadata = {
   title: 'Stays with a concierge',
@@ -69,7 +69,7 @@ export default async function StaysPage() {
 
       <main id="main">
         {/*
-         * Design A, "Midnight Hero": the homepage's sunset photograph on
+         * Design A, "Midnight Hero": a serviced-apartment photograph on
          * the right, fading to black on the left where the copy sits and
          * to solid black at the bottom. The listings below are on cream.
          */}
@@ -78,7 +78,7 @@ export default async function StaysPage() {
             <div aria-hidden="true" className="absolute inset-0 -z-10">
               <div className={`absolute inset-0 ${midnight.photo}`}>
                 <Image
-                  src={sunset}
+                  src={heroPhoto}
                   alt=""
                   fill
                   priority
