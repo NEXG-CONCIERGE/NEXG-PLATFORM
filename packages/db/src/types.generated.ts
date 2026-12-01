@@ -30432,6 +30432,196 @@ export type Database = {
           },
         ];
       };
+      merchant_signed_copy_email: {
+        Row: {
+          agreement_signed_id: string | null;
+          dpa_acceptance_id: string | null;
+          first_at: string;
+          id: string;
+          last_at: string;
+          last_by: string | null;
+          merchant_id: string;
+          outbox_id: string | null;
+          reason: string | null;
+          recipient: string | null;
+          recipient_source: string | null;
+          sends: number;
+          status: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          agreement_signed_id?: string | null;
+          dpa_acceptance_id?: string | null;
+          first_at?: string;
+          id?: string;
+          last_at?: string;
+          last_by?: string | null;
+          merchant_id: string;
+          outbox_id?: string | null;
+          reason?: string | null;
+          recipient?: string | null;
+          recipient_source?: string | null;
+          sends?: number;
+          status: string;
+        };
+        Update: {
+          agreement_signed_id?: string | null;
+          dpa_acceptance_id?: string | null;
+          first_at?: string;
+          id?: string;
+          last_at?: string;
+          last_by?: string | null;
+          merchant_id?: string;
+          outbox_id?: string | null;
+          reason?: string | null;
+          recipient?: string | null;
+          recipient_source?: string | null;
+          sends?: number;
+          status?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'merchant_signed_copy_email_agreement_signed_id_fkey';
+            columns: ['agreement_signed_id'];
+            isOneToOne: true;
+            referencedRelation: 'merchant_agreement_signed';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'merchant_signed_copy_email_dpa_acceptance_id_fkey';
+            columns: ['dpa_acceptance_id'];
+            isOneToOne: true;
+            referencedRelation: 'merchant_dpa_acceptance';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'merchant_signed_copy_email_last_by_fkey';
+            columns: ['last_by'];
+            isOneToOne: false;
+            referencedRelation: 'staff_user';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'merchant_signed_copy_email_merchant_id_fkey';
+            columns: ['merchant_id'];
+            isOneToOne: false;
+            referencedRelation: 'console_merchant_deactivated_v';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'merchant_signed_copy_email_merchant_id_fkey';
+            columns: ['merchant_id'];
+            isOneToOne: false;
+            referencedRelation: 'console_merchant_deleted_v';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'merchant_signed_copy_email_merchant_id_fkey';
+            columns: ['merchant_id'];
+            isOneToOne: false;
+            referencedRelation: 'console_merchant_directory_v';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'merchant_signed_copy_email_merchant_id_fkey';
+            columns: ['merchant_id'];
+            isOneToOne: false;
+            referencedRelation: 'dispatch_merchant_v';
+            referencedColumns: ['merchant_id'];
+          },
+          {
+            foreignKeyName: 'merchant_signed_copy_email_merchant_id_fkey';
+            columns: ['merchant_id'];
+            isOneToOne: false;
+            referencedRelation: 'fin_merchant_take_v';
+            referencedColumns: ['merchant_id'];
+          },
+          {
+            foreignKeyName: 'merchant_signed_copy_email_merchant_id_fkey';
+            columns: ['merchant_id'];
+            isOneToOne: false;
+            referencedRelation: 'finance_merchant_v';
+            referencedColumns: ['merchant_id'];
+          },
+          {
+            foreignKeyName: 'merchant_signed_copy_email_merchant_id_fkey';
+            columns: ['merchant_id'];
+            isOneToOne: false;
+            referencedRelation: 'merchant';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'merchant_signed_copy_email_merchant_id_fkey';
+            columns: ['merchant_id'];
+            isOneToOne: false;
+            referencedRelation: 'merchant_dashboard_v';
+            referencedColumns: ['merchant_id'];
+          },
+          {
+            foreignKeyName: 'merchant_signed_copy_email_merchant_id_fkey';
+            columns: ['merchant_id'];
+            isOneToOne: false;
+            referencedRelation: 'merchant_home_v';
+            referencedColumns: ['merchant_id'];
+          },
+          {
+            foreignKeyName: 'merchant_signed_copy_email_merchant_id_fkey';
+            columns: ['merchant_id'];
+            isOneToOne: false;
+            referencedRelation: 'merchant_public';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'merchant_signed_copy_email_merchant_id_fkey';
+            columns: ['merchant_id'];
+            isOneToOne: false;
+            referencedRelation: 'merchant_review_stats_v';
+            referencedColumns: ['merchant_id'];
+          },
+          {
+            foreignKeyName: 'merchant_signed_copy_email_merchant_id_fkey';
+            columns: ['merchant_id'];
+            isOneToOne: false;
+            referencedRelation: 'merchant_settings_v';
+            referencedColumns: ['merchant_id'];
+          },
+          {
+            foreignKeyName: 'merchant_signed_copy_email_merchant_id_fkey';
+            columns: ['merchant_id'];
+            isOneToOne: false;
+            referencedRelation: 'merchant_setup_progress_v';
+            referencedColumns: ['merchant_id'];
+          },
+          {
+            foreignKeyName: 'merchant_signed_copy_email_merchant_id_fkey';
+            columns: ['merchant_id'];
+            isOneToOne: false;
+            referencedRelation: 'merchant_traits_public';
+            referencedColumns: ['merchant_id'];
+          },
+          {
+            foreignKeyName: 'merchant_signed_copy_email_merchant_id_fkey';
+            columns: ['merchant_id'];
+            isOneToOne: false;
+            referencedRelation: 'merchant_week_money_v';
+            referencedColumns: ['merchant_id'];
+          },
+          {
+            foreignKeyName: 'merchant_signed_copy_email_outbox_id_fkey';
+            columns: ['outbox_id'];
+            isOneToOne: false;
+            referencedRelation: 'notification_outbox';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'merchant_signed_copy_email_outbox_id_fkey';
+            columns: ['outbox_id'];
+            isOneToOne: false;
+            referencedRelation: 'notification_outbox_v';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
       merchant_statement: {
         Row: {
           adjustments_kes: number;
@@ -67043,6 +67233,7 @@ export type Database = {
       cron_merchant_deleted_retention: { Args: Record<PropertyKey, never>; Returns: number };
       cron_merchant_live_emails: { Args: Record<PropertyKey, never>; Returns: Json };
       cron_merchant_setup_reminders: { Args: Record<PropertyKey, never>; Returns: Json };
+      cron_merchant_signed_copy_emails: { Args: Record<PropertyKey, never>; Returns: Json };
       cron_native_push_dispatch: { Args: Record<PropertyKey, never>; Returns: boolean };
       cron_notify_dispatch: { Args: Record<PropertyKey, never>; Returns: Json };
       cron_payments_worker: { Args: Record<PropertyKey, never>; Returns: Json };
@@ -68100,6 +68291,19 @@ export type Database = {
         Args: { p_data: Json; p_merchant_id: string };
         Returns: Json;
       };
+      fn_merchant_signed_copies_queue: {
+        Args: { p_ids: string[]; p_reason?: string; p_staff?: string };
+        Returns: Json;
+      };
+      fn_merchant_signed_copy_docs: {
+        Args: { p_merchant_id: string };
+        Returns: {
+          doc_id: string;
+          kind: string;
+          reference: string;
+        }[];
+      };
+      fn_merchant_signed_copy_row: { Args: { p_doc_id: string; p_kind: string }; Returns: string };
       fn_merchant_subaccount: {
         Args: { p_is_test: boolean; p_merchant_id: string };
         Returns: {
@@ -75073,6 +75277,11 @@ export type Database = {
       };
       rpc_merchant_setup_review_dismiss: { Args: { p_review_id: string }; Returns: Json };
       rpc_merchant_setup_todo: { Args: { p_merchant_id: string }; Returns: Json };
+      rpc_merchant_signed_copy_email: { Args: { p_merchant_id: string }; Returns: Json };
+      rpc_merchant_signed_copy_email_resend: {
+        Args: { p_document: string; p_merchant_id: string; p_reason?: string };
+        Returns: Json;
+      };
       rpc_merchant_soft_delete: {
         Args: { p_confirmation_name: string; p_merchant_id: string; p_reason: string };
         Returns: Json;

@@ -28,6 +28,9 @@ $f$;
 
 -- ------------------------------------------------------------------ fixtures
 
+/* Only this test's documents are due. */
+update public.merchant_signed_copy_email set status = 'skipped' where status = 'pending';
+
 insert into auth.users (instance_id, id, aud, role, email, encrypted_password, email_confirmed_at, created_at, updated_at)
 select '00000000-0000-0000-0000-000000000000', u.id, 'authenticated', 'authenticated', u.email, '', now(), now(), now()
 from (values
@@ -326,10 +329,11 @@ reset role;
 
 select ok(
   pg_temp.emails('5ced0000-0000-4000-8000-0000000000c2') = 2
-    and (select jsonb_array_length(payload -> 'attachments') from public.notification_outbox
-         where template = 'partner_merchant_signed_documents'
-           and payload ->> 'merchant_id' = '5ced0000-0000-4000-8000-0000000000c2'
-         order by created_at desc, id limit 1) = 1
+    and (select jsonb_array_length(o.payload -> 'attachments')
+         from public.notification_outbox o
+         join public.merchant_signed_copy_email e on e.outbox_id = o.id
+         where e.merchant_id = '5ced0000-0000-4000-8000-0000000000c2'
+           and e.dpa_acceptance_id is not null) = 1
     and (select sends from public.merchant_signed_copy_email
          where merchant_id = '5ced0000-0000-4000-8000-0000000000c2' and dpa_acceptance_id is not null) = 2,
   'the new email carries that one document, and its row counts two sends');
