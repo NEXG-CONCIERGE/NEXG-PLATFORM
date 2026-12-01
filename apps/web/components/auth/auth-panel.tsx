@@ -1,6 +1,14 @@
 'use client';
 
-import { Button, CAPTCHA_FIELD, Card, Input, useEarlyCaptcha, useToast } from '@nexg/ui';
+import {
+  Button,
+  CAPTCHA_FIELD,
+  CaptchaPreload,
+  Card,
+  Input,
+  useEarlyCaptcha,
+  useToast,
+} from '@nexg/ui';
 import { ArrowRight } from 'lucide-react';
 import dynamic from 'next/dynamic';
 import Link from 'next/link';
@@ -130,6 +138,8 @@ export function AuthPanel({
 
   return (
     <div className="w-full max-w-md">
+      {/* The robot check's script downloads with the page, not after it. */}
+      <CaptchaPreload />
       <Card className="p-6 sm:p-8">
         {canCreate && (
           <div className="bg-bg mb-6 grid grid-cols-2 gap-1 rounded-xl p-1">

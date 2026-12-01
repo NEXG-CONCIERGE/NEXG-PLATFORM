@@ -12,19 +12,13 @@ export function BusinessLocationTools({
 }: {
   activities: { id: string; name: string }[];
 }) {
-  const router = useRouter();
   const [open, setOpen] = useState(false);
   return (
     <>
       <Button primary onClick={() => setOpen(true)}>
         Manage locations
       </Button>
-      <SetupLocationEditor
-        open={open}
-        onClose={() => setOpen(false)}
-        onSaved={() => router.refresh()}
-        activities={activities}
-      />
+      <SetupLocationEditor open={open} onClose={() => setOpen(false)} activities={activities} />
     </>
   );
 }

@@ -36,6 +36,7 @@ import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import * as React from 'react';
 
 import { Logo } from '@/components/logo';
+import { NavLink } from '@/components/nav-link';
 import { StaffBell } from '@/components/staff-bell';
 import { activeHref, type NavGroup, type NavIcon } from '@/lib/console-nav';
 import { STAFF_IDLE_TIMEOUT_MS } from '@/lib/idle';
@@ -322,7 +323,7 @@ function NavGroupRow({
   if (group.href) {
     return (
       <li>
-        <Link
+        <NavLink
           href={group.href}
           aria-current={here ? 'page' : undefined}
           title={collapsed ? group.label : undefined}
@@ -335,7 +336,7 @@ function NavGroupRow({
         >
           <Icon className="h-5 w-5 shrink-0" />
           <span className={label}>{group.label}</span>
-        </Link>
+        </NavLink>
       </li>
     );
   }
@@ -345,7 +346,7 @@ function NavGroupRow({
     const first = group.items[0]!;
     return (
       <li>
-        <Link
+        <NavLink
           href={first.href}
           title={group.label}
           className={cn(
@@ -356,7 +357,7 @@ function NavGroupRow({
         >
           <Icon className="h-5 w-5 shrink-0" />
           <span className="sr-only">{group.label}</span>
-        </Link>
+        </NavLink>
         <GroupBody
           group={group}
           open={open}
@@ -435,7 +436,7 @@ function GroupBody({
             const active = item.href === current;
             return (
               <li key={item.href}>
-                <Link
+                <NavLink
                   href={item.href}
                   aria-current={active ? 'page' : undefined}
                   className={cn(
@@ -461,7 +462,7 @@ function GroupBody({
                   >
                     {item.label}
                   </span>
-                </Link>
+                </NavLink>
               </li>
             );
           })}

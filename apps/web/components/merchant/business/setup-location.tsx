@@ -36,7 +36,13 @@ export function SetupLocationEditor({
 }: {
   open: boolean;
   onClose: () => void;
-  onSaved: () => void;
+  /*
+   * Not followed by a page refresh. The save is a server action that calls
+   * revalidatePath, so its answer already carries the freshly rendered page;
+   * refreshing as well rendered the page a second time (about fourteen
+   * backend calls for Home) after every save.
+   */
+  onSaved?: () => void;
   activities: { id: string; name: string }[];
   onUnavailable?: (editor: 'location') => void;
 }) {
@@ -113,7 +119,7 @@ export function SetupLocationEditor({
             ? 'Location saved. This pin is outside the areas NexG serves today, so customers will not find it on the map yet.'
             : 'Location saved.',
     );
-    onSaved();
+    onSaved?.();
   }
   const value: Location = {
     ...draft,

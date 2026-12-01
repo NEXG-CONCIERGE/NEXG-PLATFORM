@@ -18,7 +18,13 @@ export function SetupHours({
 }: {
   open: boolean;
   onClose: () => void;
-  onSaved: () => void;
+  /*
+   * Not followed by a page refresh. The save is a server action that calls
+   * revalidatePath, so its answer already carries the freshly rendered page;
+   * refreshing as well rendered the page a second time (about fourteen
+   * backend calls for Home) after every save.
+   */
+  onSaved?: () => void;
   activities: { id: string; name: string }[];
   onUnavailable?: (editor: 'hours') => void;
 }) {
@@ -103,7 +109,7 @@ export function SetupHours({
     setBaseline(JSON.stringify(saved));
     setVersion(result.value.version);
     setMessage('Opening hours saved.');
-    onSaved();
+    onSaved?.();
   }
 
   return (

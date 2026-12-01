@@ -6,7 +6,9 @@ vi.mock('next/navigation', () => ({
   useRouter: () => ({ refresh: vi.fn(), push: vi.fn(), replace: vi.fn() }),
 }));
 vi.mock('@/lib/uploads', () => ({ uploadDocument: vi.fn() }));
-vi.mock('@/components/partner/use-live', () => ({ useLive: vi.fn() }));
+vi.mock('@/components/partner/use-live', () => ({
+  useLive: vi.fn(() => ({ connected: false })),
+}));
 
 import { seedBusiness, type Business } from './model';
 import { DocumentsView, type LiveDocuments, type ViewProps } from './views';

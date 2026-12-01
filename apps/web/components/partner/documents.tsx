@@ -5,6 +5,7 @@ import { AlertCircle, CheckCircle2, CircleDashed, Eye, FileUp, RefreshCw } from 
 import { useRouter } from 'next/navigation';
 import * as React from 'react';
 
+import { pollEvery } from '@/lib/live-poll';
 import { type OwnerType, type UploadProgress, uploadDocument } from '@/lib/uploads';
 
 import { day } from './bits';
@@ -53,21 +54,26 @@ type SideState =
   | { kind: 'sent' }
   | { kind: 'failed'; message: string };
 
-/** Keeps the page in step with the database: live where Realtime carries it, and a quiet poll. */
+/**
+ * Keeps the page in step with the database: live where Realtime carries it,
+ * and a quiet poll (slower while Realtime is connected: see lib/live-poll.ts).
+ */
 function useDocumentsLive(ownerId: string) {
   const router = useRouter();
-  useLive([{ schema: 'public', table: 'document', filter: `owner_id=eq.${ownerId}` }]);
+  const { connected } = useLive([
+    { schema: 'public', table: 'document', filter: `owner_id=eq.${ownerId}` },
+  ]);
   React.useEffect(() => {
     const tick = () => {
       if (document.visibilityState === 'visible') router.refresh();
     };
-    const timer = window.setInterval(tick, 30_000);
+    const timer = window.setInterval(tick, pollEvery(connected));
     document.addEventListener('visibilitychange', tick);
     return () => {
       window.clearInterval(timer);
       document.removeEventListener('visibilitychange', tick);
     };
-  }, [router]);
+  }, [router, connected]);
 }
 
 /**

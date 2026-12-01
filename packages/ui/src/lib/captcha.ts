@@ -27,7 +27,9 @@ declare global {
    still compile. Next inlines the literal process.env.NEXT_PUBLIC_… at build. */
 declare const process: { env: { NEXT_PUBLIC_TURNSTILE_SITE_KEY?: string } };
 
-const SCRIPT_SRC = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
+/** Exported so a page can ask the browser for it early (see captcha-preload.tsx). */
+export const CAPTCHA_SCRIPT_SRC =
+  'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
 /** Long enough for a visitor to finish an interactive challenge. */
 const TOKEN_TIMEOUT_MS = 120_000;
 
@@ -49,7 +51,7 @@ function loadScript(): Promise<TurnstileApi> {
   if (scriptLoad) return scriptLoad;
   scriptLoad = new Promise<TurnstileApi>((resolve, reject) => {
     const script = document.createElement('script');
-    script.src = SCRIPT_SRC;
+    script.src = CAPTCHA_SCRIPT_SRC;
     script.async = true;
     script.defer = true;
     script.onload = () =>
