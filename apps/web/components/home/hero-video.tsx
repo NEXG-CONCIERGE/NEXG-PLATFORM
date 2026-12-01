@@ -3,10 +3,10 @@
 import { cn } from '@nexg/ui';
 import * as React from 'react';
 
-/** Played in this order, then round again. The owner's NexG clip opens (owner, 1 Dec 2026). */
+/** Played in this order, then round again. The owner's two NexG clips open (owner, 1 Dec 2026). */
 const CLIPS = [
   '/videos/hero/nexg-hero-1.mp4',
-  '/videos/hero/hero-1.mp4',
+  '/videos/hero/nexg-hero-2.mp4',
   '/videos/hero/hero-2.mp4',
   '/videos/hero/hero-3.mp4',
 ];
