@@ -6,14 +6,17 @@ select plan(10);
 
 insert into auth.users (instance_id, id, aud, role, email, encrypted_password, email_confirmed_at, created_at, updated_at)
 values ('00000000-0000-0000-0000-000000000000', 'a3670000-0000-4000-8000-0000000000a1', 'authenticated',
-        'authenticated', 'boss367@nexgapp.com', '', now(), now(), now());
+        'authenticated', 'boss367@nexgapp.com', '', now(), now(), now()),
+       ('00000000-0000-0000-0000-000000000000', 'a3670000-0000-4000-8000-0000000000a2', 'authenticated',
+        'authenticated', 'lead367@nexgapp.com', '', now(), now(), now());
 
-insert into public.staff_user (id, user_id, email, display_name)
-values ('a3670000-0000-4000-8000-0000000000b1', 'a3670000-0000-4000-8000-0000000000a1',
-        'boss367@nexgapp.com', 'Boss 367');
+insert into public.staff_user (id, user_id, email, display_name) values
+  ('a3670000-0000-4000-8000-0000000000b1', 'a3670000-0000-4000-8000-0000000000a1', 'boss367@nexgapp.com', 'Boss 367'),
+  ('a3670000-0000-4000-8000-0000000000b2', 'a3670000-0000-4000-8000-0000000000a2', 'lead367@nexgapp.com', 'Lead 367');
 
-insert into public.role_grant (staff_user_id, role_id, city_id, granted_by)
-select 'a3670000-0000-4000-8000-0000000000b1', r.id, null, null
+insert into public.role_grant (staff_user_id, role_id, city_id, granted_by, approved_by)
+select 'a3670000-0000-4000-8000-0000000000b1', r.id, null,
+       'a3670000-0000-4000-8000-0000000000b2', 'a3670000-0000-4000-8000-0000000000b1'
   from public.role r where r.key = 'finance';
 
 select set_config('request.jwt.claims',
