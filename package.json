@@ -22,7 +22,7 @@
     "db:status": "supabase status",
     "db:reset": "supabase db reset --local",
     "db:test": "supabase test db",
-    "db:types": "supabase gen types typescript --local --schema public,hr,audit,settings > packages/db/src/types.generated.ts && prettier --write packages/db/src/types.generated.ts",
+    "db:types": "supabase gen types typescript --local --schema public,hr,audit,settings | node scripts/drop-monthly-partitions.mjs > packages/db/src/types.generated.ts && prettier --write packages/db/src/types.generated.ts",
     "db:lint": "supabase db lint --local --level warning",
     "wiring:check": "node scripts/wiring-check.mjs",
     "booking:dev": "node scripts/dev-booking.mjs",
