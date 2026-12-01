@@ -163,12 +163,13 @@ export function contentFrom(payload: Record<string, unknown> | null | undefined)
 
 /**
  * The files an email may carry, by bucket: a path must match. Signed
- * merchant agreements only, for now; anything else in a payload is refused,
- * so a mistake elsewhere cannot mail a private file.
+ * merchant agreements (signed/) and signed Data Processing Agreements (dpa/,
+ * 20270369000100) only; anything else in a payload is refused, so a mistake
+ * elsewhere cannot mail a private file.
  */
 export const ATTACHABLE: Record<string, RegExp> = {
   'merchant-agreements':
-    /^signed\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\.pdf$/,
+    /^(signed|dpa)\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\.pdf$/,
 };
 
 /** Resend takes 40 MB a message; nothing NexG attaches comes near 5 MB. */
