@@ -595,6 +595,56 @@ export function FeesTab({
               </Card>
             )}
           </Section>
+
+          <Section
+            title="Services businesses book through the API"
+            sub="Two-person approval · effective the next 00:00 in this city"
+          >
+            <Card className="p-5">
+              <div className="divide-border divide-y">
+                {API_SERVICE_PRICES.map(([key, label, meta, column]) => (
+                  <FeeRow
+                    key={key}
+                    label={label}
+                    meta={meta}
+                    value={first?.[column] == null ? 'Not offered' : kes(first[column])}
+                  />
+                ))}
+              </div>
+              <p className="text-muted-light mt-3 text-[0.75rem] font-semibold leading-[1.7]">
+                What a business pays NexG when it books these with its API key. The delivery band
+                fee (transfers) and the service fee are added on top · couriers are priced by
+                distance instead · with no price, a live booking is refused
+              </p>
+            </Card>
+            {editFees && (
+              <Card className="mt-4 p-5">
+                <p className="text-[0.8125rem] font-extrabold">Set an API service price</p>
+                <div className="divide-border mt-2 divide-y">
+                  {API_SERVICE_PRICES.map(([key, label, , column]) => (
+                    <SettingField
+                      key={key}
+                      label={label}
+                      help={def(definitions, key)?.help}
+                      group="fees"
+                      cityId={city?.city_id ?? null}
+                      settingKey={key}
+                      unit="KES"
+                      value={first?.[column] ?? null}
+                      valueType="money"
+                      canEdit={editFees}
+                      onStage={stageChange}
+                    />
+                  ))}
+                </div>
+              </Card>
+            )}
+            {!editFees && (
+              <p className="text-muted-light mt-2 text-[0.6875rem] font-semibold">
+                🔒 {GROUP_OWNER.fees}
+              </p>
+            )}
+          </Section>
         </div>
 
         {/* ───────────────────────── dispatch and settlement */}
@@ -1038,6 +1088,18 @@ function Row({ label, help, value }: { label: string; help?: string; value: stri
     </div>
   );
 }
+
+/** The API services priced in the fee settings: key, label, unit, pricing column. */
+const API_SERVICE_PRICES = [
+  ['fees.service.airport_transfer', 'Airport transfer', 'per passenger', 'api_airport_transfer'],
+  [
+    'fees.service.intercity_transfer',
+    'Intercity transfer',
+    'per passenger',
+    'api_intercity_transfer',
+  ],
+  ['fees.service.venue_booking', 'Venue booking', 'per booking', 'api_venue_booking'],
+] as const;
 
 function FeeRow({ label, meta, value }: { label: string; meta?: string; value: string }) {
   return (

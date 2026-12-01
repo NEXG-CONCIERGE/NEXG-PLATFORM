@@ -414,6 +414,10 @@ export interface PricingRow {
   small_basket_fee: number | null;
   cash_handling: number | null;
   host_credit_rule: string | null;
+  /** What a business pays for each service it books through the API (20270376000100). */
+  api_airport_transfer: number | null;
+  api_intercity_transfer: number | null;
+  api_venue_booking: number | null;
 }
 
 export interface DispatchRow {
