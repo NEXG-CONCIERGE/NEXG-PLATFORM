@@ -172,6 +172,22 @@ export async function issueSignedAgreement(
   client: Client,
   merchantId: string,
 ): Promise<IssueResult> {
+  // A server action that throws shows staff a blank "Application error"
+  // page. Anything unexpected (a stored row that no longer parses, a render
+  // or storage failure) comes back as a readable "not signed" instead.
+  try {
+    return await issueSignedAgreementNow(client, merchantId);
+  } catch (error) {
+    console.error('issueSignedAgreement failed', merchantId, error);
+    return {
+      status: 'unavailable',
+      message:
+        'something unexpected stopped it. Try again; if it happens again, tell the developers.',
+    };
+  }
+}
+
+async function issueSignedAgreementNow(client: Client, merchantId: string): Promise<IssueResult> {
   const { context, error } = await signingContext(client, merchantId);
   if (!context)
     return { status: 'unavailable', message: error ?? 'The signing details could not be read.' };

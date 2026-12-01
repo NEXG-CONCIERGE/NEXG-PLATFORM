@@ -123,6 +123,22 @@ export function dpaFillFrom(context: DpaSigningContext): DpaFill {
  * the migration runs it says the DPA is not set up.
  */
 export async function issueSignedDpa(client: Client, merchantId: string): Promise<DpaIssueResult> {
+  // A server action that throws shows staff a blank "Application error"
+  // page. Anything unexpected (a stored row that no longer parses, a render
+  // or storage failure) comes back as a readable "not signed" instead.
+  try {
+    return await issueSignedDpaNow(client, merchantId);
+  } catch (error) {
+    console.error('issueSignedDpa failed', merchantId, error);
+    return {
+      status: 'unavailable',
+      message:
+        'something unexpected stopped it. Try again; if it happens again, tell the developers.',
+    };
+  }
+}
+
+async function issueSignedDpaNow(client: Client, merchantId: string): Promise<DpaIssueResult> {
   const { context, error, code } = await dpaSigningContext(client, merchantId);
   if (!context)
     return {
