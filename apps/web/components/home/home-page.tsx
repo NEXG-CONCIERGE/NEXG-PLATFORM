@@ -146,7 +146,7 @@ function cardMedia(
    categories (lib/categories, popularTiles). Refreshed every five minutes; a
    counter that cannot be read counts as empty, so the tiles keep the fixed
    priority order. */
-const getCategorySignals = unstable_cache(
+export const getCategorySignals = unstable_cache(
   async (): Promise<Record<string, number>> => {
     const supabase = createPublicClient();
     const [taps, searches] = await Promise.all([
@@ -224,7 +224,7 @@ const getBestSellers = unstable_cache(
 /* The category tiles. Cached like the rest of the page, so every homepage
    visit no longer reads category_config, and a renamed or hidden category
    shows within five minutes. A failed read is not cached. */
-const getHomeCategories = unstable_cache(
+export const getHomeCategories = unstable_cache(
   async () => {
     const supabase = createPublicClient();
     const { data, error } = await supabase

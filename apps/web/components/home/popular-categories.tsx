@@ -31,13 +31,16 @@ export function PopularCategories({
   heading,
   sub,
   allLabel,
+  allHref = '/categories',
   items,
   layout = 'row',
 }: {
   heading: string;
   sub: string;
-  /** The "All categories" link; left out on the all-categories page itself. */
+  /** The "All categories" link; left out to hide it. */
   allLabel?: string;
+  /** Where "All categories" goes: the page, or the full list further down it. */
+  allHref?: string;
   items: PopularCategory[];
   /** One scrolling row (homepage) or a wrapping grid (/categories). */
   layout?: 'row' | 'grid';
@@ -58,7 +61,7 @@ export function PopularCategories({
         </div>
         {allLabel && (
           <Link
-            href="/categories"
+            href={allHref}
             className="hover:text-gold-text inline-flex items-center gap-1.5 text-sm font-bold underline underline-offset-4 transition-colors"
           >
             {allLabel}
@@ -72,7 +75,7 @@ export function PopularCategories({
         className={
           layout === 'row'
             ? '-mx-4 mt-8 flex gap-3 overflow-x-auto px-4 pb-2 [scrollbar-width:none] sm:-mx-[30px] sm:gap-4 sm:px-[30px] lg:mx-0 lg:grid lg:grid-cols-9 lg:overflow-visible lg:px-0 [&::-webkit-scrollbar]:hidden'
-            : 'mt-8 grid grid-cols-3 gap-3 sm:grid-cols-4 sm:gap-4 lg:grid-cols-6'
+            : 'mt-8 grid grid-cols-3 gap-x-3 gap-y-6 sm:grid-cols-5 sm:gap-x-4 lg:grid-cols-9'
         }
       >
         {items.map((item) => (
