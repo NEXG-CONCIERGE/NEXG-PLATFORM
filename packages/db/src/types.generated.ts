@@ -66245,6 +66245,9 @@ export type Database = {
       };
       settings_pricing_v: {
         Row: {
+          api_airport_transfer: number | null;
+          api_intercity_transfer: number | null;
+          api_venue_booking: number | null;
           cash_handling: number | null;
           category: string | null;
           city_id: string | null;
@@ -80799,6 +80802,9 @@ export type Database = {
       };
       pricing_v: {
         Row: {
+          api_airport_transfer: number | null;
+          api_intercity_transfer: number | null;
+          api_venue_booking: number | null;
           cash_handling: number | null;
           category: string | null;
           city_id: string | null;
