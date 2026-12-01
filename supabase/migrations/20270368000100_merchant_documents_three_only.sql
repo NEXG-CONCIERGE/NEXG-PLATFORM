@@ -14,9 +14,10 @@
 -- dropped kinds disappear from every list and stop blocking go-live.
 -- Uploaded copies stay on file; nothing is deleted.
 --
--- Note: fn_merchant_liquor_licensed still needs a verified liquor licence to
--- sell age-restricted items. Merchants with one on file keep it; new ones can
--- no longer upload it.
+-- The liquor licence goes too (owner, 1 Dec 2026: "Drop it too").
+-- fn_merchant_liquor_licensed still needs a verified liquor licence to sell
+-- age-restricted items: merchants with one on file keep selling them; new
+-- ones can no longer upload one.
 --
 -- Rollback: restore required / essential from 20270126000200,
 -- 20270110410100 and 20270223100200.
