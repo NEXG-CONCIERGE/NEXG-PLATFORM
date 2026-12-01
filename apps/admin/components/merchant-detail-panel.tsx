@@ -58,6 +58,7 @@ export async function MerchantDetailPanel({
       .from('document_requirement')
       .select('id, kind, label, applies_when, required, sort')
       .eq('owner_type', 'merchant')
+      .eq('required', true)
       .order('sort', { ascending: true }),
     supabase
       .from('document')
