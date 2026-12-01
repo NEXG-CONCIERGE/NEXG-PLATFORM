@@ -128,7 +128,7 @@ function printRows(title: string, headers: string[], rows: unknown[][], subtitle
     printPaper = palette.getPropertyValue('--paper').trim(),
     printLine = palette.getPropertyValue('--line').trim();
   popup.document.write(
-    `<!doctype html><html lang="en"><meta charset="utf-8"><title>${escapeHtml(title)}</title><style>body{font:13px/1.5 system-ui;color:${printInk};margin:36px}h1{font-size:25px;margin-bottom:5px}p{color:${printMuted}}table{width:100%;border-collapse:collapse;margin-top:24px}th,td{text-align:left;padding:11px;border-bottom:1px solid ${printLine}}th{background:${printPaper};font-size:11px}footer{margin-top:25px;font-size:11px;color:${printMuted}}@media print{body{margin:15mm}}</style><h1>${escapeHtml(title)}</h1><p>${escapeHtml(subtitle)}</p><table><thead><tr>${headers.map((header) => `<th>${escapeHtml(header)}</th>`).join('')}</tr></thead><tbody>${rows.map((row) => `<tr>${row.map((value) => `<td>${escapeHtml(value)}</td>`).join('')}</tr>`).join('')}</tbody></table><footer>Frontend preview. These are manually recorded sample records, not bank or provider confirmations.</footer></html>`,
+    `<!doctype html><html lang="en"><meta charset="utf-8"><title>${escapeHtml(title)}</title><style>body{font:13px/1.5 system-ui;color:${printInk};margin:36px}h1{font-size:25px;margin-bottom:5px}p{color:${printMuted}}table{width:100%;border-collapse:collapse;margin-top:24px}th,td{text-align:left;padding:11px;border-bottom:1px solid ${printLine}}th{background:${printPaper};font-size:11px}footer{margin-top:25px;font-size:11px;color:${printMuted}}@media print{body{margin:15mm}}</style><h1>${escapeHtml(title)}</h1><p>${escapeHtml(subtitle)}</p><table><thead><tr>${headers.map((header) => `<th>${escapeHtml(header)}</th>`).join('')}</tr></thead><tbody>${rows.map((row) => `<tr>${row.map((value) => `<td>${escapeHtml(value)}</td>`).join('')}</tr>`).join('')}</tbody></table><footer>Records entered in your NexG host workspace. Not a bank or M-Pesa statement.</footer></html>`,
   );
   popup.document.close();
   popup.focus();
@@ -2134,13 +2134,17 @@ export function SettingsPage() {
                 />
               </FormField>
             </div>
-            <Toggle
-              label="Room folios"
-              detail="NexG manages charge-to-room access for eligible accounts."
-              checked={saved.folioEnabled}
-              onChange={() => {}}
-              disabled
-            />
+            {/* NexG staff switch folios on or off; the host only sees the state. */}
+            <FormField label="Room folios (charge to room)">
+              <input
+                value={
+                  saved.folioEnabled
+                    ? 'On. Guests can charge orders to their room.'
+                    : 'Off. Ask NexG billing support to turn it on.'
+                }
+                readOnly
+              />
+            </FormField>
             <div className="mg-row-actions">
               <Button onClick={() => go('finances', 'invoices')}>
                 Open finances <Icon name="right" size={16} />

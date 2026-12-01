@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import { errorMessage, workspaceSnapshot, WorkspaceConnectionError } from './client';
 import type { WorkspaceSnapshot } from './model';
 import { RecordDialog } from './RecordDialog';
+import { underReview } from './ListingPanel';
 import { personalAppearance, workspaceReminders } from './settings';
 import { Avatar, Button, Empty, Icon, Panel } from './ui';
 import { hostSignIn, WorkspaceProvider, useWorkspace } from './workspace';
@@ -297,7 +298,14 @@ function WorkspaceHeader({ toggleMenu }: { toggleMenu: () => void }) {
         <Icon name="home" />
       </Button>
       <WorkspaceBreadcrumb />
-      <span className="preview-pill">Connected workspace</span>
+      <button
+        type="button"
+        className="preview-pill"
+        title="Your account status. Open setup."
+        onClick={() => w.go('setup')}
+      >
+        {w.setup.live ? 'Account live' : underReview(w.setup) ? 'Under review' : w.setup.status}
+      </button>
       <div className="global-search">
         <Icon name="search" size={20} />
         <input

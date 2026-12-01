@@ -30,9 +30,11 @@ function workspaceAction<T>(action: object) {
 }
 
 /*
- * The snapshot lists archived properties and units for the phone's Archived
- * list. This workspace has no Archived list yet, so it leaves them out:
- * archived properties, archived units and every unit of an archived property.
+ * The snapshot lists archived properties and units together with live ones.
+ * Every page works on the live ones only; the archived ones move to
+ * `archived`, which the Archived list on the properties page shows with a
+ * Restore button. Units of an archived property come back with the property,
+ * so they are not listed on their own.
  */
 export function withoutArchived(snapshot: WorkspaceSnapshot): WorkspaceSnapshot {
   const { properties, units } = snapshot.data;
@@ -43,6 +45,10 @@ export function withoutArchived(snapshot: WorkspaceSnapshot): WorkspaceSnapshot 
       ...snapshot.data,
       properties: properties.filter((row) => !row.archivedAt),
       units: units.filter((row) => !row.archivedAt && !archived.has(row.propertyId)),
+    },
+    archived: {
+      properties: properties.filter((row) => row.archivedAt),
+      units: units.filter((row) => row.archivedAt && !archived.has(row.propertyId)),
     },
   };
 }
@@ -123,6 +129,7 @@ function useWorkspaceState(initial: WorkspaceSnapshot) {
     setup,
     propertyWrites,
     maps: snapshot.maps ?? null,
+    archived: snapshot.archived ?? { properties: [], units: [] },
     scope,
     setScope,
     units,

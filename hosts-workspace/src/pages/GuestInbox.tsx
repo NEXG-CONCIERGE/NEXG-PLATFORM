@@ -290,6 +290,7 @@ export function GuestInboxPage({ threadId }: { threadId: string }) {
               {reservation && (
                 <Button onClick={() => w.inspect('stays', reservation.id)}>Open reservation</Button>
               )}
+              <AskNexgButton threadId={thread.id} />
             </>
           ) : (
             <p>Guests who booked through NexG can message you about their stay here.</p>
@@ -376,6 +377,29 @@ function StayReply({
         </Button>
       </div>
     </form>
+  );
+}
+
+/* Brings NexG support into this guest chat; they reply in the same thread. */
+function AskNexgButton({ threadId }: { threadId: string }) {
+  const w = useWorkspace();
+  const [asking, setAsking] = useState(false);
+  return (
+    <Button
+      disabled={asking}
+      onClick={() => {
+        setAsking(true);
+        sendStayChat<{ message: string }>({ action: 'ask-nexg', threadId })
+          .then((result) => w.notify(result.message))
+          .catch((failure) =>
+            w.notify(errorMessage(failure, 'NexG could not be asked. Try again.')),
+          )
+          .finally(() => setAsking(false));
+      }}
+    >
+      <Icon name="message" />
+      {asking ? 'Asking…' : 'Ask NexG to help'}
+    </Button>
   );
 }
 

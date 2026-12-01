@@ -335,4 +335,6 @@ export interface WorkspaceSnapshot {
   /** The site's browser Maps key and Map ID, when both are configured. */
   maps?: { key: string; mapId: string } | null;
   setup: HostSetup;
+  /** Set in the browser by withoutArchived: what the Archived list on the properties page shows. */
+  archived?: { properties: Property[]; units: Unit[] };
 }
