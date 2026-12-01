@@ -70,14 +70,6 @@ const SECTIONS = [
     note: null,
     live: false,
   },
-  {
-    number: '04',
-    key: 'nav.askConcierge',
-    href: '/ask',
-    noteKey: null,
-    note: 'Online now',
-    live: true,
-  },
 ] as const;
 
 const PARTNER_LINKS = [

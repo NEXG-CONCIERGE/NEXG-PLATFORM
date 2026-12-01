@@ -86,7 +86,7 @@ export default async function StaysPage() {
                   sizes="100vw"
                   className="object-cover object-[70%_30%]"
                 />
-                <div className="absolute inset-0 bg-black/30" />
+                <div className="absolute inset-0 bg-black/10" />
               </div>
               <div className={`absolute inset-0 ${midnight.glow}`} />
               <div className={`absolute inset-0 ${midnight.fade}`} />
