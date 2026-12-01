@@ -24,6 +24,85 @@ function label(value: string | null) {
   return value ? value.charAt(0).toUpperCase() + value.slice(1).replaceAll('_', ' ') : 'Unknown';
 }
 
+type TeamInvite = { id: string; email: string; role: string; units: string[] | null };
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
+
+const strings = (value: unknown) =>
+  Array.isArray(value) ? value.filter((item): item is string => typeof item === 'string') : null;
+
+/** rpc_host_team: who each member is, and the open invitations. */
+function parseTeam(data: unknown) {
+  const people = new Map<string, { email: string | null; name: string | null }>();
+  const invites: TeamInvite[] = [];
+  if (!isRecord(data)) return { people, invites };
+  for (const row of Array.isArray(data.members) ? data.members : []) {
+    if (!isRecord(row) || typeof row.user_id !== 'string') continue;
+    people.set(row.user_id, {
+      email: typeof row.email === 'string' ? row.email : null,
+      name: typeof row.name === 'string' && row.name ? row.name : null,
+    });
+  }
+  for (const row of Array.isArray(data.invites) ? data.invites : []) {
+    if (!isRecord(row) || typeof row.id !== 'string' || typeof row.email !== 'string') continue;
+    invites.push({
+      id: row.id,
+      email: row.email,
+      role: typeof row.role === 'string' ? row.role : 'manager',
+      units: strings(row.units),
+    });
+  }
+  return { people, invites };
+}
+
+/** rpc_host_my_sessions: this account's sign-ins, newest first. */
+function parseSessions(data: unknown) {
+  return (Array.isArray(data) ? data : []).flatMap((row) =>
+    isRecord(row) && typeof row.id === 'string'
+      ? [
+          {
+            id: row.id,
+            user_agent: typeof row.user_agent === 'string' ? row.user_agent : '',
+            ip: typeof row.ip === 'string' ? row.ip : '',
+            last_active_at: typeof row.last_active_at === 'string' ? row.last_active_at : null,
+          },
+        ]
+      : [],
+  );
+}
+
+/** "Chrome on Windows" from a user agent; good enough to tell sign-ins apart. */
+export function deviceTitle(userAgent: string) {
+  const ua = userAgent.toLowerCase();
+  const browser = ua.includes('edg/')
+    ? 'Edge'
+    : ua.includes('opr/') || ua.includes('opera')
+      ? 'Opera'
+      : ua.includes('chrome/')
+        ? 'Chrome'
+        : ua.includes('firefox/')
+          ? 'Firefox'
+          : ua.includes('safari/')
+            ? 'Safari'
+            : ua.includes('okhttp') || ua.includes('dart') || ua.includes('expo')
+              ? 'NexG app'
+              : 'Browser';
+  const system = ua.includes('android')
+    ? 'Android'
+    : ua.includes('iphone') || ua.includes('ipad') || ua.includes('ios')
+      ? 'iPhone or iPad'
+      : ua.includes('windows')
+        ? 'Windows'
+        : ua.includes('mac os')
+          ? 'Mac'
+          : ua.includes('linux')
+            ? 'Linux'
+            : '';
+  return system ? `${browser} on ${system}` : browser;
+}
+
 function loaded<T>(result: { data: T; error: unknown }) {
   if (result.error)
     throw new HostWorkspaceError(503, 'Your host records could not be loaded. Try again shortly.');
@@ -470,6 +549,17 @@ export async function readHostWorkspace(access: HostWorkspaceAccess): Promise<Wo
   const checklist = new Map(
     (loaded(await checklistLoad) ?? []).map((row) => [row.unit_id, row] as const),
   );
+  /* Team emails and names, open invitations and this account's sign-ins
+     (20270378000100). Until that migration is live these fail and the
+     workspace shows what it showed before. */
+  const [teamResult, sessionsResult] = await Promise.all([
+    db.rpc('rpc_host_team', { p_host_id: hostId }),
+    db.rpc('rpc_host_my_sessions'),
+  ]);
+  const { people: teamPeople, invites: teamInvites } = parseTeam(
+    teamResult.error ? null : teamResult.data,
+  );
+  const sessions = parseSessions(sessionsResult.error ? null : sessionsResult.data);
   const rateRules = await readRateRules(
     db,
     units.map((unit) => unit.id),
@@ -833,23 +923,50 @@ export async function readHostWorkspace(access: HostWorkspaceAccess): Promise<Wo
           ]
         : [],
     ),
-    team: members.map((row) => ({
-      id: row.user_id,
-      name: row.user_id === actor.id ? actor.name : label(row.role),
-      email: row.user_id === actor.id ? actor.email : '',
-      role: row.role === 'owner' ? 'Owner' : row.role === 'manager' ? 'Manager' : 'Caretaker',
-      propertyIds: row.units
-        ? [
-            ...new Set(
-              units
-                .filter((unit) => unit.id && row.units!.includes(unit.id))
-                .flatMap((unit) => (unit.property_id ? [unit.property_id] : [])),
-            ),
-          ]
-        : [],
-      status: row.accepted_at ? 'Active' : 'Invited',
-      unitCount: row.units?.length ?? null,
-    })),
+    team: [
+      ...members.map((row) => ({
+        id: row.user_id,
+        name:
+          row.user_id === actor.id
+            ? actor.name
+            : (teamPeople.get(row.user_id)?.name ??
+              teamPeople.get(row.user_id)?.email ??
+              label(row.role)),
+        email: row.user_id === actor.id ? actor.email : (teamPeople.get(row.user_id)?.email ?? ''),
+        role: row.role === 'owner' ? 'Owner' : row.role === 'manager' ? 'Manager' : 'Caretaker',
+        unitIds: row.units ?? null,
+        propertyIds: row.units
+          ? [
+              ...new Set(
+                units
+                  .filter((unit) => unit.id && row.units!.includes(unit.id))
+                  .flatMap((unit) => (unit.property_id ? [unit.property_id] : [])),
+              ),
+            ]
+          : [],
+        status: row.accepted_at ? 'Active' : 'Invited',
+        unitCount: row.units?.length ?? null,
+      })),
+      ...teamInvites.map((invite) => ({
+        id: invite.id,
+        inviteId: invite.id,
+        name: invite.email,
+        email: invite.email,
+        role: invite.role === 'owner' ? ('Owner' as const) : ('Manager' as const),
+        unitIds: invite.units,
+        propertyIds: invite.units
+          ? [
+              ...new Set(
+                units
+                  .filter((unit) => unit.id && invite.units!.includes(unit.id))
+                  .flatMap((unit) => (unit.property_id ? [unit.property_id] : [])),
+              ),
+            ]
+          : [],
+        status: 'Invited',
+        unitCount: invite.units?.length ?? null,
+      })),
+    ],
     payments: manual.flatMap((row) =>
       row.kind !== 'Expense' && row.stay_id
         ? [
@@ -905,7 +1022,14 @@ export async function readHostWorkspace(access: HostWorkspaceAccess): Promise<Wo
       title: row.label,
       minutes: row.minutes,
     })),
-    devices: [{ id: access.userId, title: 'This session', status: 'Active' }],
+    devices: sessions.length
+      ? sessions.map((session) => ({
+          id: session.id,
+          title: deviceTitle(session.user_agent) + (session.ip ? ' · ' + session.ip : ''),
+          status: 'Signed in',
+          date: session.last_active_at ? localDate(session.last_active_at) : undefined,
+        }))
+      : [{ id: access.userId, title: 'This session', status: 'Active' }],
     referrals: referrals.flatMap((row) =>
       row.id
         ? [

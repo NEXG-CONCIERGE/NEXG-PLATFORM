@@ -170,6 +170,11 @@ export interface Member extends Base {
   role: Role;
   propertyIds: string[];
   status: string;
+  /** Null: every unit. */
+  unitIds?: string[] | null;
+  unitCount?: number | null;
+  /** Set on an open invitation (not yet a member). */
+  inviteId?: string;
 }
 export interface RecordItem extends Base {
   title?: string;
@@ -239,7 +244,9 @@ export interface Command {
     | 'sign-out-others'
     | 'listing'
     | 'archive'
-    | 'unarchive';
+    | 'unarchive'
+    | 'team'
+    | 'priority-rules';
   collection?: Collection | 'workspace-task';
   id?: string;
   record?: Record<string, unknown>;

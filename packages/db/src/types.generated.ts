@@ -72930,6 +72930,12 @@ export type Database = {
         Args: { p_host_id: string };
         Returns: Database['public']['Enums']['host_status'];
       };
+      rpc_host_invite_member: {
+        Args: { p_email: string; p_host_id: string; p_role?: string; p_units?: string[] };
+        Returns: Json;
+      };
+      rpc_host_invite_revoke: { Args: { p_invite_id: string }; Returns: Json };
+      rpc_host_invites_accept: { Args: Record<PropertyKey, never>; Returns: Json };
       rpc_host_listing_checklist: {
         Args: { p_host_id: string };
         Returns: {
@@ -72956,6 +72962,11 @@ export type Database = {
         Args: { p_entry: Json; p_host_id: string; p_id: string };
         Returns: string;
       };
+      rpc_host_member_remove: { Args: { p_host_id: string; p_user_id: string }; Returns: Json };
+      rpc_host_member_update: {
+        Args: { p_host_id: string; p_role: string; p_units?: string[]; p_user_id: string };
+        Returns: Json;
+      };
       rpc_host_message_read: { Args: { p_conversation: string }; Returns: Json };
       rpc_host_message_reply: {
         Args: { p_body: string; p_conversation: string; p_idempotency_key?: string };
@@ -72973,6 +72984,7 @@ export type Database = {
         };
         Returns: Json;
       };
+      rpc_host_my_sessions: { Args: Record<PropertyKey, never>; Returns: Json };
       rpc_host_package_archive: { Args: { p_package_id: string }; Returns: Json };
       rpc_host_package_upsert: {
         Args: { p_host_id: string; p_package: Json; p_package_id?: string };
@@ -73005,6 +73017,7 @@ export type Database = {
       rpc_host_payout_mine: { Args: { p_host_id: string }; Returns: Json };
       rpc_host_payout_verify: { Args: { p_host_id: string; p_version: number }; Returns: Json };
       rpc_host_payouts: { Args: Record<PropertyKey, never>; Returns: Json };
+      rpc_host_priority_rules_set: { Args: { p_host_id: string; p_rules: Json }; Returns: Json };
       rpc_host_reapply: {
         Args: { p_host_id: string };
         Returns: Database['public']['Enums']['host_status'];
@@ -73334,6 +73347,7 @@ export type Database = {
         };
         Returns: Json;
       };
+      rpc_host_team: { Args: { p_host_id: string }; Returns: Json };
       rpc_host_verify: {
         Args: { p_evidence?: Json; p_host_id: string; p_method: string };
         Returns: {

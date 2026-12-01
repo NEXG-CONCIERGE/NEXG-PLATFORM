@@ -1927,3 +1927,23 @@
 .mg-settings-page .mg-summary-card h2 {
   font-weight: 750;
 }
+
+/* Team: unit picker and the inline access editor. */
+.mg-unit-picker {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+  max-height: 180px;
+  overflow: auto;
+}
+.mg-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+}
+.mg-team-edit {
+  display: grid;
+  gap: 8px;
+  min-width: 220px;
+}

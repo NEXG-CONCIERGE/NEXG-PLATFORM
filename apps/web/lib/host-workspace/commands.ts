@@ -63,7 +63,8 @@ function checked(result: { error: { code: string; message: string } | null }, me
     throw /^permission denied/i.test(error.message) || !error.message
       ? scopeError()
       : new HostWorkspaceError(403, error.message);
-  if (['22023', '23505', '23P01'].includes(error.code)) throw invalid(error.message);
+  if (['22023', '23505', '23P01', '23514', 'P0002'].includes(error.code))
+    throw invalid(error.message);
   throw new HostWorkspaceError(503, 'Saving could not be confirmed. Refresh before trying again.');
 }
 
@@ -375,6 +376,8 @@ const commandSchema = z.object({
     'listing',
     'archive',
     'unarchive',
+    'team',
+    'priority-rules',
   ]),
   collection: z.string().optional(),
   id: uuid.optional(),
@@ -455,6 +458,79 @@ export async function runHostCommand(access: HostWorkspaceAccess, input: unknown
     return checked(
       await db.rpc('rpc_host_referral_link', { p_host_id: hostId }),
       'Your referral link is ready.',
+    );
+  }
+
+  if (command.type === 'team') {
+    if (role !== 'Owner' || unitScope) throw scopeError();
+    const change = z
+      .discriminatedUnion('op', [
+        z.object({
+          op: z.literal('invite'),
+          email: z.string().trim().email().max(254),
+          role: z.enum(['owner', 'manager']),
+          units: z.array(uuid).max(500).optional(),
+        }),
+        z.object({ op: z.literal('revoke'), inviteId: uuid }),
+        z.object({
+          op: z.literal('update'),
+          userId: uuid,
+          role: z.enum(['owner', 'manager']),
+          units: z.array(uuid).max(500).optional(),
+        }),
+        z.object({ op: z.literal('remove'), userId: uuid }),
+      ])
+      .parse(record);
+    if (change.op === 'invite')
+      return checked(
+        await db.rpc('rpc_host_invite_member', {
+          p_host_id: hostId,
+          p_email: change.email,
+          p_role: change.role,
+          p_units: change.units?.length ? change.units : undefined,
+        }),
+        `Invitation sent to ${change.email}. They join by signing in with that address.`,
+      );
+    if (change.op === 'revoke')
+      return checked(
+        await db.rpc('rpc_host_invite_revoke', { p_invite_id: change.inviteId }),
+        'Invitation withdrawn.',
+      );
+    if (change.op === 'update')
+      return checked(
+        await db.rpc('rpc_host_member_update', {
+          p_host_id: hostId,
+          p_user_id: change.userId,
+          p_role: change.role,
+          p_units: change.units?.length ? change.units : undefined,
+        }),
+        'Access updated.',
+      );
+    return checked(
+      await db.rpc('rpc_host_member_remove', { p_host_id: hostId, p_user_id: change.userId }),
+      'Removed from the team.',
+    );
+  }
+
+  if (command.type === 'priority-rules') {
+    if (role !== 'Owner' || unitScope) throw scopeError();
+    const { rules } = z
+      .object({
+        rules: z
+          .array(
+            z.object({
+              priority: z.enum(['high', 'medium', 'low']),
+              minutes: z.number().int().min(1).max(10_080),
+              label: z.string().trim().min(1).max(60),
+            }),
+          )
+          .min(1)
+          .max(3),
+      })
+      .parse(record);
+    return checked(
+      await db.rpc('rpc_host_priority_rules_set', { p_host_id: hostId, p_rules: rules }),
+      'Priority rules saved.',
     );
   }
 

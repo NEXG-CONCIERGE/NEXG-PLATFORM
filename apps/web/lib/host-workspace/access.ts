@@ -72,6 +72,13 @@ export async function hostWorkspaceAccess(request?: Request): Promise<HostWorksp
     throw new HostWorkspaceError(401, 'Sign in to open your host workspace.');
   }
 
+  /* Somebody a host invited joins its team on their first visit (20270378000100).
+     Best effort: before that migration is live the call fails and nothing changes. */
+  await db.rpc('rpc_host_invites_accept').then(
+    () => undefined,
+    () => undefined,
+  );
+
   const { data: home, error: homeError } = await db.rpc('fn_partner_home');
   if (homeError) throw new HostWorkspaceError(503, 'Your host account could not be loaded.');
   if (
