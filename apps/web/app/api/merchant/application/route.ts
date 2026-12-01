@@ -2,6 +2,15 @@ import { applicationHandler } from '@/lib/merchant-application-http';
 import { MerchantApplicationRecord } from '@nexg/contracts/merchant-application';
 import { isBusinessId, rememberBusiness } from '@/lib/current-business';
 import { createClient } from '@/lib/supabase/server';
+import { cookies } from 'next/headers';
+import { ownerEmailSkip } from '@/lib/business-email-owner';
+import {
+  PROOF_COOKIE,
+  proofCovers,
+  proofSecret,
+  unsign,
+  type EmailProof,
+} from '@/lib/business-email-proof';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -12,6 +21,7 @@ async function route(request: Request) {
   // client. A disabled endpoint must return its safe Problem Details response
   // even when the local Supabase runtime has not been configured.
   let client: ReturnType<typeof createClient> | undefined;
+  let actor: Parameters<typeof ownerEmailSkip>[1] | undefined;
   const getClient = () => (client ??= createClient());
   const rpc = async (name: string, args: Record<string, unknown>, signal: AbortSignal) => {
     const activeClient = getClient();
@@ -41,6 +51,7 @@ async function route(request: Request) {
     emailVerificationRequired: process.env.MERCHANT_EMAIL_OTP_ENABLED !== 'false',
     authenticate: async () => {
       const { data, error } = await getClient().auth.getUser();
+      if (!error && data.user) actor = data.user;
       return {
         authenticated: !error && !!data.user,
         anonymous: !error && data.user?.is_anonymous === true,
@@ -58,9 +69,15 @@ async function route(request: Request) {
       const application = MerchantApplicationRecord.safeParse(result.data);
       if (!application.success)
         throw new Error('The saved application contract could not be checked.');
-      return (
-        application.data.payload.business.email.trim().toLowerCase() === email.trim().toLowerCase()
-      );
+      const saved = application.data.payload.business.email.trim().toLowerCase();
+      if (saved === email.trim().toLowerCase()) return true;
+      /* An owner with a live business may give a new business a different
+         contact email, proved by NexG's own code (business-email-actions). */
+      const secret = proofSecret();
+      if (!secret || !actor) return false;
+      const proof = unsign<EmailProof>(secret, 'proof', cookies().get(PROOF_COOKIE)?.value);
+      if (!proofCovers(proof, actor.id, saved, Date.now())) return false;
+      return ownerEmailSkip(getClient(), actor, merchantId);
     },
     rpc,
   })(request);

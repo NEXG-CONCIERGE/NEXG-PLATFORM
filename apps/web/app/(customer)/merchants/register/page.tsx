@@ -4,6 +4,7 @@ import { ConnectedApplication } from '@/components/onboarding/connected-applicat
 import { createClient } from '@/lib/supabase/server';
 import { isBusinessId, resolveCurrentBusiness } from '@/lib/current-business';
 import { loadApplicationView } from '@/lib/merchant-application-load';
+import { ownerEmailProps } from '@/lib/business-email-owner-props';
 import { OnboardingDemoEntry } from '@/components/onboarding/demo-entry';
 import { ApplicationSessionBootstrap } from '@/components/onboarding/application-session-bootstrap';
 import { MerchantRegistrationPage } from '@/components/onboarding/merchant-registration-page';
@@ -141,7 +142,17 @@ export default async function Registration({
         includePayout: !data.user.is_anonymous,
       })
     : undefined;
-  const prefill = saved ? undefined : (ownerContact ?? prefillFrom(searchParams));
+  /* An owner with a live or approved business adding another one: the email
+     step is complete with their own sign-in email (business-email-owner). */
+  const ownerEmail = await ownerEmailProps(client, data.user, saved?.record.merchant_id);
+  const basePrefill = saved ? undefined : (ownerContact ?? prefillFrom(searchParams));
+  const prefill =
+    !saved && ownerEmail
+      ? {
+          ...(basePrefill ?? {}),
+          business: { ...(basePrefill?.business ?? {}), email: ownerEmail.login },
+        }
+      : basePrefill;
   return (
     <MerchantRegistrationPage adding={!!ownerContact}>
       <ConnectedApplication
@@ -151,6 +162,7 @@ export default async function Registration({
         emailOtpEnabled={process.env.MERCHANT_EMAIL_OTP_ENABLED !== 'false'}
         initialRecord={saved?.record}
         initialPayout={saved?.payout}
+        {...(ownerEmail ? { ownerEmail } : {})}
         {...(prefill ? { prefill } : {})}
       />
     </MerchantRegistrationPage>

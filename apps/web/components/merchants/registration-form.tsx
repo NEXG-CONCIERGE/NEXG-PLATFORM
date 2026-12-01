@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { ConnectedApplication } from '@/components/onboarding/connected-application';
 import { MerchantRegistrationFormFrame } from '@/components/onboarding/merchant-registration-page';
 import { loadApplicationView } from '@/lib/merchant-application-load';
+import { ownerEmailProps } from '@/lib/business-email-owner-props';
 import { createClient } from '@/lib/supabase/server';
 
 import { RegistrationSessionStart } from './registration-session-start';
@@ -67,6 +68,7 @@ export async function MerchantRegistrationForm() {
       );
   }
 
+  const ownerEmail = await ownerEmailProps(client, data.user, saved?.record.merchant_id);
   return (
     <MerchantRegistrationFormFrame>
       <ConnectedApplication
@@ -76,6 +78,7 @@ export async function MerchantRegistrationForm() {
         emailOtpEnabled={process.env.MERCHANT_EMAIL_OTP_ENABLED !== 'false'}
         initialRecord={saved?.record}
         initialPayout={saved?.payout}
+        {...(ownerEmail ? { ownerEmail } : {})}
         rememberInUrl={false}
         showDemo={false}
       />

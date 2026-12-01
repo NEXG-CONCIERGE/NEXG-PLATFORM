@@ -1,4 +1,4 @@
-import React, { useMemo, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   BUSINESS_TYPES,
   CATEGORY_BY_ID,
@@ -482,6 +482,8 @@ export default function MerchantOnboarding({
   emailVerificationAction = /** @type {import('react').ReactNode} */ (null),
   emailVerificationContent = /** @type {import('react').ReactNode} */ (null),
   onBusinessEmailChange = /** @type {(email: string) => void} */ (() => {}),
+  /** Puts a value into the business email from outside, once per new key. */
+  businessEmailReset = /** @type {null | { key: number; value: string }} */ (null),
   /** The merchant agreement for the chosen category, rendered under the terms. */
   renderAgreement = /** @type {null | ((categoryId: string) => import('react').ReactNode)} */ (
     null
@@ -561,6 +563,15 @@ export default function MerchantOnboarding({
   );
 
   const setTop = (key, value) => setForm((current) => ({ ...current, [key]: value }));
+  const resetKey = businessEmailReset?.key;
+  useEffect(() => {
+    if (resetKey === undefined || businessEmailReset === null) return;
+    setForm((current) => ({
+      ...current,
+      business: { ...current.business, email: businessEmailReset.value },
+    }));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [resetKey]);
   const setGroup = (group, key, value) => {
     setForm((current) => ({ ...current, [group]: { ...current[group], [key]: value } }));
     const path = `${group}.${key}`;

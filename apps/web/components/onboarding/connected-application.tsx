@@ -29,6 +29,11 @@ import {
   verifyMerchantEmailCode,
 } from '@/lib/merchant-email-otp';
 import {
+  confirmBusinessEmailCode,
+  requestBusinessEmailCode,
+} from '@/app/(customer)/merchants/register/business-email-actions';
+import type { OwnerEmail } from '@/lib/business-email-owner-props';
+import {
   createMerchantOnboardingDemoContext,
   merchantOnboardingDemoHref,
   type MerchantOnboardingDemoSelection,
@@ -79,6 +84,7 @@ export function ConnectedApplication({
   prefill,
   rememberInUrl = true,
   showDemo = true,
+  ownerEmail,
 }: {
   initialRecord?: MerchantApplicationRecord;
   initialPayout?: PayoutRecord;
@@ -97,6 +103,12 @@ export function ConnectedApplication({
   rememberInUrl?: boolean;
   /* The "Try demo · sample data" button. Off on /merchants. */
   showDemo?: boolean;
+  /*
+   * An owner with a live or approved business adding another one: their own
+   * sign-in email is verified already, and they may choose a different one
+   * for this business (lib/business-email-owner). Absent for everyone else.
+   */
+  ownerEmail?: OwnerEmail;
 }) {
   const router = useRouter();
   const record = useRef(initialRecord);
@@ -114,13 +126,36 @@ export function ConnectedApplication({
     [router, savedHome?.access.operations, savedHome?.publication.status],
   );
   const [expired, setExpired] = useState(false);
-  const [businessEmail, setBusinessEmail] = useState(initialRecord?.payload.business.email ?? '');
+  const ownerLogin = emailOtpEnabled ? (ownerEmail?.login ?? null) : null;
+  const ownerStartEmail = ownerLogin
+    ? String(
+        initialRecord?.payload.business.email ??
+          (prefill?.business as { email?: unknown } | undefined)?.email ??
+          '',
+      )
+        .trim()
+        .toLowerCase()
+    : '';
+  const [businessEmail, setBusinessEmail] = useState(
+    initialRecord?.payload.business.email || (ownerLogin ? ownerStartEmail || ownerLogin : ''),
+  );
+  /* "Use a different email address for this business?" */
+  const [differentEmail, setDifferentEmail] = useState(
+    !!ownerLogin && !!ownerStartEmail && ownerStartEmail !== ownerLogin,
+  );
+  const [emailReset, setEmailReset] = useState<{ key: number; value: string } | null>(
+    ownerLogin && !ownerStartEmail ? { key: 1, value: ownerLogin } : null,
+  );
   const [verificationEmail, setVerificationEmail] = useState<string | null>(null);
   const [verificationStatus, setVerificationStatus] = useState<'sending' | 'ready' | 'error'>(
     'ready',
   );
   const [verificationMessage, setVerificationMessage] = useState('');
-  const [verifiedEmail, setVerifiedEmail] = useState<string | null>(null);
+  const [verifiedEmail, setVerifiedEmail] = useState<string | null>(() => {
+    if (!ownerLogin) return null;
+    if (!ownerStartEmail || ownerStartEmail === ownerLogin) return ownerLogin;
+    return ownerEmail?.proven === ownerStartEmail ? ownerStartEmail : null;
+  });
   const [verificationCode, setVerificationCode] = useState('');
   const [verifyingEmail, setVerifyingEmail] = useState(false);
   const [resendingCode, setResendingCode] = useState(false);
@@ -240,7 +275,9 @@ export function ConnectedApplication({
     setVerificationStatus('sending');
     setVerificationMessage('');
     try {
-      const result = await requestMerchantEmailCode(createClient().auth, actorId, address);
+      const result = ownerLogin
+        ? await requestOwnerEmailCode(address)
+        : await requestMerchantEmailCode(createClient().auth, actorId, address);
       if (currentEmail.current !== address) return false;
       if (result === 'verified') {
         setVerifiedEmail(address);
@@ -251,7 +288,11 @@ export function ConnectedApplication({
       }
       setVerificationCode('');
       setVerificationStatus('ready');
-      setVerificationMessage('Enter the code sent to your email.');
+      setVerificationMessage(
+        ownerLogin
+          ? `Enter the 8-digit code we sent to ${address}.`
+          : 'Enter the code sent to your email.',
+      );
       return false;
     } catch (error) {
       if (currentEmail.current === address) {
@@ -263,11 +304,26 @@ export function ConnectedApplication({
       throw error;
     }
   }
+  /* The owner's different business email: NexG's own code, never an auth
+     email change, so the sign-in email stays as it is (30 Nov 2026). */
+  async function requestOwnerEmailCode(address: string) {
+    if (address === ownerLogin) return 'verified' as const;
+    const result = await requestBusinessEmailCode(address, record.current?.merchant_id ?? null);
+    if (!result.ok) throw new Error(result.message);
+    return result.verified ? ('verified' as const) : ('sent' as const);
+  }
   async function verifyEmailCode(email: string, code: string) {
     const address = email.trim().toLowerCase();
     if (currentEmail.current !== address)
       throw new Error('The business email changed. Request a new code for the current address.');
-    await verifyMerchantEmailCode(createClient().auth, actorId, address, code);
+    if (ownerLogin) {
+      const result = await confirmBusinessEmailCode(
+        address,
+        code,
+        record.current?.merchant_id ?? null,
+      );
+      if (!result.ok) throw new Error(result.message);
+    } else await verifyMerchantEmailCode(createClient().auth, actorId, address, code);
     if (currentEmail.current !== address)
       throw new Error('The business email changed. Request a new code for the current address.');
     setVerifiedEmail(address);
@@ -343,7 +399,60 @@ export function ConnectedApplication({
       </button>
     );
   }
+  function chooseDifferentEmail(on: boolean) {
+    if (!ownerLogin) return;
+    const address = on ? '' : ownerLogin;
+    setDifferentEmail(on);
+    setEmailReset((current) => ({ key: (current?.key ?? 0) + 1, value: address }));
+    setBusinessEmail(address);
+    currentEmail.current = address;
+    setVerifiedEmail(on ? null : ownerLogin);
+    setVerificationEmail(null);
+    setVerificationStatus('ready');
+    setVerificationMessage('');
+    setVerificationCode('');
+  }
+  function ownerEmailChoice() {
+    if (!ownerLogin) return null;
+    return (
+      <div className="mo-email-owner">
+        {!differentEmail ? (
+          <p className="mo-email-code-message" role="status">
+            Your sign-in email is already verified, so there is nothing to do here.
+          </p>
+        ) : null}
+        {ownerEmail?.differentEmail ? (
+          <label className="mo-email-different">
+            <input
+              type="checkbox"
+              checked={differentEmail}
+              disabled={verificationStatus === 'sending' || verifyingEmail || resendingCode}
+              onChange={(event) => chooseDifferentEmail(event.currentTarget.checked)}
+            />{' '}
+            Use a different email address for this business?
+          </label>
+        ) : null}
+        {differentEmail ? (
+          <p className="mo-email-code-message">
+            We send a code to check it. It becomes this business&apos;s contact email only; you keep
+            signing in with {ownerLogin}.
+          </p>
+        ) : null}
+      </div>
+    );
+  }
   function emailVerificationContent() {
+    const choice = ownerEmailChoice();
+    const code = emailVerificationCode();
+    if (!choice && !code) return null;
+    return (
+      <>
+        {choice}
+        {code}
+      </>
+    );
+  }
+  function emailVerificationCode() {
     if (!emailOtpEnabled || !emailVerificationPending) return null;
     if (verificationStatus === 'sending')
       return (
@@ -401,11 +510,18 @@ export function ConnectedApplication({
               setResendingCode(true);
               setVerificationMessage('');
               try {
-                await resendMerchantEmailCode(
-                  createClient().auth,
-                  actorId,
-                  normalizedBusinessEmail,
-                );
+                if (ownerLogin) {
+                  const result = await requestBusinessEmailCode(
+                    normalizedBusinessEmail,
+                    record.current?.merchant_id ?? null,
+                  );
+                  if (!result.ok) throw new Error(result.message);
+                } else
+                  await resendMerchantEmailCode(
+                    createClient().auth,
+                    actorId,
+                    normalizedBusinessEmail,
+                  );
                 setVerificationMessage('A new code has been sent.');
               } catch (error) {
                 setVerificationMessage(
@@ -487,6 +603,13 @@ export function ConnectedApplication({
         .toLowerCase();
       if (verifiedEmail !== email) return { verificationRequired: true };
       currentEmail.current = email;
+    }
+    /* An owner's different business email is checked by the application
+       route against NexG's own proof; their login email is not this one. */
+    if (emailOtpEnabled && !(ownerLogin && verifiedEmail !== ownerLogin)) {
+      const email = String((input.business as { email?: unknown } | undefined)?.email ?? '')
+        .trim()
+        .toLowerCase();
       const { data, error } = await createClient().auth.getUser();
       if (error || !data.user || data.user.id !== actorId)
         throw new Error('Your registration session changed. Sign in again before submitting.');
@@ -650,8 +773,13 @@ export function ConnectedApplication({
         )}
         canSubmit={!emailOtpEnabled || emailIsVerified}
         emailFieldDisabled={
-          emailOtpEnabled && (verificationStatus === 'sending' || verifyingEmail || resendingCode)
+          emailOtpEnabled &&
+          (verificationStatus === 'sending' ||
+            verifyingEmail ||
+            resendingCode ||
+            (!!ownerLogin && !differentEmail))
         }
+        businessEmailReset={emailReset}
         emailVerificationAction={emailVerificationAction()}
         emailVerificationContent={emailVerificationContent()}
         onBusinessEmailChange={(email: string) => {

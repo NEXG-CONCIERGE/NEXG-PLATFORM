@@ -336,3 +336,47 @@ export async function sendStayConfirmed(
   const { subject, text, content } = stayConfirmed(parts);
   return deliver(to, subject, text, { purpose: 'guest.stay_confirmed', content });
 }
+
+/*
+ * A different email for a merchant's second business: NexG's own code, since
+ * a signed-in owner's login email never changes (see business-email-proof).
+ */
+export function businessEmailCode({ code }: { code: string }): {
+  subject: string;
+  text: string;
+  content: EmailContent;
+} {
+  return {
+    content: {
+      title: 'Your business email code',
+      greeting: 'Hi,',
+      intro:
+        'A NexG merchant asked to use this address as the contact email for a business they are adding. Enter this code in the registration form to confirm it.',
+      rows: [
+        ['Code', code],
+        ['Valid for', '10 minutes'],
+      ],
+      closing:
+        'If you did not ask for this, ignore this email. Nobody can use this address for a business without the code.',
+      preheader: `Your NexG business email code is ${code}.`,
+    },
+    subject: `${code} is your NexG business email code`,
+    text: `Hi,
+
+A NexG merchant asked to use this address as the contact email for a business
+they are adding. Enter this code in the registration form to confirm it:
+
+  ${code}
+
+It is valid for 10 minutes. If you did not ask for this, ignore this email.
+Nobody can use this address for a business without the code.
+
+— NexG
+`,
+  };
+}
+
+export async function sendBusinessEmailCode(to: string, code: string): Promise<SendOutcome> {
+  const { subject, text, content } = businessEmailCode({ code });
+  return deliver(to, subject, text, { purpose: 'merchant.business_email_code', content });
+}

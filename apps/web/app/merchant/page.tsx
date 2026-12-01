@@ -4,6 +4,7 @@ import { HomeLive } from '@/components/merchant/home-live';
 import { OrdersSwitch } from '@/components/merchant/orders-switch';
 import { LazyConnectedApplication as ConnectedApplication } from '@/components/onboarding/connected-application-lazy';
 import { loadMerchantHomeSource } from '@/lib/merchant-home-source';
+import { ownerEmailProps } from '@/lib/business-email-owner-props';
 import { MERCHANT_PAYOUTS_HREF } from '@/lib/merchant-payouts';
 import { HomeSetup } from '@/components/merchant/home-setup';
 import { DashboardLive } from '@/components/merchant/dashboard-live';
@@ -61,6 +62,9 @@ export default async function MerchantDashboard() {
       const saved = await loadMerchantHomeSource(supabase, me.id, {
         includePayout: !me.isAnonymous,
       });
+      const ownerEmail = me.isAnonymous
+        ? undefined
+        : await ownerEmailProps(supabase, (await supabase.auth.getUser()).data.user, me.id);
       return (
         <>
           <DocumentsLive ownerId={me.id} />
@@ -72,6 +76,7 @@ export default async function MerchantDashboard() {
             initialRecord={saved.record}
             initialPayout={saved.payout}
             savedHome={saved.home}
+            {...(ownerEmail ? { ownerEmail } : {})}
             home
           />
         </>
