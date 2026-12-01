@@ -225,12 +225,70 @@ arrived together and queued for up to 2.6 s.
 - **CDN:** already there. Vercel's edge serves pages and API answers, and Supabase Storage has
   its own CDN. Adding Cloudflare in front wouldn't help much.
 - **Bigger compute:** the first real upgrade. The Free/Nano server has 0.5 GB of memory and a
-  shared CPU. Move up when database CPU stays above ~70% or memory pressure shows in Supabase
-  reports, probably around **2,000–5,000 daily active users** with the fixes above.
+  shared CPU. This estimate was too late: see finding 15. The Nano already stalls at a few
+  hundred requests a minute, so the upgrade is due now, not at 2,000–5,000 daily users.
 - **Read replica:** only once a single larger server is busy, mostly with reads, which is
   probably well past 20,000 daily users. It needs the Pro plan and Small compute or larger, and
   is billed as a second server. Writes (orders, payments) still go to the primary, so it doesn't
   help the busiest moments of checkout.
+
+### 15. The whole database stalls at a few hundred requests a minute (1 Dec 2026)
+
+_From read-only checks on 1 Dec: postgres, edge and PostgREST logs, `pg_stat_statements` since the
+30 Nov 15:17 UTC restart (18.4 hours), and `cron.job_run_details`._
+
+- **What happened (UTC):** 06:12–06:24 and 08:53–09:12. 102 and 27 API statement timeouts,
+  PostgREST "timed out acquiring connection from connection pool", 17 and 3 pg_cron "job startup
+  timeout" failures, auth cancellations and 500s on `merchant_home_v`, `merchant_public` and
+  `fn_partner_home`.
+- **The trigger was small:** normal traffic is about 13 API requests a minute. The stalls followed
+  bursts of 212–587 a minute at 06:09–06:14 (the console preloading its sidebar pages: 245
+  staff-session checks plus 246 sign-in checks in the minute of 06:10) and 260–315 a minute at
+  08:52–08:57 (merchant portal and console review pages, 15–25 database calls per page).
+- **Then the server itself stalled:** in calm minutes a cron run takes 10–40 ms; in the stalls the
+  same runs took 10–40 s. `set_config()`, which touches no data, peaked at 1.7 s and pgbouncer's
+  login lookup at 5 s, and pg_cron could not start connections in time. There were no "too many
+  clients" errors on 1 Dec (unlike 30 Nov) and no lock waits over 1 s in the second window. That
+  is the server running out of CPU or memory, not one slow query, a lock, or connection slots.
+- **The server:** Supabase Free's Nano. Shared CPU that can burst only for short periods, 0.5 GB of
+  memory (224 MB of it Postgres buffers), 60 connections, 6 worker processes, and a PostgREST pool
+  of 10 connections.
+- **Half its work is background:** scheduled jobs are 37% of statement time (1,610 s of 4,393 s),
+  Realtime's change polling 8% (345 s over 29,378 polls), the push sender's claims 4%. Public and
+  signed-in requests are 40%. It opens 40 connections a minute (44,389 in 18.4 hours), 26 of them
+  for pg_cron, which starts every run on a new connection with cold caches. The 5-, 10- and
+  15-second jobs alone open 22 a minute; with nothing to do, the dispatch tick still costs 38 ms and
+  1,800 buffer reads a run and the review rider demo 47 ms and 2,600. In a stall pg_cron keeps
+  starting them on time, so several sit on the slow server at once.
+- **The dispatch tick's 31.5 s and 19 s runs** were victims, not causes: production has no
+  dispatch jobs to move, the tick takes 10–40 ms in calm minutes, and no lock waits were logged.
+- **`cron_fin_rebuild` (12 s and 28 s) and `fn_fraud_sweep` (19 s)** were victims too: 0.2–0.4 s
+  in calm minutes. They are still wasteful. The finance rebuild deletes and re-inserts six
+  projections every 2 minutes even when the ledger has not moved (12% of all statement WAL;
+  `fin_calendar_entry` saw 16,153 inserts and as many deletes in 18 hours for 29 rows).
+- **Done (written, not applied):** migration `20270369000100_one_connection_for_the_second_jobs.sql`
+  (test `275_…`, rollback in `supabase/rollback`). One job, `fast-tick`, starts each minute and runs
+  the push sender every 5 s, the dispatch tick every 10 s and the review rider demo every 15 s on
+  that one connection, each call committed on its own (so `now()` stays current, unlike the old
+  dispatch loop in finding 1). About 21 fewer connection starts a minute and one connection for this
+  work during a stall. It needs the release gate and the owner's yes.
+- **Owner's decisions:**
+  - **Compute (recommended now):** Supabase Pro ($25/month, including $10 of compute) with Small
+    compute (2 GB, about $15/month, so about $5 more than Pro alone). Micro (1 GB, covered by
+    the credit) is the minimum. The change takes about 2 minutes of downtime.
+  - **To see which resource ran out:** dashboard → NexgApp → Observability → Database, for
+    06:10–06:30 and 08:50–09:15 UTC on 1 Dec: CPU, memory and swap, and Disk IO % consumed.
+- **Next, not done here:**
+  - Finance projections: rebuild when `ledger.entry` has moved past `fin_projection.as_of_entry_id`,
+    otherwise every 10 minutes. The Finance owner decides, because the decision list also reads
+    settlement runs, refunds and rider cash.
+  - Fraud sweep every 15 minutes instead of 5, or only when payments, riders, customers or expenses
+    changed. The owner decides (detection delay).
+  - Realtime: move `postgres_changes` to Broadcast (finding 12); its polling is already 8%.
+  - Portals: fewer calls per page. The console's merchant review page makes about 20; the merchant
+    portal checks workspace access on every page and every 30 s per open tab.
+  - The review rider demo: stop when the reviewer's phone has not reported for a while (on 1 Dec
+    the review rider stayed "online" after its last report at 08:08, and demos kept coming).
 
 ## What changed in this batch
 

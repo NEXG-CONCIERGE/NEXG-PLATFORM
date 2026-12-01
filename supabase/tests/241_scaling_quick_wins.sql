@@ -1,18 +1,20 @@
--- Scaling quick wins (20270325000100): the dispatch tick runs on its own every
--- ten seconds, the run log keeps a week, the policies read auth.uid() once,
--- and the new indexes exist.
+-- Scaling quick wins (20270325000100): the dispatch tick runs every ten
+-- seconds (on its own connection until 20270369000100 moved it into the
+-- one-a-minute fast tick), the run log keeps a day, the policies read
+-- auth.uid() once, and the new indexes exist.
 
 begin;
 create extension if not exists pgtap with schema extensions;
 select plan(9);
 
-select is(
-  (select schedule from cron.job where jobname = 'dispatch-advance'),
-  '10 seconds', 'Dispatch ticks every ten seconds.');
+select ok(
+  exists (select 1 from cron.job where jobname = 'fast-tick' and schedule = '* * * * *')
+  and pg_get_functiondef('public.cron_fast_tick'::regproc) like '%dispatch.cron_advance_tick()%',
+  'Dispatch ticks every ten seconds, inside the fast tick (one connection a minute since 20270369000100).');
 
 select is(
-  (select command from cron.job where jobname = 'dispatch-advance'),
-  'select dispatch.cron_advance_tick()', 'Each tick is its own short call.');
+  (select count(*)::int from cron.job where jobname = 'dispatch-advance'),
+  0, 'Each tick is its own short call, no longer its own connection (20270369000100).');
 
 select ok(
   (select command from cron.job where jobname = 'cron-run-log-trim') like '%1 day%',
