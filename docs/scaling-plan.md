@@ -260,8 +260,9 @@ _From read-only checks on 1 Dec: postgres, edge and PostgREST logs, `pg_stat_sta
   15-second jobs alone open 22 a minute; with nothing to do, the dispatch tick still costs 38 ms and
   1,800 buffer reads a run and the review rider demo 47 ms and 2,600. In a stall pg_cron keeps
   starting them on time, so several sit on the slow server at once.
-- **The dispatch tick's 31.5 s and 19 s runs** were victims, not causes: production has no
-  dispatch jobs to move, the tick takes 10–40 ms in calm minutes, and no lock waits were logged.
+- **The dispatch tick's 31.5 s and 19 s runs** were victims, not causes: production's only
+  dispatch jobs are the review rider's demo offers (one at a time), the tick takes 9 ms (no demo
+  open) to 60 ms (one open) in calm minutes, and no lock waits were logged.
 - **`cron_fin_rebuild` (12 s and 28 s) and `fn_fraud_sweep` (19 s)** were victims too: 0.2–0.4 s
   in calm minutes. They are still wasteful. The finance rebuild deletes and re-inserts six
   projections every 2 minutes even when the ledger has not moved (12% of all statement WAL;
