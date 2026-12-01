@@ -34,30 +34,30 @@ $f$;
 set local role anon;
 select is(jsonb_array_length(pg_temp.hours(array[
             'c1320000-0000-4000-8000-00000000000a', 'c1320000-0000-4000-8000-00000000000b',
-            'c1320000-0000-4000-8000-00000000000c']::uuid[], current_date + 1)), 2,
+            'c1320000-0000-4000-8000-00000000000c']::uuid[], (now() at time zone 'Africa/Nairobi')::date + 1)), 2,
   'A visitor gets one answer per listed shop; a hidden shop is left out.');
 select is((select a ->> 'opens' from jsonb_array_elements(pg_temp.hours(array[
-            'c1320000-0000-4000-8000-00000000000a']::uuid[], current_date + 1)) a), '08:00:00',
+            'c1320000-0000-4000-8000-00000000000a']::uuid[], (now() at time zone 'Africa/Nairobi')::date + 1)) a), '08:00:00',
   'A shop''s hours for the chosen date...');
 reset role;  -- the single answer reads branches, which visitors cannot
 select is((select row(a ->> 'opens', a ->> 'closes', a ->> 'closed')::text
              from jsonb_array_elements(pg_temp.hours(array['c1320000-0000-4000-8000-00000000000a']::uuid[],
-                                                       current_date + 1)) a),
+                                                       (now() at time zone 'Africa/Nairobi')::date + 1)) a),
           (select row(h.opens::text, h.closes::text, coalesce(h.closed, false)::text)::text
              from public.fn_merchant_effective_hours('c1320000-0000-4000-8000-00000000000a',
                     (select id from public.merchant_branch where merchant_id = 'c1320000-0000-4000-8000-00000000000a'),
-                    current_date + 1) h),
+                    (now() at time zone 'Africa/Nairobi')::date + 1) h),
   '...match the single answer the store page uses.');
 set local role anon;
 select ok((select a ->> 'opens' is null and not (a ->> 'closed')::boolean
              from jsonb_array_elements(pg_temp.hours(array[
-               'c1320000-0000-4000-8000-00000000000b']::uuid[], current_date + 1)) a),
+               'c1320000-0000-4000-8000-00000000000b']::uuid[], (now() at time zone 'Africa/Nairobi')::date + 1)) a),
   'A shop with no hours on file shows as open, with no times.');
-select throws_ok($$select pg_temp.hours(array['c1320000-0000-4000-8000-00000000000a']::uuid[], current_date + 91)$$,
+select throws_ok($$select pg_temp.hours(array['c1320000-0000-4000-8000-00000000000a']::uuid[], (now() at time zone 'Africa/Nairobi')::date + 91)$$,
   '22023', null, 'More than 90 days ahead is refused.');
-select throws_ok($$select pg_temp.hours((select array_agg(gen_random_uuid()) from generate_series(1, 201)), current_date)$$,
+select throws_ok($$select pg_temp.hours((select array_agg(gen_random_uuid()) from generate_series(1, 201)), (now() at time zone 'Africa/Nairobi')::date)$$,
   '22023', null, 'More than 200 shops at once is refused.');
-select is(pg_temp.hours('{}'::uuid[], current_date), '[]'::jsonb, 'No shops, no answer.');
+select is(pg_temp.hours('{}'::uuid[], (now() at time zone 'Africa/Nairobi')::date), '[]'::jsonb, 'No shops, no answer.');
 reset role;
 
 select * from finish();
