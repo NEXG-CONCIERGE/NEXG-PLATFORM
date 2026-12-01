@@ -1,4 +1,4 @@
--- Manual rollback for 20270369000100_one_connection_for_the_second_jobs.sql.
+-- Manual rollback for 20270370000100_one_connection_for_the_second_jobs.sql.
 --
 -- This file lives outside supabase/migrations because it must never be
 -- applied automatically. It deletes no data: it puts the three sub-minute

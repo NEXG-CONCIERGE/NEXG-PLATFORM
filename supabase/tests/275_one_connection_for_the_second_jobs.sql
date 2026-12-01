@@ -1,5 +1,5 @@
 -- The five-, ten- and fifteen-second jobs run on one connection a minute
--- (20270369000100). The procedure commits, so it cannot be called inside this
+-- (20270370000100). The procedure commits, so it cannot be called inside this
 -- test's transaction; its shape and the schedule are checked instead, and the
 -- three calls it makes are tested in 119, 241, 268, 269 and 272.
 

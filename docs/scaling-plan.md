@@ -267,7 +267,7 @@ _From read-only checks on 1 Dec: postgres, edge and PostgREST logs, `pg_stat_sta
   in calm minutes. They are still wasteful. The finance rebuild deletes and re-inserts six
   projections every 2 minutes even when the ledger has not moved (12% of all statement WAL;
   `fin_calendar_entry` saw 16,153 inserts and as many deletes in 18 hours for 29 rows).
-- **Done (written, not applied):** migration `20270369000100_one_connection_for_the_second_jobs.sql`
+- **Done (written, not applied):** migration `20270370000100_one_connection_for_the_second_jobs.sql`
   (test `275_…`, rollback in `supabase/rollback`). One job, `fast-tick`, starts each minute and runs
   the push sender every 5 s, the dispatch tick every 10 s and the review rider demo every 15 s on
   that one connection, each call committed on its own (so `now()` stays current, unlike the old
