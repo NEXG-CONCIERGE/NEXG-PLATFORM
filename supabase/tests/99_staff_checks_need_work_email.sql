@@ -1,4 +1,4 @@
--- Staff rights follow the login's email as well as its id (20270367000100).
+-- Staff rights follow the login's email as well as its id (20270367000200).
 
 begin;
 create extension if not exists pgtap with schema extensions;
