@@ -11,7 +11,7 @@
 
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(22);
+select plan(24);
 
 -- ── no policy asks the session question per row any more
 
@@ -24,23 +24,39 @@ select is(
   0,
   'No policy calls the per-row session gate or operational gate.');
 
-select ok(
-  (select count(*) >= 50
+select is(
+  (select count(*)::int
      from pg_policy pol
     where pol.polname = 'merchant_application_session_gate'
-      and not pol.polpermissive
-      and pg_get_expr(pol.polqual, pol.polrelid) ~
-          '^\(\( SELECT authz\.merchant_application_session_valid\(\) AS merchant_application_session_valid\) OR \(NOT authz\.merchant_has_application\((id|merchant_id)\)\)\)$'),
+      and (pol.polpermissive
+           or pg_get_expr(pol.polqual, pol.polrelid) !~
+              '^\(\( SELECT authz\.merchant_application_session_valid\(\) AS merchant_application_session_valid\) OR \(NOT authz\.merchant_has_application\((id|merchant_id)\)\)\)$')),
+  0,
   'Every session gate is still restrictive and asks the caller''s half once per query.');
 
 select ok(
-  (select count(*) >= 12
+  (select count(*) > 20
+          and bool_or(pol.polrelid = 'public.merchant'::regclass)
+          and bool_or(pol.polrelid = 'public.merchant_branch'::regclass)
+     from pg_policy pol
+    where pol.polname = 'merchant_application_session_gate'),
+  'The session gate is still on merchant, merchant_branch and the other merchant tables.');
+
+select is(
+  (select count(*)::int
      from pg_policy pol
     where pol.polname = 'merchant_application_operational_gate'
-      and not pol.polpermissive
-      and pg_get_expr(pol.polqual, pol.polrelid) =
-          '((NOT authz.merchant_has_application(merchant_id)) OR (( SELECT authz.merchant_application_session_operational() AS merchant_application_session_operational) AND authz.merchant_application_is_operational(merchant_id)))'),
+      and (pol.polpermissive
+           or pg_get_expr(pol.polqual, pol.polrelid) is distinct from
+              '((NOT authz.merchant_has_application(merchant_id)) OR (( SELECT authz.merchant_application_session_operational() AS merchant_application_session_operational) AND authz.merchant_application_is_operational(merchant_id)))')),
+  0,
   'Every operational gate is still restrictive and asks the caller''s half once per query.');
+
+select ok(
+  (select count(*) > 5 and bool_or(pol.polrelid = 'public."order"'::regclass)
+     from pg_policy pol
+    where pol.polname = 'merchant_application_operational_gate'),
+  'The operational gate is still on order and the other operational tables.');
 
 select is(
   (select count(*)::int
@@ -54,22 +70,6 @@ select is(
 
 -- ── fixtures: four merchants, one of each kind the gates tell apart
 
-insert into public.merchant (id, legal_name, trading_name, category, contact_name,
-                             contact_phone, contact_email, city_id, status)
-values
-  ('c3670000-0000-4000-8000-00000000000a', '[Legal 367] legacy', '[Shop 367] legacy', 'restaurant',
-   '[Contact]', '+254700036701', 'legacy367@example.test',
-   (select id from public.city where slug = 'nairobi'), 'live'),
-  ('c3670000-0000-4000-8000-00000000000b', '[Legal 367] draft', '[Shop 367] draft', 'restaurant',
-   '[Contact]', '+254700036702', 'draft367@example.test',
-   (select id from public.city where slug = 'nairobi'), 'documents_pending'),
-  ('c3670000-0000-4000-8000-00000000000c', '[Legal 367] approved', '[Shop 367] approved', 'restaurant',
-   '[Contact]', '+254700036703', 'approved367@example.test',
-   (select id from public.city where slug = 'nairobi'), 'live'),
-  ('c3670000-0000-4000-8000-00000000000d', '[Legal 367] paused', '[Shop 367] paused', 'restaurant',
-   '[Contact]', '+254700036704', 'paused367@example.test',
-   (select id from public.city where slug = 'nairobi'), 'paused');
-
 insert into auth.users (instance_id, id, aud, role, email, email_confirmed_at, is_anonymous, created_at, updated_at)
 values
   ('00000000-0000-0000-0000-000000000000', 'c3670000-0000-4000-8000-000000000101',
@@ -79,8 +79,24 @@ values
   ('00000000-0000-0000-0000-000000000000', 'c3670000-0000-4000-8000-000000000103',
    'authenticated', 'authenticated', null, null, true, now(), now());
 
--- Fixtures only: the application's own triggers are not what is under test.
+-- Fixtures only: the tables' own triggers are not what is under test.
 set local session_replication_role = replica;
+
+insert into public.merchant (id, legal_name, trading_name, category, contact_name,
+                             contact_phone, contact_email, city_id, status, went_live_at)
+values
+  ('c3670000-0000-4000-8000-00000000000a', '[Legal 367] legacy', '[Shop 367] legacy', 'restaurant',
+   '[Contact]', '+254700036701', 'legacy367@example.test',
+   (select id from public.city where slug = 'nairobi'), 'live', now()),
+  ('c3670000-0000-4000-8000-00000000000b', '[Legal 367] draft', '[Shop 367] draft', 'restaurant',
+   '[Contact]', '+254700036702', 'draft367@example.test',
+   (select id from public.city where slug = 'nairobi'), 'documents_pending', null),
+  ('c3670000-0000-4000-8000-00000000000c', '[Legal 367] approved', '[Shop 367] approved', 'restaurant',
+   '[Contact]', '+254700036703', 'approved367@example.test',
+   (select id from public.city where slug = 'nairobi'), 'live', now()),
+  ('c3670000-0000-4000-8000-00000000000d', '[Legal 367] paused', '[Shop 367] paused', 'restaurant',
+   '[Contact]', '+254700036704', 'paused367@example.test',
+   (select id from public.city where slug = 'nairobi'), 'paused', now());
 
 insert into public.merchant_user (merchant_id, user_id, role)
 select m.id, 'c3670000-0000-4000-8000-000000000101', 'owner'
