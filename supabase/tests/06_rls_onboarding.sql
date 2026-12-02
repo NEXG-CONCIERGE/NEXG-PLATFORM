@@ -108,8 +108,8 @@ select is(
 
 select is(
   (select count(*)::int from public.fn_merchant_required_docs('cccccccc-0000-0000-0000-000000000001')),
-  6,
-  'a restaurant that serves alcohol owes six documents (KRA PIN and registration certificates, permit, food handler, liquor and one more)'
+  3,
+  'a restaurant that serves alcohol owes only the permit, KRA PIN and registration certificates (20270368000100)'
 );
 
 select is(
@@ -120,11 +120,11 @@ select is(
 );
 
 select ok(
-  exists (
+  not exists (
     select 1 from public.fn_merchant_required_docs('cccccccc-0000-0000-0000-000000000001')
     where kind = 'liquor_licence'
   ),
-  'the liquor licence comes from the answer, not from the category'
+  'the liquor licence is no longer asked for, even when the answer says alcohol'
 );
 
 update public.merchant set answers = '{"serves_alcohol": "no"}'::jsonb
@@ -132,8 +132,8 @@ where id = 'cccccccc-0000-0000-0000-000000000001';
 
 select is(
   (select count(*)::int from public.fn_merchant_required_docs('cccccccc-0000-0000-0000-000000000001')),
-  5,
-  'saying no to alcohol drops the liquor licence again'
+  3,
+  'saying no to alcohol leaves the same three documents'
 );
 
 update public.merchant set answers = '{"serves_alcohol": "yes"}'::jsonb
@@ -144,8 +144,8 @@ where id = 'cccccccc-0000-0000-0000-000000000001';
 
 select is(
   (select count(*)::int from public.fn_merchant_required_docs('cccccccc-0000-0000-0000-000000000001')),
-  6,
-  'the canonical restaurant category keeps its category and answer-based document rules (plus the menu)'
+  3,
+  'the canonical restaurant category owes the same three documents'
 );
 
 update public.merchant set category = 'restaurant'

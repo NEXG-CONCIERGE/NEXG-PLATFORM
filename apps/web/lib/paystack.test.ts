@@ -75,6 +75,12 @@ describe('payer email', () => {
     expect(payerEmail('ann@example.com', 'NXP-261121-AB12')).toBe('ann@example.com');
     expect(payerEmail(null, 'NXP-261121-AB12')).toBe('nxp-261121-ab12@receipts.nexgapp.com');
   });
+
+  it('uses the receipt address for a login on a reserved ending Paystack refuses', () => {
+    expect(payerEmail('playstore.review@nexg.test', 'NXP-261121-AB12')).toBe(
+      'nxp-261121-ab12@receipts.nexgapp.com',
+    );
+  });
 });
 
 describe('paystack calls', () => {

@@ -161,6 +161,38 @@ test('an email that names no attachments sends none and reads nothing', async ()
   );
 });
 
+test('a signed DPA is attachable too, alongside the agreement (20270371000100)', async () => {
+  const dpaPath =
+    'dpa/a1340000-0000-4000-8000-0000000000c1/a1340000-0000-4000-8000-0000000000f2.pdf';
+  const dpa = new TextEncoder().encode('%PDF-1.7 the signed DPA %%EOF');
+  const { reads, download } = storage({
+    [`merchant-agreements/${AGREEMENT_PATH}`]: pdf,
+    [`merchant-agreements/${dpaPath}`]: dpa,
+  });
+  const payload = await agreementPayload();
+  payload.attachments.push({
+    bucket: 'merchant-agreements',
+    path: dpaPath,
+    filename: 'NexG-data-processing-agreement-Mama-s-Kitchen-NXG-DPA-ABC123DEF456.pdf',
+    sha256: await sha256Hex(dpa),
+    bytes: dpa.byteLength,
+  });
+  const files = await prepareAttachments(payload, download);
+  assert.deepEqual(reads, [
+    `merchant-agreements/${AGREEMENT_PATH}`,
+    `merchant-agreements/${dpaPath}`,
+  ]);
+  assert.equal(files.ok && files.attachments.length, 2);
+
+  const otherFolder = await prepareAttachments(
+    await agreementPayload({
+      path: 'uploads/a1340000-0000-4000-8000-0000000000c1/a1340000-0000-4000-8000-0000000000f2.pdf',
+    }),
+    download,
+  );
+  assert.equal(otherFolder.ok, false, 'no other folder of the bucket is attachable');
+});
+
 test('only signed agreements may be attached, and only the one on record', async () => {
   const { reads, download } = storage({ [`merchant-agreements/${AGREEMENT_PATH}`]: pdf });
   const elsewhere = await prepareAttachments(

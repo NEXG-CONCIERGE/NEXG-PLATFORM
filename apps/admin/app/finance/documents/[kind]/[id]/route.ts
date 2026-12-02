@@ -32,7 +32,7 @@ export async function GET(
   } else if (kind === 'settlement' && UUID.test(id)) {
     result = await settlementPdf(client, id);
   } else if (kind === 'report') {
-    result = await reportPdf(client, id);
+    result = await reportPdf(client, id, staff.displayName);
   } else {
     result = { ok: false, status: 404, message: 'There is no such document.' };
   }

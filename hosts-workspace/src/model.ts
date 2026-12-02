@@ -170,6 +170,11 @@ export interface Member extends Base {
   role: Role;
   propertyIds: string[];
   status: string;
+  /** Null: every unit. */
+  unitIds?: string[] | null;
+  unitCount?: number | null;
+  /** Set on an open invitation (not yet a member). */
+  inviteId?: string;
 }
 export interface RecordItem extends Base {
   title?: string;
@@ -239,7 +244,9 @@ export interface Command {
     | 'sign-out-others'
     | 'listing'
     | 'archive'
-    | 'unarchive';
+    | 'unarchive'
+    | 'team'
+    | 'priority-rules';
   collection?: Collection | 'workspace-task';
   id?: string;
   record?: Record<string, unknown>;
@@ -335,4 +342,6 @@ export interface WorkspaceSnapshot {
   /** The site's browser Maps key and Map ID, when both are configured. */
   maps?: { key: string; mapId: string } | null;
   setup: HostSetup;
+  /** Set in the browser by withoutArchived: what the Archived list on the properties page shows. */
+  archived?: { properties: Property[]; units: Unit[] };
 }

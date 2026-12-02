@@ -72,9 +72,14 @@ nexgcr.txt
 # Dev-server output, kept separate from the production build.
 .next-dev/
 
-# Claude Code personal settings. Local to one machine, and this repo is
-# public — a permission rule is nobody else's business.
-.claude/settings.local.json
+# Claude Code's working folder: personal settings, local-only SQL, demo
+# account lists and agent worktrees. Local to one machine, and this repo is
+# public, so none of it is ever committed.
+.claude/
+# Signing keys and service-account files.
+*.p8
+*service-account*.json
+*-adminsdk-*.json
 vapid-keys.txt
 .maps-check.json
 .maps-status.json

@@ -51,16 +51,16 @@ values (
 );
 
 select ok(
-  exists (
+  not exists (
     select 1 from public.fn_merchant_required_docs('dddddddd-0000-0000-0000-000000000142') q
-    where q.kind = 'vmd_licence' and q.essential
+    where q.kind = 'vmd_licence'
   ),
-  'a Pets merchant must provide a VMD licence'
+  'a Pets merchant is no longer asked for a VMD licence (20270368000100)'
 );
 
 select ok(
   public.fn_merchant_go_live_missing('dddddddd-0000-0000-0000-000000000142') @> '[{"key":"documents"}]'::jsonb,
-  'without the VMD licence a Pets merchant cannot go live'
+  'without the business permit a Pets merchant cannot go live'
 );
 
 insert into public.merchant (id, legal_name, trading_name, category, category_key, subcategory, contact_name, contact_phone, contact_email, city_id, answers)

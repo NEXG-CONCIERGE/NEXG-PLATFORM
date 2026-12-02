@@ -146,7 +146,7 @@ function cardMedia(
    categories (lib/categories, popularTiles). Refreshed every five minutes; a
    counter that cannot be read counts as empty, so the tiles keep the fixed
    priority order. */
-export const getCategorySignals = unstable_cache(
+const getCategorySignals = unstable_cache(
   async (): Promise<Record<string, number>> => {
     const supabase = createPublicClient();
     const [taps, searches] = await Promise.all([

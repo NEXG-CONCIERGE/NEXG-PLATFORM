@@ -2,6 +2,17 @@
 const RETIRED_HOST = [{ type: 'host', value: 'admin.nexgapp.com' }];
 /** Page paths only: not /_next, /api, or a file (anything with a dot). */
 const RETIRED_PAGE_PATH = ':path((?!_next/|api/)[^.]*)';
+/*
+ * On every response. Only this site may put its pages in a frame (Discovery
+ * at /discover is same-origin), so no other site can lay a sign-in, checkout
+ * or merchant form under a fake page and trick the clicks (clickjacking).
+ */
+const SECURITY_HEADERS = [
+  { key: 'X-Frame-Options', value: 'SAMEORIGIN' },
+  { key: 'Content-Security-Policy', value: "frame-ancestors 'self'" },
+  { key: 'X-Content-Type-Options', value: 'nosniff' },
+  { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
+];
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
@@ -97,8 +108,10 @@ const nextConfig = {
       fallback: [],
     };
   },
+  poweredByHeader: false,
   async headers() {
     return [
+      { source: '/:path*', headers: SECURITY_HEADERS },
       {
         source: '/:path*',
         has: RETIRED_HOST,

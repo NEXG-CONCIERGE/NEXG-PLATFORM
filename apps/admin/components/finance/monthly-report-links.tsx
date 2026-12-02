@@ -7,6 +7,11 @@ function monthBefore(today: string, back: number): string {
   return `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, '0')}`;
 }
 
+function lastDay(month: string): number {
+  const [y, m] = month.split('-').map(Number) as [number, number];
+  return new Date(Date.UTC(y, m, 0)).getUTCDate();
+}
+
 function monthLabel(month: string): string {
   return new Date(`${month}-01T12:00:00Z`).toLocaleDateString('en-GB', {
     month: 'long',
@@ -32,6 +37,9 @@ export function MonthlyReportLinks({ today, count = 6 }: { today: string; count?
           <li key={month} className="flex items-center justify-between gap-3 py-1.5">
             <span className="text-[0.8125rem] font-semibold">
               {monthLabel(month)}
+              <span className="text-muted ml-1.5 text-[0.6875rem] font-normal">
+                1 – {lastDay(month)} {monthLabel(month).split(' ')[0]}
+              </span>
               {i === 0 ? (
                 <span className="text-muted-light ml-1.5 text-[0.6875rem]">so far</span>
               ) : null}

@@ -14,6 +14,7 @@ import {
   Pencil,
   Plus,
   Receipt,
+  RotateCcw,
   Shield,
   Users,
   UtensilsCrossed,
@@ -30,6 +31,7 @@ import {
   receiptLink,
   saveExpense,
   setBudget,
+  unpayExpense,
 } from '@/app/finance/office/actions';
 import {
   ActionMenu,
@@ -125,7 +127,7 @@ function CategoryPill({ category }: { category: string }) {
   );
 }
 
-type Panel = { kind: 'edit' | 'pay' | 'cancel'; row: ExpenseRow };
+type Panel = { kind: 'edit' | 'pay' | 'unpay' | 'cancel'; row: ExpenseRow };
 
 function useReceipt() {
   const { toast } = useToast();
@@ -178,6 +180,7 @@ export function ExpensesTable({
   const filtered = term !== '' || category !== 'all' || status !== 'all';
   const { shown: page, more } = useShowMore(shown, compact ? 6 : 25);
   const editable = (r: ExpenseRow) => canWrite && !['paid', 'cancelled'].includes(r.status);
+  const payable = (r: ExpenseRow) => canWrite && r.status === 'approved';
 
   const actions = (r: ExpenseRow) => [
     editable(r) && {
@@ -193,6 +196,14 @@ export function ExpensesTable({
         separated: true,
         opensOverlay: true,
         onSelect: () => setPanel({ kind: 'pay', row: r }),
+      },
+    canWrite &&
+      r.status === 'paid' && {
+        label: 'Mark Not Paid',
+        icon: <RotateCcw />,
+        separated: true,
+        opensOverlay: true,
+        onSelect: () => setPanel({ kind: 'unpay', row: r }),
       },
     r.receipt_path
       ? {
@@ -259,6 +270,15 @@ export function ExpensesTable({
               {PAYMENT_METHODS[r.payment_method]}
               {r.payment_reference ? ` · ${r.payment_reference}` : ''}
             </span>
+          )}
+          {payable(r) && (
+            <button
+              type="button"
+              className="text-gold-text text-xs font-bold underline-offset-2 hover:underline"
+              onClick={() => setPanel({ kind: 'pay', row: r })}
+            >
+              Mark Paid
+            </button>
           )}
         </span>
       ),
@@ -373,6 +393,15 @@ export function ExpensesTable({
                     <Pill tone={EXPENSE_STATUS[r.status]?.tone ?? 'grey'} dot>
                       {EXPENSE_STATUS[r.status]?.label}
                     </Pill>
+                    {payable(r) && (
+                      <button
+                        type="button"
+                        className="text-gold-text text-xs font-bold"
+                        onClick={() => setPanel({ kind: 'pay', row: r })}
+                      >
+                        Mark Paid
+                      </button>
+                    )}
                   </span>
                 </span>
                 <ActionMenu label={`Actions for ${r.number}`} actions={actions(r)} />
@@ -392,6 +421,7 @@ export function ExpensesTable({
         />
       )}
       {panel?.kind === 'pay' && <PayPanel expense={panel.row} onClose={() => setPanel(null)} />}
+      {panel?.kind === 'unpay' && <UnpayPanel expense={panel.row} onClose={() => setPanel(null)} />}
       {panel?.kind === 'cancel' && (
         <CancelPanel expense={panel.row} onClose={() => setPanel(null)} />
       )}
@@ -451,6 +481,10 @@ function ExpensePanel({
     locationId: expense?.location_id ?? '',
     notes: expense?.notes ?? '',
   });
+  const [paid, setPaid] = React.useState(false);
+  const [method, setMethod] = React.useState('mpesa');
+  const [reference, setReference] = React.useState('');
+  const [paidOn, setPaidOn] = React.useState(todayInNairobi());
   const [receiptPath, setReceiptPath] = React.useState<string | null>(null);
   const [receiptName, setReceiptName] = React.useState<string | null>(null);
   const [uploading, setUploading] = React.useState(false);
@@ -513,9 +547,14 @@ function ExpensePanel({
           toast({ tone: 'warning', title: 'The date is in the future' });
           return false;
         }
+        const payNow = !expense && paid;
+        if (payNow && (method === 'mpesa' || method === 'bank_transfer') && !reference.trim()) {
+          toast({ tone: 'warning', title: 'Enter the M-PESA code or bank reference' });
+          return false;
+        }
         return run(
-          () =>
-            saveExpense({
+          async () => {
+            const saved = await saveExpense({
               id: expense?.id,
               spentOn,
               description: f.description,
@@ -526,8 +565,17 @@ function ExpensePanel({
               locationId: f.locationId || null,
               notes: f.notes,
               receiptPath,
-            }),
-          `${expense ? 'Saved' : 'Recorded'} for ${spelledDay(spentOn)}`,
+            });
+            if (!saved.ok || !payNow || !saved.id) return saved;
+            const p = await payExpense({ id: saved.id, method, reference, paidOn });
+            return p.ok
+              ? saved
+              : {
+                  ok: false,
+                  message: `It was recorded as Not Paid, but not marked paid: ${p.message}. Use Mark Paid on it.`,
+                };
+          },
+          `${expense ? 'Saved' : payNow ? 'Recorded as paid' : 'Recorded as not paid'} for ${spelledDay(spentOn)}`,
         );
       }}
     >
@@ -598,6 +646,29 @@ function ExpensePanel({
           options={locations.map((l) => ({ value: l.id, label: l.name }))}
         />
       </FieldRow>
+      {!expense && (
+        <>
+          <SelectField
+            label="Paid Already?"
+            value={paid ? 'paid' : 'not_paid'}
+            onChange={(e) => setPaid(e.target.value === 'paid')}
+            options={[
+              { value: 'not_paid', label: 'Not paid yet' },
+              { value: 'paid', label: 'Yes, it is paid' },
+            ]}
+          />
+          {paid && (
+            <PaymentFields
+              method={method}
+              setMethod={setMethod}
+              reference={reference}
+              setReference={setReference}
+              paidOn={paidOn}
+              setPaidOn={setPaidOn}
+            />
+          )}
+        </>
+      )}
       <div className="flex flex-wrap items-center gap-3">
         <Button
           variant="outline"
@@ -653,30 +724,82 @@ function PayPanel({ expense: e, onClose }: { expense: ExpenseRow; onClose: () =>
       onSubmit={() => run(() => payExpense({ id: e.id, method, reference, paidOn }))}
     >
       <p className="bg-bg rounded-xl px-4 py-3 text-sm">
-        Paid expenses are final and show in Transactions as office expenses.
+        Paid expenses show in Transactions as office expenses. If it was marked paid by mistake, use
+        Mark Not Paid.
       </p>
+      <PaymentFields
+        method={method}
+        setMethod={setMethod}
+        reference={reference}
+        setReference={setReference}
+        paidOn={paidOn}
+        setPaidOn={setPaidOn}
+      />
+    </FormPanel>
+  );
+}
+
+function PaymentFields(p: {
+  method: string;
+  setMethod: (v: string) => void;
+  reference: string;
+  setReference: (v: string) => void;
+  paidOn: string;
+  setPaidOn: (v: string) => void;
+}) {
+  return (
+    <>
       <FieldRow>
         <SelectField
           label="Paid By"
-          value={method}
-          onChange={(ev) => setMethod(ev.target.value)}
+          value={p.method}
+          onChange={(ev) => p.setMethod(ev.target.value)}
           options={Object.entries(PAYMENT_METHODS).map(([k, v]) => ({ value: k, label: v }))}
         />
-        <DateField label="Paid On" max={todayInNairobi()} value={paidOn} onChange={setPaidOn} />
+        <DateField label="Paid On" max={todayInNairobi()} value={p.paidOn} onChange={p.setPaidOn} />
       </FieldRow>
       <TextField
         label={
-          method === 'mpesa'
+          p.method === 'mpesa'
             ? 'M-PESA Code'
-            : method === 'bank_transfer'
+            : p.method === 'bank_transfer'
               ? 'Bank Reference'
               : 'Reference'
         }
-        required={method === 'mpesa' || method === 'bank_transfer'}
-        value={reference}
-        onChange={(ev) => setReference(ev.target.value.toUpperCase())}
+        required={p.method === 'mpesa' || p.method === 'bank_transfer'}
+        value={p.reference}
+        onChange={(ev) => p.setReference(ev.target.value.toUpperCase())}
         maxLength={80}
-        placeholder={method === 'mpesa' ? 'SKL4X2ABCD' : 'FT26318XYZ'}
+        placeholder={p.method === 'mpesa' ? 'SKL4X2ABCD' : 'FT26318XYZ'}
+      />
+    </>
+  );
+}
+
+function UnpayPanel({ expense: e, onClose }: { expense: ExpenseRow; onClose: () => void }) {
+  const [reason, setReason] = React.useState('');
+  const { run, busy } = useRunner();
+  return (
+    <FormPanel
+      open
+      onOpenChange={(o) => !o && onClose()}
+      title="Mark Not Paid"
+      subtitle={`${e.number} · ${kes(e.amount_cents)} to ${e.payee}`}
+      submitLabel="Mark Not Paid"
+      busy={busy}
+      onSubmit={() => run(() => unpayExpense(e.id, reason))}
+    >
+      <p className="bg-bg rounded-xl px-4 py-3 text-sm">
+        It goes back to Not Paid and its payment details are cleared. The payment entry in
+        Transactions is reversed, not deleted, so both stay on record with your reason.
+      </p>
+      <TextArea
+        label="Why"
+        required
+        value={reason}
+        onChange={(ev) => setReason(ev.target.value)}
+        maxLength={500}
+        placeholder="Marked paid by mistake; the supplier has not been paid yet"
       />
     </FormPanel>
   );

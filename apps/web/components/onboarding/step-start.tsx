@@ -225,6 +225,16 @@ export function StartStep({
       toast({ title: 'That did not work', description: error.message, tone: 'danger' });
       return;
     }
+    /* A wrong code comes back as an answer, not an error, so it is counted. */
+    const answer = data as { verified?: boolean; error?: string } | null;
+    if (answer?.verified === false) {
+      toast({
+        title: 'That did not work',
+        description: answer.error ?? 'That code is not right.',
+        tone: 'danger',
+      });
+      return;
+    }
 
     /*
      * Proving the number can hand back a different id: an application this

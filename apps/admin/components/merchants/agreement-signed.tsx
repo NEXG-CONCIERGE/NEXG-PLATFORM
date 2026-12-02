@@ -1,8 +1,10 @@
 import { signingContext, type SigningContext } from '@/lib/merchant-agreement-signing';
 import { liveEmailStatus, recipientLabel, type LiveEmailStatus } from '@/lib/merchant-live-email';
+import { signedCopyEmails, type SignedCopyEmail } from '@/lib/merchant-signed-copy-email';
 import { createClient } from '@/lib/supabase/server';
 
 import { IssueAgreementButton } from './issue-agreement-button';
+import { SignedCopyEmailStatus } from './signed-copy-email';
 import { ResendLiveEmailButton } from './resend-live-email-button';
 
 const day = (iso: string) =>
@@ -26,9 +28,10 @@ const BASIS: Record<string, string> = {
  */
 export async function MerchantAgreementSigned({ merchantId }: { merchantId: string }) {
   const client = createClient();
-  const [{ context, error }, email] = await Promise.all([
+  const [{ context, error }, email, copies] = await Promise.all([
     signingContext(client, merchantId),
     liveEmailStatus(client, merchantId),
+    signedCopyEmails(client, merchantId),
   ]);
   return (
     <section
@@ -43,7 +46,12 @@ export async function MerchantAgreementSigned({ merchantId }: { merchantId: stri
           The signing record could not be read{error ? `: ${error}` : '.'}
         </p>
       ) : (
-        <Body merchantId={merchantId} context={context} email={email.status} />
+        <Body
+          merchantId={merchantId}
+          context={context}
+          email={email.status}
+          copy={copies.emails?.agreement ?? null}
+        />
       )}
     </section>
   );
@@ -95,10 +103,12 @@ function Body({
   merchantId,
   context,
   email,
+  copy,
 }: {
   merchantId: string;
   context: SigningContext;
   email: LiveEmailStatus | null;
+  copy: SignedCopyEmail | null;
 }) {
   const { signed, party } = context;
   return (
@@ -119,6 +129,7 @@ function Body({
             Download signed agreement (PDF)
           </a>
           <LiveEmail merchantId={merchantId} email={email} />
+          <SignedCopyEmailStatus merchantId={merchantId} document="agreement" email={copy} />
         </div>
       ) : context.missing.length ? (
         <div className="bg-warning-bg rounded-xl px-4 py-3">

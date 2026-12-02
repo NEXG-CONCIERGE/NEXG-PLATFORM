@@ -2,6 +2,7 @@
    the neighbouring cards peeking in. On wide screens the first card lines up with the page (see the component). */
 
 .homepage-feature-carousel{position:relative;margin:24px calc(-1 * var(--gutter)) 40px}
+.homepage-feature-carousel--waiting{min-height:326px}
 .homepage-feature-carousel__stage{position:relative}
 .homepage-feature-carousel__viewport{position:relative;overflow:hidden;isolation:isolate;touch-action:pan-y}
 .homepage-feature-carousel__track{display:flex;gap:18px;transition:transform 300ms var(--ease-out);will-change:transform}

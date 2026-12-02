@@ -72,6 +72,12 @@ describe('Data Processing Agreement', () => {
       odpc_registration: 'Not applicable',
     });
     expect(MerchantDpaAnnex.safeParse({ ...ok, dpo_email: 'nope' }).success).toBe(false);
+    // The stored answers (with null for no ODPC number) parse again: the
+    // console signs from them, and a null here crashed "Issue signed DPA".
+    expect(MerchantDpaAnnex.parse(ok)).toEqual(ok);
+    expect(
+      MerchantDpaAnnex.parse({ ...ok, odpc_registration: undefined }).odpc_registration,
+    ).toBeNull();
     expect(suggestedSensitiveData('pharmacy')).toMatch(/^Health data/);
     expect(suggestedSensitiveData('groceries')).toBe('None');
   });

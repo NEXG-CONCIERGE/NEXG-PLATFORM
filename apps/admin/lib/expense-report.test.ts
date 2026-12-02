@@ -78,7 +78,7 @@ describe('summarise', () => {
 
   it('writes the status and a safe CSV', () => {
     expect(statusText({ status: 'paid', payment_method: 'mpesa' })).toBe('Paid · M-PESA');
-    expect(statusText({ status: 'approved', payment_method: null })).toBe('Recorded');
+    expect(statusText({ status: 'approved', payment_method: null })).toBe('Not paid');
     const csv = expenseCsvRows(summarise([row({ description: '=HYPERLINK("x")' })]));
     expect(csv[1]![2]).toBe('\'=HYPERLINK("x")');
     expect(csv[1]![9]).toBe('2500.00');

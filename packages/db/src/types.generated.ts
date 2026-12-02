@@ -13147,6 +13147,82 @@ export type Database = {
           },
         ];
       };
+      discovery_banner: {
+        Row: {
+          accent: string;
+          action_label: string;
+          builtin_image: string | null;
+          category_ids: string[];
+          created_at: string;
+          created_by: string | null;
+          description: string;
+          ends_at: string | null;
+          id: string;
+          image_path: string | null;
+          is_active: boolean;
+          slug: string | null;
+          sort: number;
+          starts_at: string | null;
+          title: string;
+          updated_at: string;
+          updated_by: string | null;
+        };
+        ComputedFields: never;
+        Insert: {
+          accent: string;
+          action_label: string;
+          builtin_image?: string | null;
+          category_ids: string[];
+          created_at?: string;
+          created_by?: string | null;
+          description: string;
+          ends_at?: string | null;
+          id?: string;
+          image_path?: string | null;
+          is_active?: boolean;
+          slug?: string | null;
+          sort?: number;
+          starts_at?: string | null;
+          title: string;
+          updated_at?: string;
+          updated_by?: string | null;
+        };
+        Update: {
+          accent?: string;
+          action_label?: string;
+          builtin_image?: string | null;
+          category_ids?: string[];
+          created_at?: string;
+          created_by?: string | null;
+          description?: string;
+          ends_at?: string | null;
+          id?: string;
+          image_path?: string | null;
+          is_active?: boolean;
+          slug?: string | null;
+          sort?: number;
+          starts_at?: string | null;
+          title?: string;
+          updated_at?: string;
+          updated_by?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'discovery_banner_created_by_fkey';
+            columns: ['created_by'];
+            isOneToOne: false;
+            referencedRelation: 'staff_user';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'discovery_banner_updated_by_fkey';
+            columns: ['updated_by'];
+            isOneToOne: false;
+            referencedRelation: 'staff_user';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
       dispatch_zone_setting: {
         Row: {
           expires_at: string | null;
@@ -20637,6 +20713,110 @@ export type Database = {
         };
         Relationships: [];
       };
+      host_invite: {
+        Row: {
+          accepted_at: string | null;
+          accepted_user_id: string | null;
+          created_at: string;
+          email: string;
+          host_id: string;
+          id: string;
+          invited_by: string | null;
+          revoked_at: string | null;
+          role: string;
+          units: string[] | null;
+        };
+        ComputedFields: never;
+        Insert: {
+          accepted_at?: string | null;
+          accepted_user_id?: string | null;
+          created_at?: string;
+          email: string;
+          host_id: string;
+          id?: string;
+          invited_by?: string | null;
+          revoked_at?: string | null;
+          role?: string;
+          units?: string[] | null;
+        };
+        Update: {
+          accepted_at?: string | null;
+          accepted_user_id?: string | null;
+          created_at?: string;
+          email?: string;
+          host_id?: string;
+          id?: string;
+          invited_by?: string | null;
+          revoked_at?: string | null;
+          role?: string;
+          units?: string[] | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'host_invite_host_id_fkey';
+            columns: ['host_id'];
+            isOneToOne: false;
+            referencedRelation: 'console_host_directory_v';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'host_invite_host_id_fkey';
+            columns: ['host_id'];
+            isOneToOne: false;
+            referencedRelation: 'finance_host_v';
+            referencedColumns: ['host_id'];
+          },
+          {
+            foreignKeyName: 'host_invite_host_id_fkey';
+            columns: ['host_id'];
+            isOneToOne: false;
+            referencedRelation: 'host';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'host_invite_host_id_fkey';
+            columns: ['host_id'];
+            isOneToOne: false;
+            referencedRelation: 'host_earnings_v';
+            referencedColumns: ['host_id'];
+          },
+          {
+            foreignKeyName: 'host_invite_host_id_fkey';
+            columns: ['host_id'];
+            isOneToOne: false;
+            referencedRelation: 'host_home_v';
+            referencedColumns: ['host_id'];
+          },
+          {
+            foreignKeyName: 'host_invite_host_id_fkey';
+            columns: ['host_id'];
+            isOneToOne: false;
+            referencedRelation: 'host_money_reconciliation_v';
+            referencedColumns: ['host_id'];
+          },
+          {
+            foreignKeyName: 'host_invite_host_id_fkey';
+            columns: ['host_id'];
+            isOneToOne: false;
+            referencedRelation: 'host_settings_v';
+            referencedColumns: ['host_id'];
+          },
+          {
+            foreignKeyName: 'host_invite_host_id_fkey';
+            columns: ['host_id'];
+            isOneToOne: false;
+            referencedRelation: 'host_setup_progress_v';
+            referencedColumns: ['host_id'];
+          },
+          {
+            foreignKeyName: 'host_invite_host_id_fkey';
+            columns: ['host_id'];
+            isOneToOne: false;
+            referencedRelation: 'host_today_v';
+            referencedColumns: ['host_id'];
+          },
+        ];
+      };
       host_invoice: {
         Row: {
           created_at: string;
@@ -24252,6 +24432,7 @@ export type Database = {
           rider_parking: string | null;
           self_suspended: Json | null;
           settlement_account: Json | null;
+          short_description: string | null;
           source_url: string | null;
           status: Database['public']['Enums']['partner_status'];
           status_reason: string | null;
@@ -24353,6 +24534,7 @@ export type Database = {
           rider_parking?: string | null;
           self_suspended?: Json | null;
           settlement_account?: Json | null;
+          short_description?: string | null;
           source_url?: string | null;
           status?: Database['public']['Enums']['partner_status'];
           status_reason?: string | null;
@@ -24453,6 +24635,7 @@ export type Database = {
           rider_parking?: string | null;
           self_suspended?: Json | null;
           settlement_account?: Json | null;
+          short_description?: string | null;
           source_url?: string | null;
           status?: Database['public']['Enums']['partner_status'];
           status_reason?: string | null;
@@ -30429,6 +30612,196 @@ export type Database = {
             isOneToOne: false;
             referencedRelation: 'merchant_week_money_v';
             referencedColumns: ['merchant_id'];
+          },
+        ];
+      };
+      merchant_signed_copy_email: {
+        Row: {
+          agreement_signed_id: string | null;
+          dpa_acceptance_id: string | null;
+          first_at: string;
+          id: string;
+          last_at: string;
+          last_by: string | null;
+          merchant_id: string;
+          outbox_id: string | null;
+          reason: string | null;
+          recipient: string | null;
+          recipient_source: string | null;
+          sends: number;
+          status: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          agreement_signed_id?: string | null;
+          dpa_acceptance_id?: string | null;
+          first_at?: string;
+          id?: string;
+          last_at?: string;
+          last_by?: string | null;
+          merchant_id: string;
+          outbox_id?: string | null;
+          reason?: string | null;
+          recipient?: string | null;
+          recipient_source?: string | null;
+          sends?: number;
+          status: string;
+        };
+        Update: {
+          agreement_signed_id?: string | null;
+          dpa_acceptance_id?: string | null;
+          first_at?: string;
+          id?: string;
+          last_at?: string;
+          last_by?: string | null;
+          merchant_id?: string;
+          outbox_id?: string | null;
+          reason?: string | null;
+          recipient?: string | null;
+          recipient_source?: string | null;
+          sends?: number;
+          status?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'merchant_signed_copy_email_agreement_signed_id_fkey';
+            columns: ['agreement_signed_id'];
+            isOneToOne: true;
+            referencedRelation: 'merchant_agreement_signed';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'merchant_signed_copy_email_dpa_acceptance_id_fkey';
+            columns: ['dpa_acceptance_id'];
+            isOneToOne: true;
+            referencedRelation: 'merchant_dpa_acceptance';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'merchant_signed_copy_email_last_by_fkey';
+            columns: ['last_by'];
+            isOneToOne: false;
+            referencedRelation: 'staff_user';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'merchant_signed_copy_email_merchant_id_fkey';
+            columns: ['merchant_id'];
+            isOneToOne: false;
+            referencedRelation: 'console_merchant_deactivated_v';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'merchant_signed_copy_email_merchant_id_fkey';
+            columns: ['merchant_id'];
+            isOneToOne: false;
+            referencedRelation: 'console_merchant_deleted_v';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'merchant_signed_copy_email_merchant_id_fkey';
+            columns: ['merchant_id'];
+            isOneToOne: false;
+            referencedRelation: 'console_merchant_directory_v';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'merchant_signed_copy_email_merchant_id_fkey';
+            columns: ['merchant_id'];
+            isOneToOne: false;
+            referencedRelation: 'dispatch_merchant_v';
+            referencedColumns: ['merchant_id'];
+          },
+          {
+            foreignKeyName: 'merchant_signed_copy_email_merchant_id_fkey';
+            columns: ['merchant_id'];
+            isOneToOne: false;
+            referencedRelation: 'fin_merchant_take_v';
+            referencedColumns: ['merchant_id'];
+          },
+          {
+            foreignKeyName: 'merchant_signed_copy_email_merchant_id_fkey';
+            columns: ['merchant_id'];
+            isOneToOne: false;
+            referencedRelation: 'finance_merchant_v';
+            referencedColumns: ['merchant_id'];
+          },
+          {
+            foreignKeyName: 'merchant_signed_copy_email_merchant_id_fkey';
+            columns: ['merchant_id'];
+            isOneToOne: false;
+            referencedRelation: 'merchant';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'merchant_signed_copy_email_merchant_id_fkey';
+            columns: ['merchant_id'];
+            isOneToOne: false;
+            referencedRelation: 'merchant_dashboard_v';
+            referencedColumns: ['merchant_id'];
+          },
+          {
+            foreignKeyName: 'merchant_signed_copy_email_merchant_id_fkey';
+            columns: ['merchant_id'];
+            isOneToOne: false;
+            referencedRelation: 'merchant_home_v';
+            referencedColumns: ['merchant_id'];
+          },
+          {
+            foreignKeyName: 'merchant_signed_copy_email_merchant_id_fkey';
+            columns: ['merchant_id'];
+            isOneToOne: false;
+            referencedRelation: 'merchant_public';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'merchant_signed_copy_email_merchant_id_fkey';
+            columns: ['merchant_id'];
+            isOneToOne: false;
+            referencedRelation: 'merchant_review_stats_v';
+            referencedColumns: ['merchant_id'];
+          },
+          {
+            foreignKeyName: 'merchant_signed_copy_email_merchant_id_fkey';
+            columns: ['merchant_id'];
+            isOneToOne: false;
+            referencedRelation: 'merchant_settings_v';
+            referencedColumns: ['merchant_id'];
+          },
+          {
+            foreignKeyName: 'merchant_signed_copy_email_merchant_id_fkey';
+            columns: ['merchant_id'];
+            isOneToOne: false;
+            referencedRelation: 'merchant_setup_progress_v';
+            referencedColumns: ['merchant_id'];
+          },
+          {
+            foreignKeyName: 'merchant_signed_copy_email_merchant_id_fkey';
+            columns: ['merchant_id'];
+            isOneToOne: false;
+            referencedRelation: 'merchant_traits_public';
+            referencedColumns: ['merchant_id'];
+          },
+          {
+            foreignKeyName: 'merchant_signed_copy_email_merchant_id_fkey';
+            columns: ['merchant_id'];
+            isOneToOne: false;
+            referencedRelation: 'merchant_week_money_v';
+            referencedColumns: ['merchant_id'];
+          },
+          {
+            foreignKeyName: 'merchant_signed_copy_email_outbox_id_fkey';
+            columns: ['outbox_id'];
+            isOneToOne: false;
+            referencedRelation: 'notification_outbox';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'merchant_signed_copy_email_outbox_id_fkey';
+            columns: ['outbox_id'];
+            isOneToOne: false;
+            referencedRelation: 'notification_outbox_v';
+            referencedColumns: ['id'];
           },
         ];
       };
@@ -39074,461 +39447,6 @@ export type Database = {
             referencedColumns: ['id'];
           },
         ];
-      };
-      qr_scan_2026_11: {
-        Row: {
-          browsed_category: string | null;
-          city_id: string | null;
-          code: string;
-          device: NonNullable<Json>;
-          dow: number;
-          first_merchant_id: string | null;
-          geo_band: string | null;
-          guest_id: string | null;
-          host_id: string | null;
-          hotel_id: string | null;
-          id: number;
-          ip_country: string | null;
-          is_bot: boolean;
-          is_test: boolean;
-          local_hour: number;
-          order_refs: string[];
-          ordered_at: string | null;
-          outcome: Database['public']['Enums']['qr_scan_outcome'];
-          owner_id: string;
-          owner_type: Database['public']['Enums']['qr_owner_type'];
-          placement: Database['public']['Enums']['qr_placement'];
-          qr_id: string;
-          referrer_kind: Database['public']['Enums']['qr_referrer_kind'];
-          scan_token: string | null;
-          scanned_at: string;
-          session_id: string | null;
-          zone_id: string | null;
-        };
-        ComputedFields: never;
-        Insert: {
-          browsed_category?: string | null;
-          city_id?: string | null;
-          code: string;
-          device?: NonNullable<Json>;
-          dow?: never;
-          first_merchant_id?: string | null;
-          geo_band?: string | null;
-          guest_id?: string | null;
-          host_id?: string | null;
-          hotel_id?: string | null;
-          id?: never;
-          ip_country?: string | null;
-          is_bot?: boolean;
-          is_test?: boolean;
-          local_hour?: never;
-          order_refs?: string[];
-          ordered_at?: string | null;
-          outcome?: Database['public']['Enums']['qr_scan_outcome'];
-          owner_id: string;
-          owner_type: Database['public']['Enums']['qr_owner_type'];
-          placement: Database['public']['Enums']['qr_placement'];
-          qr_id: string;
-          referrer_kind?: Database['public']['Enums']['qr_referrer_kind'];
-          scan_token?: string | null;
-          scanned_at?: string;
-          session_id?: string | null;
-          zone_id?: string | null;
-        };
-        Update: {
-          browsed_category?: string | null;
-          city_id?: string | null;
-          code?: string;
-          device?: NonNullable<Json>;
-          dow?: never;
-          first_merchant_id?: string | null;
-          geo_band?: string | null;
-          guest_id?: string | null;
-          host_id?: string | null;
-          hotel_id?: string | null;
-          id?: never;
-          ip_country?: string | null;
-          is_bot?: boolean;
-          is_test?: boolean;
-          local_hour?: never;
-          order_refs?: string[];
-          ordered_at?: string | null;
-          outcome?: Database['public']['Enums']['qr_scan_outcome'];
-          owner_id?: string;
-          owner_type?: Database['public']['Enums']['qr_owner_type'];
-          placement?: Database['public']['Enums']['qr_placement'];
-          qr_id?: string;
-          referrer_kind?: Database['public']['Enums']['qr_referrer_kind'];
-          scan_token?: string | null;
-          scanned_at?: string;
-          session_id?: string | null;
-          zone_id?: string | null;
-        };
-        Relationships: [];
-      };
-      qr_scan_2026_12: {
-        Row: {
-          browsed_category: string | null;
-          city_id: string | null;
-          code: string;
-          device: NonNullable<Json>;
-          dow: number;
-          first_merchant_id: string | null;
-          geo_band: string | null;
-          guest_id: string | null;
-          host_id: string | null;
-          hotel_id: string | null;
-          id: number;
-          ip_country: string | null;
-          is_bot: boolean;
-          is_test: boolean;
-          local_hour: number;
-          order_refs: string[];
-          ordered_at: string | null;
-          outcome: Database['public']['Enums']['qr_scan_outcome'];
-          owner_id: string;
-          owner_type: Database['public']['Enums']['qr_owner_type'];
-          placement: Database['public']['Enums']['qr_placement'];
-          qr_id: string;
-          referrer_kind: Database['public']['Enums']['qr_referrer_kind'];
-          scan_token: string | null;
-          scanned_at: string;
-          session_id: string | null;
-          zone_id: string | null;
-        };
-        ComputedFields: never;
-        Insert: {
-          browsed_category?: string | null;
-          city_id?: string | null;
-          code: string;
-          device?: NonNullable<Json>;
-          dow?: never;
-          first_merchant_id?: string | null;
-          geo_band?: string | null;
-          guest_id?: string | null;
-          host_id?: string | null;
-          hotel_id?: string | null;
-          id?: never;
-          ip_country?: string | null;
-          is_bot?: boolean;
-          is_test?: boolean;
-          local_hour?: never;
-          order_refs?: string[];
-          ordered_at?: string | null;
-          outcome?: Database['public']['Enums']['qr_scan_outcome'];
-          owner_id: string;
-          owner_type: Database['public']['Enums']['qr_owner_type'];
-          placement: Database['public']['Enums']['qr_placement'];
-          qr_id: string;
-          referrer_kind?: Database['public']['Enums']['qr_referrer_kind'];
-          scan_token?: string | null;
-          scanned_at?: string;
-          session_id?: string | null;
-          zone_id?: string | null;
-        };
-        Update: {
-          browsed_category?: string | null;
-          city_id?: string | null;
-          code?: string;
-          device?: NonNullable<Json>;
-          dow?: never;
-          first_merchant_id?: string | null;
-          geo_band?: string | null;
-          guest_id?: string | null;
-          host_id?: string | null;
-          hotel_id?: string | null;
-          id?: never;
-          ip_country?: string | null;
-          is_bot?: boolean;
-          is_test?: boolean;
-          local_hour?: never;
-          order_refs?: string[];
-          ordered_at?: string | null;
-          outcome?: Database['public']['Enums']['qr_scan_outcome'];
-          owner_id?: string;
-          owner_type?: Database['public']['Enums']['qr_owner_type'];
-          placement?: Database['public']['Enums']['qr_placement'];
-          qr_id?: string;
-          referrer_kind?: Database['public']['Enums']['qr_referrer_kind'];
-          scan_token?: string | null;
-          scanned_at?: string;
-          session_id?: string | null;
-          zone_id?: string | null;
-        };
-        Relationships: [];
-      };
-      qr_scan_2027_01: {
-        Row: {
-          browsed_category: string | null;
-          city_id: string | null;
-          code: string;
-          device: NonNullable<Json>;
-          dow: number;
-          first_merchant_id: string | null;
-          geo_band: string | null;
-          guest_id: string | null;
-          host_id: string | null;
-          hotel_id: string | null;
-          id: number;
-          ip_country: string | null;
-          is_bot: boolean;
-          is_test: boolean;
-          local_hour: number;
-          order_refs: string[];
-          ordered_at: string | null;
-          outcome: Database['public']['Enums']['qr_scan_outcome'];
-          owner_id: string;
-          owner_type: Database['public']['Enums']['qr_owner_type'];
-          placement: Database['public']['Enums']['qr_placement'];
-          qr_id: string;
-          referrer_kind: Database['public']['Enums']['qr_referrer_kind'];
-          scan_token: string | null;
-          scanned_at: string;
-          session_id: string | null;
-          zone_id: string | null;
-        };
-        ComputedFields: never;
-        Insert: {
-          browsed_category?: string | null;
-          city_id?: string | null;
-          code: string;
-          device?: NonNullable<Json>;
-          dow?: never;
-          first_merchant_id?: string | null;
-          geo_band?: string | null;
-          guest_id?: string | null;
-          host_id?: string | null;
-          hotel_id?: string | null;
-          id?: never;
-          ip_country?: string | null;
-          is_bot?: boolean;
-          is_test?: boolean;
-          local_hour?: never;
-          order_refs?: string[];
-          ordered_at?: string | null;
-          outcome?: Database['public']['Enums']['qr_scan_outcome'];
-          owner_id: string;
-          owner_type: Database['public']['Enums']['qr_owner_type'];
-          placement: Database['public']['Enums']['qr_placement'];
-          qr_id: string;
-          referrer_kind?: Database['public']['Enums']['qr_referrer_kind'];
-          scan_token?: string | null;
-          scanned_at?: string;
-          session_id?: string | null;
-          zone_id?: string | null;
-        };
-        Update: {
-          browsed_category?: string | null;
-          city_id?: string | null;
-          code?: string;
-          device?: NonNullable<Json>;
-          dow?: never;
-          first_merchant_id?: string | null;
-          geo_band?: string | null;
-          guest_id?: string | null;
-          host_id?: string | null;
-          hotel_id?: string | null;
-          id?: never;
-          ip_country?: string | null;
-          is_bot?: boolean;
-          is_test?: boolean;
-          local_hour?: never;
-          order_refs?: string[];
-          ordered_at?: string | null;
-          outcome?: Database['public']['Enums']['qr_scan_outcome'];
-          owner_id?: string;
-          owner_type?: Database['public']['Enums']['qr_owner_type'];
-          placement?: Database['public']['Enums']['qr_placement'];
-          qr_id?: string;
-          referrer_kind?: Database['public']['Enums']['qr_referrer_kind'];
-          scan_token?: string | null;
-          scanned_at?: string;
-          session_id?: string | null;
-          zone_id?: string | null;
-        };
-        Relationships: [];
-      };
-      qr_scan_2027_02: {
-        Row: {
-          browsed_category: string | null;
-          city_id: string | null;
-          code: string;
-          device: NonNullable<Json>;
-          dow: number;
-          first_merchant_id: string | null;
-          geo_band: string | null;
-          guest_id: string | null;
-          host_id: string | null;
-          hotel_id: string | null;
-          id: number;
-          ip_country: string | null;
-          is_bot: boolean;
-          is_test: boolean;
-          local_hour: number;
-          order_refs: string[];
-          ordered_at: string | null;
-          outcome: Database['public']['Enums']['qr_scan_outcome'];
-          owner_id: string;
-          owner_type: Database['public']['Enums']['qr_owner_type'];
-          placement: Database['public']['Enums']['qr_placement'];
-          qr_id: string;
-          referrer_kind: Database['public']['Enums']['qr_referrer_kind'];
-          scan_token: string | null;
-          scanned_at: string;
-          session_id: string | null;
-          zone_id: string | null;
-        };
-        ComputedFields: never;
-        Insert: {
-          browsed_category?: string | null;
-          city_id?: string | null;
-          code: string;
-          device?: NonNullable<Json>;
-          dow?: never;
-          first_merchant_id?: string | null;
-          geo_band?: string | null;
-          guest_id?: string | null;
-          host_id?: string | null;
-          hotel_id?: string | null;
-          id?: never;
-          ip_country?: string | null;
-          is_bot?: boolean;
-          is_test?: boolean;
-          local_hour?: never;
-          order_refs?: string[];
-          ordered_at?: string | null;
-          outcome?: Database['public']['Enums']['qr_scan_outcome'];
-          owner_id: string;
-          owner_type: Database['public']['Enums']['qr_owner_type'];
-          placement: Database['public']['Enums']['qr_placement'];
-          qr_id: string;
-          referrer_kind?: Database['public']['Enums']['qr_referrer_kind'];
-          scan_token?: string | null;
-          scanned_at?: string;
-          session_id?: string | null;
-          zone_id?: string | null;
-        };
-        Update: {
-          browsed_category?: string | null;
-          city_id?: string | null;
-          code?: string;
-          device?: NonNullable<Json>;
-          dow?: never;
-          first_merchant_id?: string | null;
-          geo_band?: string | null;
-          guest_id?: string | null;
-          host_id?: string | null;
-          hotel_id?: string | null;
-          id?: never;
-          ip_country?: string | null;
-          is_bot?: boolean;
-          is_test?: boolean;
-          local_hour?: never;
-          order_refs?: string[];
-          ordered_at?: string | null;
-          outcome?: Database['public']['Enums']['qr_scan_outcome'];
-          owner_id?: string;
-          owner_type?: Database['public']['Enums']['qr_owner_type'];
-          placement?: Database['public']['Enums']['qr_placement'];
-          qr_id?: string;
-          referrer_kind?: Database['public']['Enums']['qr_referrer_kind'];
-          scan_token?: string | null;
-          scanned_at?: string;
-          session_id?: string | null;
-          zone_id?: string | null;
-        };
-        Relationships: [];
-      };
-      qr_scan_2027_03: {
-        Row: {
-          browsed_category: string | null;
-          city_id: string | null;
-          code: string;
-          device: NonNullable<Json>;
-          dow: number;
-          first_merchant_id: string | null;
-          geo_band: string | null;
-          guest_id: string | null;
-          host_id: string | null;
-          hotel_id: string | null;
-          id: number;
-          ip_country: string | null;
-          is_bot: boolean;
-          is_test: boolean;
-          local_hour: number;
-          order_refs: string[];
-          ordered_at: string | null;
-          outcome: Database['public']['Enums']['qr_scan_outcome'];
-          owner_id: string;
-          owner_type: Database['public']['Enums']['qr_owner_type'];
-          placement: Database['public']['Enums']['qr_placement'];
-          qr_id: string;
-          referrer_kind: Database['public']['Enums']['qr_referrer_kind'];
-          scan_token: string | null;
-          scanned_at: string;
-          session_id: string | null;
-          zone_id: string | null;
-        };
-        ComputedFields: never;
-        Insert: {
-          browsed_category?: string | null;
-          city_id?: string | null;
-          code: string;
-          device?: NonNullable<Json>;
-          dow?: never;
-          first_merchant_id?: string | null;
-          geo_band?: string | null;
-          guest_id?: string | null;
-          host_id?: string | null;
-          hotel_id?: string | null;
-          id?: never;
-          ip_country?: string | null;
-          is_bot?: boolean;
-          is_test?: boolean;
-          local_hour?: never;
-          order_refs?: string[];
-          ordered_at?: string | null;
-          outcome?: Database['public']['Enums']['qr_scan_outcome'];
-          owner_id: string;
-          owner_type: Database['public']['Enums']['qr_owner_type'];
-          placement: Database['public']['Enums']['qr_placement'];
-          qr_id: string;
-          referrer_kind?: Database['public']['Enums']['qr_referrer_kind'];
-          scan_token?: string | null;
-          scanned_at?: string;
-          session_id?: string | null;
-          zone_id?: string | null;
-        };
-        Update: {
-          browsed_category?: string | null;
-          city_id?: string | null;
-          code?: string;
-          device?: NonNullable<Json>;
-          dow?: never;
-          first_merchant_id?: string | null;
-          geo_band?: string | null;
-          guest_id?: string | null;
-          host_id?: string | null;
-          hotel_id?: string | null;
-          id?: never;
-          ip_country?: string | null;
-          is_bot?: boolean;
-          is_test?: boolean;
-          local_hour?: never;
-          order_refs?: string[];
-          ordered_at?: string | null;
-          outcome?: Database['public']['Enums']['qr_scan_outcome'];
-          owner_id?: string;
-          owner_type?: Database['public']['Enums']['qr_owner_type'];
-          placement?: Database['public']['Enums']['qr_placement'];
-          qr_id?: string;
-          referrer_kind?: Database['public']['Enums']['qr_referrer_kind'];
-          scan_token?: string | null;
-          scanned_at?: string;
-          session_id?: string | null;
-          zone_id?: string | null;
-        };
-        Relationships: [];
       };
       qr_scan_overflow: {
         Row: {
@@ -61550,6 +61468,7 @@ export type Database = {
           public_answers: Json | null;
           rating_avg: number | null;
           rating_count: number | null;
+          short_description: string | null;
           subcategory: string | null;
           trading_name: string | null;
           zone_id: string | null;
@@ -66430,6 +66349,9 @@ export type Database = {
       };
       settings_pricing_v: {
         Row: {
+          api_airport_transfer: number | null;
+          api_intercity_transfer: number | null;
+          api_venue_booking: number | null;
           cash_handling: number | null;
           category: string | null;
           city_id: string | null;
@@ -67498,6 +67420,7 @@ export type Database = {
       cron_merchant_deleted_retention: { Args: Record<PropertyKey, never>; Returns: number };
       cron_merchant_live_emails: { Args: Record<PropertyKey, never>; Returns: Json };
       cron_merchant_setup_reminders: { Args: Record<PropertyKey, never>; Returns: Json };
+      cron_merchant_signed_copy_emails: { Args: Record<PropertyKey, never>; Returns: Json };
       cron_native_push_dispatch: { Args: Record<PropertyKey, never>; Returns: boolean };
       cron_notify_dispatch: { Args: Record<PropertyKey, never>; Returns: Json };
       cron_payments_worker: { Args: Record<PropertyKey, never>; Returns: Json };
@@ -68166,6 +68089,7 @@ export type Database = {
           isSetofReturn: false;
         };
       };
+      fn_host_units_checked: { Args: { p_host_id: string; p_units: string[] }; Returns: string[] };
       fn_integration_rotation_due: {
         Args: {
           i: Omit<
@@ -68413,6 +68337,7 @@ export type Database = {
           rider_parking: string | null;
           self_suspended: Json | null;
           settlement_account: Json | null;
+          short_description: string | null;
           source_url: string | null;
           status: Database['public']['Enums']['partner_status'];
           status_reason: string | null;
@@ -68555,6 +68480,19 @@ export type Database = {
         Args: { p_data: Json; p_merchant_id: string };
         Returns: Json;
       };
+      fn_merchant_signed_copies_queue: {
+        Args: { p_ids: string[]; p_reason?: string; p_staff?: string };
+        Returns: Json;
+      };
+      fn_merchant_signed_copy_docs: {
+        Args: { p_merchant_id: string };
+        Returns: {
+          doc_id: string;
+          kind: string;
+          reference: string;
+        }[];
+      };
+      fn_merchant_signed_copy_row: { Args: { p_doc_id: string; p_kind: string }; Returns: string };
       fn_merchant_subaccount: {
         Args: { p_is_test: boolean; p_merchant_id: string };
         Returns: {
@@ -71616,6 +71554,10 @@ export type Database = {
         };
       };
       rpc_developer_session: { Args: { p_activity?: boolean }; Returns: Json };
+      rpc_discovery_banner_delete: { Args: { p_id: string }; Returns: Json };
+      rpc_discovery_banner_reorder: { Args: { p_ids: string[] }; Returns: Json };
+      rpc_discovery_banner_save: { Args: { p_banner: Json; p_id: string }; Returns: Json };
+      rpc_discovery_banner_set_active: { Args: { p_active: boolean; p_id: string }; Returns: Json };
       rpc_dispatch_assign_manual: {
         Args: { p_job_id: string; p_reason: string; p_rider_id: string };
         Returns: Json;
@@ -73093,6 +73035,12 @@ export type Database = {
         Args: { p_host_id: string };
         Returns: Database['public']['Enums']['host_status'];
       };
+      rpc_host_invite_member: {
+        Args: { p_email: string; p_host_id: string; p_role?: string; p_units?: string[] };
+        Returns: Json;
+      };
+      rpc_host_invite_revoke: { Args: { p_invite_id: string }; Returns: Json };
+      rpc_host_invites_accept: { Args: Record<PropertyKey, never>; Returns: Json };
       rpc_host_listing_checklist: {
         Args: { p_host_id: string };
         Returns: {
@@ -73119,6 +73067,11 @@ export type Database = {
         Args: { p_entry: Json; p_host_id: string; p_id: string };
         Returns: string;
       };
+      rpc_host_member_remove: { Args: { p_host_id: string; p_user_id: string }; Returns: Json };
+      rpc_host_member_update: {
+        Args: { p_host_id: string; p_role: string; p_units?: string[]; p_user_id: string };
+        Returns: Json;
+      };
       rpc_host_message_read: { Args: { p_conversation: string }; Returns: Json };
       rpc_host_message_reply: {
         Args: { p_body: string; p_conversation: string; p_idempotency_key?: string };
@@ -73136,6 +73089,7 @@ export type Database = {
         };
         Returns: Json;
       };
+      rpc_host_my_sessions: { Args: Record<PropertyKey, never>; Returns: Json };
       rpc_host_package_archive: { Args: { p_package_id: string }; Returns: Json };
       rpc_host_package_upsert: {
         Args: { p_host_id: string; p_package: Json; p_package_id?: string };
@@ -73168,6 +73122,7 @@ export type Database = {
       rpc_host_payout_mine: { Args: { p_host_id: string }; Returns: Json };
       rpc_host_payout_verify: { Args: { p_host_id: string; p_version: number }; Returns: Json };
       rpc_host_payouts: { Args: Record<PropertyKey, never>; Returns: Json };
+      rpc_host_priority_rules_set: { Args: { p_host_id: string; p_rules: Json }; Returns: Json };
       rpc_host_reapply: {
         Args: { p_host_id: string };
         Returns: Database['public']['Enums']['host_status'];
@@ -73497,6 +73452,7 @@ export type Database = {
         };
         Returns: Json;
       };
+      rpc_host_team: { Args: { p_host_id: string }; Returns: Json };
       rpc_host_verify: {
         Args: { p_evidence?: Json; p_host_id: string; p_method: string };
         Returns: {
@@ -74400,6 +74356,7 @@ export type Database = {
           rider_parking: string | null;
           self_suspended: Json | null;
           settlement_account: Json | null;
+          short_description: string | null;
           source_url: string | null;
           status: Database['public']['Enums']['partner_status'];
           status_reason: string | null;
@@ -74541,6 +74498,7 @@ export type Database = {
           rider_parking: string | null;
           self_suspended: Json | null;
           settlement_account: Json | null;
+          short_description: string | null;
           source_url: string | null;
           status: Database['public']['Enums']['partner_status'];
           status_reason: string | null;
@@ -74923,6 +74881,7 @@ export type Database = {
           rider_parking: string | null;
           self_suspended: Json | null;
           settlement_account: Json | null;
+          short_description: string | null;
           source_url: string | null;
           status: Database['public']['Enums']['partner_status'];
           status_reason: string | null;
@@ -75105,6 +75064,7 @@ export type Database = {
           rider_parking: string | null;
           self_suspended: Json | null;
           settlement_account: Json | null;
+          short_description: string | null;
           source_url: string | null;
           status: Database['public']['Enums']['partner_status'];
           status_reason: string | null;
@@ -75226,6 +75186,7 @@ export type Database = {
           rider_parking: string | null;
           self_suspended: Json | null;
           settlement_account: Json | null;
+          short_description: string | null;
           source_url: string | null;
           status: Database['public']['Enums']['partner_status'];
           status_reason: string | null;
@@ -75335,6 +75296,7 @@ export type Database = {
           rider_parking: string | null;
           self_suspended: Json | null;
           settlement_account: Json | null;
+          short_description: string | null;
           source_url: string | null;
           status: Database['public']['Enums']['partner_status'];
           status_reason: string | null;
@@ -75371,6 +75333,10 @@ export type Database = {
           p_merchant_id: string;
           p_name?: string;
         };
+        Returns: string;
+      };
+      rpc_merchant_set_short_description: {
+        Args: { p_merchant_id: string; p_text: string };
         Returns: string;
       };
       rpc_merchant_set_subcategory: {
@@ -75462,6 +75428,7 @@ export type Database = {
           rider_parking: string | null;
           self_suspended: Json | null;
           settlement_account: Json | null;
+          short_description: string | null;
           source_url: string | null;
           status: Database['public']['Enums']['partner_status'];
           status_reason: string | null;
@@ -75528,6 +75495,11 @@ export type Database = {
       };
       rpc_merchant_setup_review_dismiss: { Args: { p_review_id: string }; Returns: Json };
       rpc_merchant_setup_todo: { Args: { p_merchant_id: string }; Returns: Json };
+      rpc_merchant_signed_copy_email: { Args: { p_merchant_id: string }; Returns: Json };
+      rpc_merchant_signed_copy_email_resend: {
+        Args: { p_document: string; p_merchant_id: string; p_reason?: string };
+        Returns: Json;
+      };
       rpc_merchant_soft_delete: {
         Args: { p_confirmation_name: string; p_merchant_id: string; p_reason: string };
         Returns: Json;
@@ -75649,6 +75621,7 @@ export type Database = {
           rider_parking: string | null;
           self_suspended: Json | null;
           settlement_account: Json | null;
+          short_description: string | null;
           source_url: string | null;
           status: Database['public']['Enums']['partner_status'];
           status_reason: string | null;
@@ -76010,6 +75983,10 @@ export type Database = {
           p_vendor_id?: string;
         };
         Returns: string;
+      };
+      rpc_office_expense_unpay: {
+        Args: { p_id: string; p_reason: string };
+        Returns: undefined;
       };
       rpc_operations_list: {
         Args: {
@@ -77547,6 +77524,10 @@ export type Database = {
       rpc_rider_phone_change_start: { Args: { p_kind: string; p_phone: string }; Returns: Json };
       rpc_rider_phone_change_verify: {
         Args: { p_challenge_id: string; p_code: string };
+        Returns: Json;
+      };
+      rpc_rider_pickup_problem: {
+        Args: { p_details: string; p_order_id: string; p_photo_paths?: string[]; p_reason: string };
         Returns: Json;
       };
       rpc_rider_reference_log: {
@@ -80948,6 +80929,9 @@ export type Database = {
       };
       pricing_v: {
         Row: {
+          api_airport_transfer: number | null;
+          api_intercity_transfer: number | null;
+          api_venue_booking: number | null;
           cash_handling: number | null;
           category: string | null;
           city_id: string | null;

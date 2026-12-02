@@ -3,16 +3,16 @@
 import { cn } from '@nexg/ui';
 import * as React from 'react';
 
-/** Played in this order, then round again. The gentleman clip opens (owner, 22 Nov 2026). */
+/** Played in this order, then round again. The owner's two NexG clips open (owner, 1 Dec 2026). */
 const CLIPS = [
-  '/videos/hero/hero-gentleman.mp4',
-  '/videos/hero/hero-1.mp4',
+  '/videos/hero/nexg-hero-1.mp4',
+  '/videos/hero/nexg-hero-2.mp4',
   '/videos/hero/hero-2.mp4',
   '/videos/hero/hero-3.mp4',
 ];
 
 /**
- * The opening clip's own first frame (frame 0 of hero-gentleman.mp4, as
+ * The opening clip's own first frame (frame 0 of nexg-hero-1.mp4, as
  * WebP). It is the first thing painted, so the hero opens on the video and
  * playback takes over with no visible change. Regenerate it if that clip
  * changes.

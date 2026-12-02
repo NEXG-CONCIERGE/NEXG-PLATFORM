@@ -22,10 +22,10 @@ export const EXPENSE_CATEGORIES: Record<string, { label: string; color: string }
 };
 
 export const EXPENSE_STATUS: Record<string, { label: string; tone: Tone }> = {
-  /* Recorded. The database calls it approved; submitted is left over from
+  /* Recorded, not paid yet. The database calls it approved; submitted is left over from
      when a second person approved each one, and reads the same. */
-  approved: { label: 'Recorded', tone: 'blue' },
-  submitted: { label: 'Recorded', tone: 'blue' },
+  approved: { label: 'Not Paid', tone: 'amber' },
+  submitted: { label: 'Not Paid', tone: 'amber' },
   paid: { label: 'Paid', tone: 'green' },
   rejected: { label: 'Turned Down', tone: 'red' },
   cancelled: { label: 'Cancelled', tone: 'grey' },

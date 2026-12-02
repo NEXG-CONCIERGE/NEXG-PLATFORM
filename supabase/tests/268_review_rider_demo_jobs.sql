@@ -80,7 +80,9 @@ select throws_ok(
 select is((public.cron_review_rider_demo() ->> 'offered')::int, 0, 'offline: no demo');
 
 update public.rider set presence = 'online' where id = 'c2680000-0000-4000-8000-000000000031';
-select is((public.cron_review_rider_demo() ->> 'offered')::int, 1, 'online: a demo delivery is offered');
+-- Going online offers the demo at once (20270379000100); the timer has nothing left to do.
+select is((select count(*)::int from dispatch.review_demo where rider_id = 'c2680000-0000-4000-8000-000000000031'),
+  1, 'online: a demo delivery is offered');
 select is((select concat_ws('|', o.stage, o.merchant_id, p.is_test, p.state)
              from public.order o join public.payment p on p.order_id = o.id where o.id = pg_temp.demo()),
   'ready|c2680000-0000-4000-8000-00000000000a|t|paid',

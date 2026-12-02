@@ -268,6 +268,17 @@ export const EMAIL_PURPOSES: EmailPurpose[] = [
     templates: ['partner_merchant_live', 'bell_merchant.live'],
   },
   {
+    key: 'merchant.signed_documents',
+    label: 'Signed documents, attached for safe keeping',
+    area: 'Onboarding and verification',
+    audience: M,
+    tone: 'green',
+    eyebrow: 'SIGNED DOCUMENTS',
+    actionLabel: 'Open your documents',
+    sender: 'outbox',
+    templates: ['partner_merchant_signed_documents'],
+  },
+  {
     key: 'merchant.document_approved',
     label: 'Document approved',
     area: 'Onboarding and verification',

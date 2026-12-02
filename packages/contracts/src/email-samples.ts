@@ -49,6 +49,27 @@ const SAMPLES: Record<string, Sample> = {
       preheader: 'Your business is live. Your signed merchant agreement is attached.',
     },
   },
+  /* What fn_merchant_signed_copies_queue sends for both documents (20270371000100). */
+  'merchant.signed_documents': {
+    subject: 'Your signed agreements with NexG',
+    content: {
+      title: 'Your signed agreements with NexG',
+      greeting: 'Hi Amina,',
+      intro:
+        'NexG has signed the merchant agreement and data processing agreement that Karibu Kitchen accepted. The signed copies are attached to this email as PDFs: keep them somewhere safe for your records.',
+      rows: [
+        ['Merchant agreement', 'NXG-MA-3F9A1C2B7D4E'],
+        ['Data processing agreement', 'NXG-DPA-8C2D4E6F1A3B'],
+      ],
+      action: { label: 'Open your documents', url: 'https://nexgapp.com/merchant/documents' },
+      callout: {
+        title: 'Download them again any time',
+        body: 'Signed copies stay in Business › Documents in your dashboard.',
+      },
+      closing: 'Questions about these documents? Reply to this email.',
+      preheader: 'Signed by NexG and attached as PDF, for your records.',
+    },
+  },
   'merchant.other': {
     subject: 'Your menu changes are live',
     content: {

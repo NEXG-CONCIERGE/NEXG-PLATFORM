@@ -1064,6 +1064,24 @@
 .mo-email-code-error {
   color: var(--mo-warn);
 }
+.mo-email-owner {
+  display: grid;
+  gap: 6px;
+  margin-top: 8px;
+}
+.mo-email-different {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  font-size: 13px;
+  font-weight: 650;
+  cursor: pointer;
+}
+.mo-email-different input {
+  width: 16px;
+  height: 16px;
+  accent-color: var(--mo-green);
+}
 .mo-submit-requirement {
   align-self: center;
   color: var(--mo-muted);

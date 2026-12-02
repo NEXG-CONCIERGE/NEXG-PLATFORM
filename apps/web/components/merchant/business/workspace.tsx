@@ -11,7 +11,7 @@ import {
 import { AlertCircle, Download, FileText, MapPin, Package } from 'lucide-react';
 import { MerchantLivePreviewShell } from '../live-preview-shell';
 import { useMerchantOnboardingDemoContext } from '../merchant-onboarding-demo-provider';
-import { saveBrandImage } from './brand-upload';
+import { saveBrandImage, saveShortDescription } from './brand-upload';
 import { ActivityEditor, DocumentEditor, LocationEditor, MemberEditor } from './editors';
 import {
   blockingImpact,
@@ -423,6 +423,29 @@ export function BusinessWorkspace({
       setBusy(false);
     }
   }
+  /**
+   * Saves a live business's short description straight away. It belongs to
+   * the whole business, so it saves from any location view.
+   */
+  async function saveDescription(text: string) {
+    if (!liveBrand || busy) return;
+    setBusy(true);
+    setError('');
+    setNotice('Saving…');
+    try {
+      const value = await saveShortDescription(liveBrand.merchantId, text);
+      setProfileDraft((current) => (current ? { ...current, description: value } : current));
+      setData((current) =>
+        current ? { ...current, profile: { ...current.profile, description: value } } : current,
+      );
+      setNotice(value ? 'Description saved. Guests see it on your store.' : 'Description removed.');
+    } catch (e) {
+      setNotice('');
+      setError(e instanceof Error ? e.message : 'The description could not be saved. Try again.');
+    } finally {
+      setBusy(false);
+    }
+  }
   function requestChange(kind: string) {
     setRequest({ kind, text: '' });
     setError('');
@@ -689,6 +712,7 @@ export function BusinessWorkspace({
                   preview={showPreview}
                   message={message}
                   {...(liveBrand && !busy ? { onImage: saveImage } : {})}
+                  {...(liveBrand ? { onDescription: saveDescription, saving: busy } : {})}
                 />
               ) : tab === 'activities' ? (
                 <ActivitiesView {...viewProps} />

@@ -1,7 +1,9 @@
 import { dpaSigningContext } from '@/lib/merchant-dpa-signing';
+import { signedCopyEmails } from '@/lib/merchant-signed-copy-email';
 import { createClient } from '@/lib/supabase/server';
 
 import { IssueDpaButton } from './issue-dpa-button';
+import { SignedCopyEmailStatus } from './signed-copy-email';
 
 const day = (iso: string) =>
   new Date(iso).toLocaleString('en-KE', {
@@ -64,6 +66,8 @@ export async function MerchantDpaAccepted({ merchantId }: { merchantId: string }
   const earlier = record?.acceptances.filter((entry) => !entry.current) ?? [];
   const signing =
     current && !current.storage_path ? (await dpaSigningContext(client, merchantId)).context : null;
+  const copy =
+    current?.storage_path != null ? (await signedCopyEmails(client, merchantId)).emails?.dpa : null;
   return (
     <section
       aria-labelledby="merchant-dpa"
@@ -112,6 +116,11 @@ export async function MerchantDpaAccepted({ merchantId }: { merchantId: string }
                 >
                   Download signed DPA (PDF)
                 </a>
+                <SignedCopyEmailStatus
+                  merchantId={merchantId}
+                  document="dpa"
+                  email={copy?.reference === current.reference ? copy : null}
+                />
               </>
             ) : signing?.missing.length ? (
               <div className="mt-2">

@@ -112,8 +112,16 @@ describe('branded finance documents', () => {
         { label: 'Experiences', icon: 'ticket', cents: 10000000 },
         { label: 'Other services', icon: 'grid', cents: 8000000 },
       ],
+      days: [
+        { day: '2026-11-02', revenueCents: 4000000, expensesCents: 1500000 },
+        { day: '2026-11-03', revenueCents: 2500000, expensesCents: 0 },
+        { day: '2026-11-17', revenueCents: 0, expensesCents: 2200000 },
+      ],
+      generatedBy: 'Test Staff',
       company: documentCompany('+254700000000'),
+      createdAt: new Date('2026-12-02T11:05:00Z'),
     });
+    expect(r.pages).toBe(2);
     await check(r.bytes, 'Financial Report NEXG-FR-2026-00011');
     keep('report.pdf', r.bytes);
   }, 30_000);

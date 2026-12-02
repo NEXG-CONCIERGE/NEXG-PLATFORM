@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type FocusEvent, type TransitionEvent } from 'react';
 import { Binoculars, CarFront, ChevronLeft, ChevronRight, ConciergeBell, Crown, Flower2, Package, PawPrint, Pause, Pill, Plane, Play, Shirt, ShoppingBasket, Smartphone,
   Sparkles, Store, Ticket, Trophy, Truck, UtensilsCrossed, WashingMachine, Wine, type LucideIcon } from 'lucide-react';
-import { homepageFeatures } from '../data/homepageFeatures';
+import type { HomepageFeature } from '../data/homepageBanners';
 import './homepage.css';
 
 const ROTATION_INTERVAL = 6000;
@@ -50,7 +50,7 @@ function TagIcon({ categoryId }: { categoryId: string }) {
   return <Icon className="homepage-feature-card__tag-icon" size={15} strokeWidth={1.75} aria-hidden="true" />;
 }
 
-export function HomepageFeatureCarousel({ onCategory }: { onCategory: (id: string) => void }) {
+export function HomepageFeatureCarousel({ features: homepageFeatures, onCategory }: { features: readonly HomepageFeature[]; onCategory: (id: string) => void }) {
   const viewportRef = useRef<HTMLDivElement>(null);
   const observedCount = useRef(initialCardCount());
   const [layout, setLayout] = useState(() => ({ width: 0, count: initialCardCount(), step: 0, leadingInset: 0, cardWidth: 0 }));

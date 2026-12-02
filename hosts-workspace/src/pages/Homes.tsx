@@ -911,9 +911,65 @@ export function PropertiesPage() {
             </Panel>
           )}
           <Pager page={currentPage} total={list.length} pageSize={pageSize} onChange={setPage} />
+          <ArchivedList />
         </>
       )}
     </div>
+  );
+}
+
+/* Archived properties and units (archived from the phone app), each with
+   Restore. A restored one comes back paused: off NEXG Stays until turned on. */
+function ArchivedList() {
+  const w = useWorkspace();
+  const [busy, setBusy] = useState('');
+  const { properties, units } = w.archived;
+  if (!properties.length && !units.length) return null;
+  const rows = [
+    ...properties.map((p) => ({
+      id: p.id,
+      collection: 'properties' as const,
+      label: p.name,
+      kind: 'Property',
+    })),
+    ...units.map((u) => ({
+      id: u.id,
+      collection: 'units' as const,
+      label: (u.propertyId ? w.propertyLabel(u.propertyId) + ' · ' : '') + u.name,
+      kind: 'Unit',
+    })),
+  ];
+  return (
+    <Panel className="archived-list">
+      <h2>Archived ({rows.length})</h2>
+      <p className="muted">
+        Off the properties page and NEXG Stays. Restore one to bring it back, paused.
+      </p>
+      <Table>
+        <tbody>
+          {rows.map((row) => (
+            <tr key={row.collection + row.id}>
+              <td>{row.label}</td>
+              <td>{row.kind}</td>
+              <td>
+                {w.propertyWrites && (
+                  <Button
+                    disabled={busy !== ''}
+                    onClick={async () => {
+                      setBusy(row.id);
+                      await w.run({ type: 'unarchive', collection: row.collection, id: row.id });
+                      setBusy('');
+                    }}
+                  >
+                    {busy === row.id ? 'Restoring…' : 'Restore'}
+                  </Button>
+                )}
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </Table>
+    </Panel>
   );
 }
 function addDay(date: string, n: number) {

@@ -161,6 +161,7 @@ export default async function VerificationPage({
       .from('document_requirement')
       .select('label, required, essential, has_expiry, applies_when, sort')
       .eq('owner_type', 'merchant')
+      .eq('required', true)
       .order('sort'),
   ]);
 

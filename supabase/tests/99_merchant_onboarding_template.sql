@@ -195,8 +195,9 @@ select is(
   array['gr_substitution_confirmed'], 'a confirmation must be Yes to count');
 
 select ok(pg_temp.docs('0e710000-0000-4000-8000-0000000000c1')
-            @> array['business_permit', 'business_registration_cert', 'kra_pin', 'transfer_compliance_bundle'],
-  'every merchant is asked for the permit, KRA PIN and registration certificates; transfers owe their bundle');
+            @> array['business_permit', 'business_registration_cert', 'kra_pin']
+          and not (pg_temp.docs('0e710000-0000-4000-8000-0000000000c1') && array['transfer_compliance_bundle']),
+  'every merchant is asked for the permit, KRA PIN and registration certificates; transfers no longer owe their bundle');
 select ok(not (pg_temp.docs('0e710000-0000-4000-8000-0000000000c1') && array['owner_id']),
   'nobody is asked for the owner ID any more (20270126000200)');
 select ok(pg_temp.docs('0e710000-0000-4000-8000-0000000000c3') @> array['business_permit'],

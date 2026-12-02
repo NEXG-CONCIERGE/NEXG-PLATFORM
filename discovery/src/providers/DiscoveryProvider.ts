@@ -102,6 +102,8 @@ export interface Merchant {
   items: CatalogItem[];
   itemsCount?: EngineSchemas['Count'];
   itemsCompletion?: EngineSchemas['PublicMerchant']['itemsCompletion'];
+  /** Storefronts only: the merchant's own short description (up to 160 characters). */
+  about?: string;
   /** Storefronts only: a running promotion with the merchant's own picture or video, approved by NexG. */
   promotion?: StorePromotion;
 }

@@ -51,6 +51,11 @@ function read(): CartState {
   }
 }
 
+/** Items in this browser's stored basket, for pages outside <CartProvider>. */
+export function storedCartCount(): number {
+  return read().lines.reduce((n, l) => n + (Number(l.quantity) || 0), 0);
+}
+
 function write(next: CartState) {
   try {
     window.localStorage.setItem(KEY, JSON.stringify(next));

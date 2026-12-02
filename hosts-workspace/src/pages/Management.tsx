@@ -24,6 +24,7 @@ import {
   money,
   totals,
   type Collection,
+  type Member,
   type RecordItem,
   type Settings,
   type Stay,
@@ -128,7 +129,7 @@ function printRows(title: string, headers: string[], rows: unknown[][], subtitle
     printPaper = palette.getPropertyValue('--paper').trim(),
     printLine = palette.getPropertyValue('--line').trim();
   popup.document.write(
-    `<!doctype html><html lang="en"><meta charset="utf-8"><title>${escapeHtml(title)}</title><style>body{font:13px/1.5 system-ui;color:${printInk};margin:36px}h1{font-size:25px;margin-bottom:5px}p{color:${printMuted}}table{width:100%;border-collapse:collapse;margin-top:24px}th,td{text-align:left;padding:11px;border-bottom:1px solid ${printLine}}th{background:${printPaper};font-size:11px}footer{margin-top:25px;font-size:11px;color:${printMuted}}@media print{body{margin:15mm}}</style><h1>${escapeHtml(title)}</h1><p>${escapeHtml(subtitle)}</p><table><thead><tr>${headers.map((header) => `<th>${escapeHtml(header)}</th>`).join('')}</tr></thead><tbody>${rows.map((row) => `<tr>${row.map((value) => `<td>${escapeHtml(value)}</td>`).join('')}</tr>`).join('')}</tbody></table><footer>Frontend preview. These are manually recorded sample records, not bank or provider confirmations.</footer></html>`,
+    `<!doctype html><html lang="en"><meta charset="utf-8"><title>${escapeHtml(title)}</title><style>body{font:13px/1.5 system-ui;color:${printInk};margin:36px}h1{font-size:25px;margin-bottom:5px}p{color:${printMuted}}table{width:100%;border-collapse:collapse;margin-top:24px}th,td{text-align:left;padding:11px;border-bottom:1px solid ${printLine}}th{background:${printPaper};font-size:11px}footer{margin-top:25px;font-size:11px;color:${printMuted}}@media print{body{margin:15mm}}</style><h1>${escapeHtml(title)}</h1><p>${escapeHtml(subtitle)}</p><table><thead><tr>${headers.map((header) => `<th>${escapeHtml(header)}</th>`).join('')}</tr></thead><tbody>${rows.map((row) => `<tr>${row.map((value) => `<td>${escapeHtml(value)}</td>`).join('')}</tr>`).join('')}</tbody></table><footer>Records entered in your NexG host workspace. Not a bank or M-Pesa statement.</footer></html>`,
   );
   popup.document.close();
   popup.focus();
@@ -1866,13 +1867,17 @@ export function SettingsPage() {
         <div className="mg-panel-heading">
           <div>
             <h2>Team and access</h2>
-            <p>See the roles and units assigned to your workspace members.</p>
+            <p>
+              {owner
+                ? 'Invite people by email, choose what they can see, and remove access.'
+                : 'See the roles and units assigned to your workspace members.'}
+            </p>
           </div>
-          {owner && <Button onClick={() => go('inbox', 'new')}>Request an access change</Button>}
         </div>
+        {owner && <TeamInvite saving={saving} action={action} />}
         <Records
           rows={data.team}
-          headers={['Person', 'Role / property scope', 'State']}
+          headers={['Person', 'Role / property scope', 'State', '']}
           label="Team access"
           renderRow={(member) => (
             <tr key={member.id}>
@@ -1900,6 +1905,15 @@ export function SettingsPage() {
               </td>
               <td>
                 <Status value={member.status} />
+              </td>
+              <td>
+                <TeamRowActions
+                  member={member}
+                  owner={owner}
+                  self={member.id === actor.id}
+                  saving={saving}
+                  action={action}
+                />
               </td>
             </tr>
           )}
@@ -2134,13 +2148,17 @@ export function SettingsPage() {
                 />
               </FormField>
             </div>
-            <Toggle
-              label="Room folios"
-              detail="NexG manages charge-to-room access for eligible accounts."
-              checked={saved.folioEnabled}
-              onChange={() => {}}
-              disabled
-            />
+            {/* NexG staff switch folios on or off; the host only sees the state. */}
+            <FormField label="Room folios (charge to room)">
+              <input
+                value={
+                  saved.folioEnabled
+                    ? 'On. Guests can charge orders to their room.'
+                    : 'Off. Ask NexG billing support to turn it on.'
+                }
+                readOnly
+              />
+            </FormField>
             <div className="mg-row-actions">
               <Button onClick={() => go('finances', 'invoices')}>
                 Open finances <Icon name="right" size={16} />
@@ -2371,6 +2389,231 @@ export function SettingsPage() {
           <Button onClick={exportWorkspace}>Export workspace</Button>
         </div>
       )}
+    </div>
+  );
+}
+
+type TeamAction = (command: {
+  type: 'team';
+  record: Record<string, unknown>;
+}) => Promise<boolean | undefined>;
+
+/* Every unit, or a chosen few. An owner always sees every unit. */
+function UnitPicker({
+  value,
+  onChange,
+  disabled,
+}: {
+  value: string[] | null;
+  onChange: (next: string[] | null) => void;
+  disabled?: boolean;
+}) {
+  const { data, unitLabel } = useWorkspace();
+  return (
+    <div className="mg-unit-picker">
+      <label className="mg-check">
+        <input
+          type="checkbox"
+          checked={value === null}
+          disabled={disabled}
+          onChange={(e) => onChange(e.target.checked ? null : [])}
+        />
+        Every unit
+      </label>
+      {value !== null &&
+        data.units.map((unit) => (
+          <label key={unit.id} className="mg-check">
+            <input
+              type="checkbox"
+              checked={value.includes(unit.id)}
+              disabled={disabled}
+              onChange={(e) =>
+                onChange(
+                  e.target.checked ? [...value, unit.id] : value.filter((id) => id !== unit.id),
+                )
+              }
+            />
+            {unitLabel(unit.id)}
+          </label>
+        ))}
+    </div>
+  );
+}
+
+function TeamInvite({ saving, action }: { saving: boolean; action: TeamAction }) {
+  const [email, setEmail] = useState('');
+  const [role, setRole] = useState<'manager' | 'owner'>('manager');
+  const [units, setUnits] = useState<string[] | null>(null);
+  const limitedButEmpty = role === 'manager' && units !== null && units.length === 0;
+
+  async function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!email.trim() || limitedButEmpty) return;
+    const ok = await action({
+      type: 'team',
+      record: {
+        op: 'invite',
+        email: email.trim(),
+        role,
+        ...(role === 'manager' && units ? { units } : {}),
+      },
+    });
+    if (ok) {
+      setEmail('');
+      setRole('manager');
+      setUnits(null);
+    }
+  }
+
+  return (
+    <form className="mg-settings-form" onSubmit={(event) => void submit(event)}>
+      <div className="mg-form-grid">
+        <FormField label="Email address">
+          <input
+            type="email"
+            required
+            maxLength={254}
+            value={email}
+            placeholder="name@example.com"
+            disabled={saving}
+            onChange={(e) => setEmail(e.target.value)}
+          />
+        </FormField>
+        <FormField label="Role">
+          <select
+            value={role}
+            disabled={saving}
+            onChange={(e) => setRole(e.target.value === 'owner' ? 'owner' : 'manager')}
+          >
+            <option value="manager">Manager</option>
+            <option value="owner">Owner (full control, every unit)</option>
+          </select>
+        </FormField>
+        {role === 'manager' && (
+          <FormField label="Units they can see" wide>
+            <UnitPicker value={units} onChange={setUnits} disabled={saving} />
+          </FormField>
+        )}
+      </div>
+      <p className="mg-small-note">
+        They get an email and join by signing in at nexgapp.com/hosts/sign-in with this address.
+      </p>
+      <div className="mg-row-actions">
+        <Button
+          variant="primary"
+          type="submit"
+          disabled={saving || !email.trim() || limitedButEmpty}
+        >
+          Send invitation
+        </Button>
+      </div>
+    </form>
+  );
+}
+
+function TeamRowActions({
+  member,
+  owner,
+  self,
+  saving,
+  action,
+}: {
+  member: Member;
+  owner: boolean;
+  self: boolean;
+  saving: boolean;
+  action: TeamAction;
+}) {
+  const [editing, setEditing] = useState(false);
+  const [role, setRole] = useState<'manager' | 'owner'>(
+    member.role === 'Owner' ? 'owner' : 'manager',
+  );
+  const [units, setUnits] = useState<string[] | null>(member.unitIds ?? null);
+
+  if (member.inviteId) {
+    return owner ? (
+      <Button
+        disabled={saving}
+        onClick={() => {
+          if (window.confirm(`Withdraw the invitation to ${member.email}?`))
+            void action({ type: 'team', record: { op: 'revoke', inviteId: member.inviteId } });
+        }}
+      >
+        Withdraw
+      </Button>
+    ) : null;
+  }
+
+  if (self) {
+    return (
+      <Button
+        disabled={saving}
+        onClick={() => {
+          if (window.confirm('Leave this host team? You lose access to this workspace.'))
+            void action({ type: 'team', record: { op: 'remove', userId: member.id } });
+        }}
+      >
+        Leave team
+      </Button>
+    );
+  }
+
+  if (!owner) return null;
+
+  if (!editing) {
+    return (
+      <div className="mg-row-actions">
+        <Button disabled={saving} onClick={() => setEditing(true)}>
+          Change access
+        </Button>
+        <Button
+          disabled={saving}
+          onClick={() => {
+            if (window.confirm(`Remove ${member.name} from the team?`))
+              void action({ type: 'team', record: { op: 'remove', userId: member.id } });
+          }}
+        >
+          Remove
+        </Button>
+      </div>
+    );
+  }
+
+  return (
+    <div className="mg-team-edit">
+      <select
+        aria-label="Role"
+        value={role}
+        disabled={saving}
+        onChange={(e) => setRole(e.target.value === 'owner' ? 'owner' : 'manager')}
+      >
+        <option value="manager">Manager</option>
+        <option value="owner">Owner</option>
+      </select>
+      {role === 'manager' && <UnitPicker value={units} onChange={setUnits} disabled={saving} />}
+      <div className="mg-row-actions">
+        <Button
+          variant="primary"
+          disabled={saving || (role === 'manager' && units !== null && units.length === 0)}
+          onClick={async () => {
+            const ok = await action({
+              type: 'team',
+              record: {
+                op: 'update',
+                userId: member.id,
+                role,
+                ...(role === 'manager' && units ? { units } : {}),
+              },
+            });
+            if (ok) setEditing(false);
+          }}
+        >
+          Save
+        </Button>
+        <Button disabled={saving} onClick={() => setEditing(false)}>
+          Cancel
+        </Button>
+      </div>
     </div>
   );
 }

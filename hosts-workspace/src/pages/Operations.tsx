@@ -557,33 +557,7 @@ export function OperationsPage() {
     );
   };
 
-  const renderPriorityRules = () => (
-    <Panel className="nxops-table-panel">
-      <div className="nxops-section-heading">
-        <h2>Request priority rules</h2>
-        <span>Response targets used by NexG and your host team.</span>
-      </div>
-      <Table>
-        <thead>
-          <tr>
-            <th>Priority</th>
-            <th>Response target</th>
-          </tr>
-        </thead>
-        <tbody>
-          {data.priorityRules.map((rule) => (
-            <tr key={rule.id}>
-              <td>{rule.title}</td>
-              <td>{String(rule.minutes)} minutes</td>
-            </tr>
-          ))}
-        </tbody>
-      </Table>
-      {!data.priorityRules.length && (
-        <p className="nxops-muted">NexG defaults apply for this workspace.</p>
-      )}
-    </Panel>
-  );
+  const renderPriorityRules = () => <PriorityRules />;
 
   const renderHandoffs = () => {
     const current = validPage(tablePage, scopedUnits.length, rowSize);
@@ -1261,5 +1235,123 @@ export function HelpPage() {
         </button>
       </footer>
     </div>
+  );
+}
+
+const PRIORITIES = [
+  { priority: 'high', title: 'Urgent', minutes: 15 },
+  { priority: 'medium', title: 'Normal', minutes: 60 },
+  { priority: 'low', title: 'Low', minutes: 240 },
+] as const;
+
+/* Reply time per priority. Owners edit; everyone else reads. Rows not set
+   yet show NexG's defaults. */
+function PriorityRules() {
+  const { data, actor, run } = useWorkspace();
+  const owner = actor.role === 'Owner';
+  const saved = PRIORITIES.map((base) => {
+    const rule = data.priorityRules.find((row) => row.id === base.priority);
+    return {
+      priority: base.priority,
+      label: rule?.title ? String(rule.title) : base.title,
+      minutes: typeof rule?.minutes === 'number' ? rule.minutes : base.minutes,
+    };
+  });
+  const [rules, setRules] = useState(saved);
+  const [saving, setSaving] = useState(false);
+  const changed = JSON.stringify(rules) !== JSON.stringify(saved);
+  const valid = rules.every(
+    (rule) =>
+      rule.label.trim() &&
+      Number.isInteger(rule.minutes) &&
+      rule.minutes >= 1 &&
+      rule.minutes <= 10080,
+  );
+
+  return (
+    <Panel className="nxops-table-panel">
+      <div className="nxops-section-heading">
+        <h2>Request priority rules</h2>
+        <span>How quickly each kind of guest request should get a reply.</span>
+      </div>
+      <Table>
+        <thead>
+          <tr>
+            <th>Priority</th>
+            <th>Name</th>
+            <th>Reply within (minutes)</th>
+          </tr>
+        </thead>
+        <tbody>
+          {rules.map((rule, index) => (
+            <tr key={rule.priority}>
+              <td>
+                {rule.priority === 'high' ? 'High' : rule.priority === 'medium' ? 'Medium' : 'Low'}
+              </td>
+              <td>
+                {owner ? (
+                  <input
+                    aria-label={'Name for ' + rule.priority + ' priority'}
+                    value={rule.label}
+                    maxLength={60}
+                    disabled={saving}
+                    onChange={(e) =>
+                      setRules(
+                        rules.map((row, i) =>
+                          i === index ? { ...row, label: e.target.value } : row,
+                        ),
+                      )
+                    }
+                  />
+                ) : (
+                  rule.label
+                )}
+              </td>
+              <td>
+                {owner ? (
+                  <input
+                    type="number"
+                    min={1}
+                    max={10080}
+                    aria-label={'Reply time for ' + rule.priority + ' priority, in minutes'}
+                    value={rule.minutes}
+                    disabled={saving}
+                    onChange={(e) =>
+                      setRules(
+                        rules.map((row, i) =>
+                          i === index
+                            ? { ...row, minutes: Math.round(Number(e.target.value)) }
+                            : row,
+                        ),
+                      )
+                    }
+                  />
+                ) : (
+                  String(rule.minutes) + ' minutes'
+                )}
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </Table>
+      {!data.priorityRules.length && (
+        <p className="nxops-muted">NexG defaults apply until you save your own.</p>
+      )}
+      {owner && (
+        <div className="nxops-toolbar">
+          <Button
+            variant="primary"
+            disabled={saving || !changed || !valid}
+            onClick={async () => {
+              setSaving(true);
+              await run({ type: 'priority-rules', record: { rules } });
+              setSaving(false);
+            }}
+          >
+            {saving ? 'Saving…' : 'Save priority rules'}
+          </Button>
+        </div>
+      )}
+    </Panel>
   );
 }
