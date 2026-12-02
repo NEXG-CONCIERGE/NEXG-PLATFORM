@@ -81,7 +81,7 @@ select is(public.rpc_merchant_verify_phone_code(current_setting('sec.b_stub')::u
 select is(public.rpc_merchant_verify_phone_code(current_setting('sec.b_stub')::uuid, current_setting('sec.b_code')) ->> 'merchant_id',
   current_setting('sec.b_stub'), 'an on-screen code verifies only their own stub');
 reset role;
-select is((select phone_code_attempts from public.merchant where id = current_setting('sec.b_stub')::uuid), 1,
+select is((select phone_code_attempts::int from public.merchant where id = current_setting('sec.b_stub')::uuid), 1,
   'and the wrong try was counted');
 select ok(not exists (select 1 from public.merchant_user where merchant_id = current_setting('sec.a_draft')::uuid
                         and user_id = '5ec00000-0000-4000-8000-0000000000b2'),
