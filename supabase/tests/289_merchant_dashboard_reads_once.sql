@@ -19,15 +19,19 @@ values
 
 insert into public.merchant (id, legal_name, trading_name, category, contact_name,
                              contact_phone, contact_email, city_id, status,
-                             explore_visible, accepting_orders, went_live_at, deleted_at)
+                             explore_visible, accepting_orders, went_live_at,
+                             deleted_at, deleted_until, deletion_state)
 values
   ('c2891000-0000-4000-8000-00000000000a','[Legal 289a] Ltd','[Shop 289a]','restaurant',
    '[Contact]','+254700002891','shop289a@example.test',
-   (select id from public.city where slug = 'nairobi'),'live', true, true, now() - interval '30 days', null),
-  -- Deleted, and so hidden and not live (merchant_deleted_is_hidden).
+   (select id from public.city where slug = 'nairobi'),'live', true, true, now() - interval '30 days',
+   null, null, null),
+  -- Deleted: hidden, not live, with its restore window and saved state
+  -- (merchant_deleted_is_hidden, _window_consistent, deletion_state_consistent).
   ('c2891000-0000-4000-8000-00000000000d','[Legal 289d] Ltd','[Shop 289d]','restaurant',
    '[Contact]','+254700002892','shop289d@example.test',
-   (select id from public.city where slug = 'nairobi'),'under_review', false, false, null, now());
+   (select id from public.city where slug = 'nairobi'),'under_review', false, false, null,
+   now(), now() + interval '30 days', '{}'::jsonb);
 insert into public.merchant_user (merchant_id, user_id, role)
 values ('c2891000-0000-4000-8000-00000000000a','c2890000-0000-4000-8000-000000000001','owner'),
        ('c2891000-0000-4000-8000-00000000000d','c2890000-0000-4000-8000-000000000004','owner');
