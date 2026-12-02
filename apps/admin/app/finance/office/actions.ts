@@ -72,6 +72,18 @@ export async function payExpense(input: {
   return done(error, 'Marked paid');
 }
 
+/** Back to not paid, for one marked paid by mistake. The payment journal is reversed. */
+export async function unpayExpense(id: string, reason: string): Promise<Outcome> {
+  const { error } = await createClient().rpc('rpc_office_expense_unpay', {
+    p_id: id,
+    p_reason: reason,
+  });
+  refresh();
+  if (error?.code === 'PGRST202')
+    return { ok: false, message: 'Marking not paid is not switched on yet. Try again later.' };
+  return done(error, 'Marked not paid');
+}
+
 export async function cancelExpense(id: string, reason: string): Promise<Outcome> {
   const { error } = await createClient().rpc('rpc_office_expense_cancel', {
     p_id: id,

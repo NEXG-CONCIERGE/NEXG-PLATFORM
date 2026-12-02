@@ -75984,6 +75984,10 @@ export type Database = {
         };
         Returns: string;
       };
+      rpc_office_expense_unpay: {
+        Args: { p_id: string; p_reason: string };
+        Returns: undefined;
+      };
       rpc_operations_list: {
         Args: {
           p_area?: string;

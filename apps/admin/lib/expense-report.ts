@@ -62,13 +62,13 @@ export function categoryLabel(key: string): string {
   return EXPENSE_CATEGORIES[key]?.label ?? key;
 }
 
-/** "Paid · M-PESA" or "Recorded". */
+/** "Paid · M-PESA" or "Not paid". */
 export function statusText(row: Pick<ExpenseReportRow, 'status' | 'payment_method'>): string {
   if (row.status === 'paid') {
     const how = row.payment_method ? PAYMENT_METHODS[row.payment_method] : null;
     return how ? `Paid · ${how}` : 'Paid';
   }
-  return 'Recorded';
+  return 'Not paid';
 }
 
 /** Totals, spend by category (largest first) and the list; turned down and cancelled are left out. */
@@ -121,7 +121,7 @@ export function expenseCsvRows(s: ExpenseSummary): (string | number)[][] {
       safe(r.description),
       categoryLabel(r.category),
       safe(r.payee),
-      r.status === 'paid' ? 'Paid' : 'Recorded',
+      r.status === 'paid' ? 'Paid' : 'Not paid',
       r.payment_method ? (PAYMENT_METHODS[r.payment_method] ?? r.payment_method) : '',
       safe(r.payment_reference ?? ''),
       r.paid_on ?? '',
