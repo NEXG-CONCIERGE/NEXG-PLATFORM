@@ -29,7 +29,7 @@ select is(
   'The view calls the hours function once.');
 
 select results_eq(
-  $$ select attname::text, format_type(atttypid, atttypmod)
+  $$ select attname::text collate "default", format_type(atttypid, atttypmod)
        from pg_attribute
       where attrelid = 'public.merchant_public'::regclass and attnum > 0 and not attisdropped
       order by attnum $$,

@@ -280,8 +280,17 @@ _From read-only checks on 1 Dec: postgres, edge and PostgREST logs, `pg_stat_sta
     10 minutes (projections flagged as stale after 25 minutes instead of 5–10), fraud checks every 15
     (the console's fraud page says so), and the review rider demo returns at once when there is
     nothing to do.
+  - `20270386000400_merchant_dashboard_reads_once.sql` (test 289): `merchant_setup_progress_v` worked
+    out readiness about eight times per merchant (the planner copied the call into every column that
+    read it): 18 ms a read warm, 1.6–2.1 ms with an `OFFSET 0` fence, same row. `fn_partner_home`
+    finds the account's business through its own memberships instead of checking every business.
   - Checked, no change needed: `cron_expire_unpaid_mpesa_orders` uses indexes throughout; its 35 s on
     the stress-test copy was 200 orders expired in one run, each firing the 21 triggers on `order`.
+  - Checked, no change needed: the console Stays RPCs take 16 ms or less each once warm (17 timed
+    as a super admin, read-only). The first call on a connection costs up to 114 ms (the function
+    is compiled again per connection), and the Stays pages fire about 18 at once, which is what
+    started the 12:55 stall on 2 Dec. The fix there is in the console: load the tab on screen, not
+    all of them.
 - **Owner's decisions:**
   - **Compute (recommended now):** Supabase Pro ($25/month, including $10 of compute) with Small
     compute (2 GB, about $15/month, so about $5 more than Pro alone). Micro (1 GB, covered by
