@@ -9,7 +9,7 @@
 
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(14);
+select plan(18);
 
 -- 1.
 set local role anon;
@@ -57,6 +57,36 @@ select ok(not has_function_privilege('authenticated', 'public.rpc_order_read_api
   'a signed-in user cannot read API orders around the rate limit');
 select ok(has_function_privilege('service_role', 'public.rpc_order_read_api(text, uuid, integer, timestamptz, uuid)', 'EXECUTE'),
   'the API (service role) still reads orders');
+
+-- 7. Phone codes: a wrong code is counted; an on-screen code does not hand
+--    over another applicant's draft on the same number.
+insert into auth.users (instance_id, id, aud, role, email, encrypted_password, created_at, updated_at, raw_user_meta_data, is_anonymous)
+values
+  ('00000000-0000-0000-0000-000000000000', '5ec00000-0000-4000-8000-0000000000a1', 'authenticated', 'authenticated', null, '', now(), now(), '{}', true),
+  ('00000000-0000-0000-0000-000000000000', '5ec00000-0000-4000-8000-0000000000b2', 'authenticated', 'authenticated', null, '', now(), now(), '{}', true);
+
+set local role authenticated;
+select set_config('request.jwt.claims', '{"sub":"5ec00000-0000-4000-8000-0000000000a1","role":"authenticated","is_anonymous":true}', true);
+select set_config('request.jwt.claim.sub', '5ec00000-0000-4000-8000-0000000000a1', true);
+select set_config('sec.a_draft', public.rpc_merchant_start('Applicant A Shop', 'Applicant A', '+254700000981')::text, true);
+reset role;
+update public.merchant set onboarding_step = 4 where id = current_setting('sec.a_draft')::uuid;
+
+set local role authenticated;
+select set_config('request.jwt.claims', '{"sub":"5ec00000-0000-4000-8000-0000000000b2","role":"authenticated","is_anonymous":true}', true);
+select set_config('request.jwt.claim.sub', '5ec00000-0000-4000-8000-0000000000b2', true);
+select set_config('sec.b_stub', public.rpc_merchant_start('Someone Else', 'B', '+254700000981')::text, true);
+select set_config('sec.b_code', public.rpc_merchant_request_phone_code(current_setting('sec.b_stub')::uuid) ->> 'code', true);
+select is(public.rpc_merchant_verify_phone_code(current_setting('sec.b_stub')::uuid, '000000x') -> 'verified', 'false'::jsonb,
+  'a wrong code is answered, not raised');
+select is(public.rpc_merchant_verify_phone_code(current_setting('sec.b_stub')::uuid, current_setting('sec.b_code')) ->> 'merchant_id',
+  current_setting('sec.b_stub'), 'an on-screen code verifies only their own stub');
+reset role;
+select is((select phone_code_attempts from public.merchant where id = current_setting('sec.b_stub')::uuid), 1,
+  'and the wrong try was counted');
+select ok(not exists (select 1 from public.merchant_user where merchant_id = current_setting('sec.a_draft')::uuid
+                        and user_id = '5ec00000-0000-4000-8000-0000000000b2'),
+  'B did not become an owner of A''s draft');
 
 -- 6.
 select ok(not has_function_privilege('anon', 'net.http_post(text, jsonb, jsonb, jsonb, integer)', 'EXECUTE'),
