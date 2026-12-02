@@ -26,15 +26,18 @@ values
    '[Contact]','+254700002891','shop289a@example.test',
    (select id from public.city where slug = 'nairobi'),'live', true, true, now() - interval '30 days',
    null, null, null),
-  -- Deleted: hidden, not live, with its restore window and saved state
-  -- (merchant_deleted_is_hidden, _window_consistent, deletion_state_consistent).
   ('c2891000-0000-4000-8000-00000000000d','[Legal 289d] Ltd','[Shop 289d]','restaurant',
    '[Contact]','+254700002892','shop289d@example.test',
    (select id from public.city where slug = 'nairobi'),'under_review', false, false, null,
-   now(), now() + interval '30 days', '{}'::jsonb);
+   null, null, null);
 insert into public.merchant_user (merchant_id, user_id, role)
 values ('c2891000-0000-4000-8000-00000000000a','c2890000-0000-4000-8000-000000000001','owner'),
        ('c2891000-0000-4000-8000-00000000000d','c2890000-0000-4000-8000-000000000004','owner');
+-- Then deleted, with its restore window and saved state, as a business is:
+-- members first, deletion after (a deleted business takes no new members).
+update public.merchant
+   set deleted_at = now(), deleted_until = now() + interval '30 days', deletion_state = '{}'::jsonb
+ where id = 'c2891000-0000-4000-8000-00000000000d';
 
 insert into public.host (id, kind, display_name, phone, city_id, status, verified_at, went_live_at)
 values ('c2892000-0000-4000-8000-0000000000c0', 'multi_unit', '[Host 289]', '+254700289000',
