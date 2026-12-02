@@ -267,12 +267,21 @@ _From read-only checks on 1 Dec: postgres, edge and PostgREST logs, `pg_stat_sta
   in calm minutes. They are still wasteful. The finance rebuild deletes and re-inserts six
   projections every 2 minutes even when the ledger has not moved (12% of all statement WAL;
   `fin_calendar_entry` saw 16,153 inserts and as many deletes in 18 hours for 29 rows).
-- **Done (written, not applied):** migration `20270370000100_one_connection_for_the_second_jobs.sql`
-  (test `275_…`, rollback in `supabase/rollback`). One job, `fast-tick`, starts each minute and runs
-  the push sender every 5 s, the dispatch tick every 10 s and the review rider demo every 15 s on
-  that one connection, each call committed on its own (so `now()` stays current, unlike the old
-  dispatch loop in finding 1). About 21 fewer connection starts a minute and one connection for this
-  work during a stall. It needs the release gate and the owner's yes.
+- **Done (written, not applied; each needs the release gate and the owner's yes, and each can go in
+  on its own):**
+  - `20270386000100_one_connection_for_the_second_jobs.sql` (test 286, rollback in
+    `supabase/rollback`). One job, `fast-tick`, starts each minute and runs the push sender and the
+    review rider demo every 5 s and the dispatch tick every 10 s on that one connection, each call
+    committed on its own (so `now()` stays current, unlike the old dispatch loop in finding 1).
+    About 29 fewer connection starts a minute and one connection for this work during a stall.
+  - `20270386000200_merchant_public_hours_once.sql` (test 287): `merchant_public` works out today's
+    hours with one call per merchant instead of three.
+  - `20270386000300_quieter_finance_fraud_and_demo_jobs.sql` (test 288): finance projections every
+    10 minutes (projections flagged as stale after 25 minutes instead of 5–10), fraud checks every 15
+    (the console's fraud page says so), and the review rider demo returns at once when there is
+    nothing to do.
+  - Checked, no change needed: `cron_expire_unpaid_mpesa_orders` uses indexes throughout; its 35 s on
+    the stress-test copy was 200 orders expired in one run, each firing the 21 triggers on `order`.
 - **Owner's decisions:**
   - **Compute (recommended now):** Supabase Pro ($25/month, including $10 of compute) with Small
     compute (2 GB, about $15/month, so about $5 more than Pro alone). Micro (1 GB, covered by

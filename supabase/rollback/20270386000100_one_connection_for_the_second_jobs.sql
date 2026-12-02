@@ -1,4 +1,4 @@
--- Manual rollback for 20270370000100_one_connection_for_the_second_jobs.sql.
+-- Manual rollback for 20270386000100_one_connection_for_the_second_jobs.sql.
 --
 -- This file lives outside supabase/migrations because it must never be
 -- applied automatically. It deletes no data: it puts the three sub-minute
@@ -15,7 +15,7 @@ select cron.schedule('native-push-dispatch', '5 seconds',
   $cron$select public.cron_native_push_dispatch()$cron$);
 select cron.schedule('dispatch-advance', '10 seconds',
   $cron$select dispatch.cron_advance_tick()$cron$);
-select cron.schedule('review-rider-demo', '15 seconds',
+select cron.schedule('review-rider-demo', '5 seconds',
   $cron$select public.cron_review_rider_demo()$cron$);
 
 drop procedure if exists public.cron_fast_tick();

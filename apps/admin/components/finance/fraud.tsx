@@ -272,7 +272,7 @@ export function FlagsTable({
             filtered
               ? 'Try another search, person or check.'
               : mode === 'open'
-                ? 'The checks run every five minutes. Anything they find waits here for a person to confirm or dismiss.'
+                ? 'The checks run every 15 minutes. Anything they find waits here for a person to confirm or dismiss.'
                 : 'Flags confirmed or dismissed in the last 90 days appear here, with who decided and why.'
           }
           {...(filtered
@@ -686,7 +686,7 @@ function RulePanel({ rule, onClose }: { rule: FraudRule; onClose: () => void }) 
         label="Check Is On"
         description={
           enabled
-            ? 'Runs every five minutes and raises flags.'
+            ? 'Runs every 15 minutes and raises flags.'
             : 'Off: nothing new is raised. Flags already raised stay in the queue.'
         }
         checked={enabled}

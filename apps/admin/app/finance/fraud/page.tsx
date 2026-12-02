@@ -32,7 +32,7 @@ type Tab = 'open' | 'reviewed' | 'checks';
 
 /**
  * Finance → Fraud checks: one queue of flags raised by checks that run
- * every five minutes in the database (payments, riders, customers, staff
+ * every 15 minutes in the database (payments, riders, customers, staff
  * and office expenses), each waiting for a person to confirm or dismiss it.
  * Finance sees every flag; rider ops, arriving from Riders, see the riders
  * they work.
@@ -66,7 +66,7 @@ export default async function FraudChecksPage({
       <PageHeader
         icon={ShieldAlert}
         title="Fraud Checks"
-        subtitle="Checks run every five minutes and raise a flag for a person to confirm or dismiss. Nothing is blocked on its own."
+        subtitle="Checks run every 15 minutes and raise a flag for a person to confirm or dismiss. Nothing is blocked on its own."
         actions={!error ? <RunChecksButton /> : undefined}
       />
 
@@ -152,7 +152,7 @@ export default async function FraudChecksPage({
                   ? 'Not run yet'
                   : failedChecks.length > 0
                     ? 'Some checks failed'
-                    : 'Runs every 5 minutes'
+                    : 'Runs every 15 minutes'
               }
               noteTone={failedChecks.length > 0 ? 'bad' : 'muted'}
             />

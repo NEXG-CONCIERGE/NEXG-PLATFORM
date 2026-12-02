@@ -46,13 +46,13 @@ select results_eq(
             ('dispatch-zone-health', '2-59/5 * * * *'),
             ('dispatch-zone-unpause', '2-59/5 * * * *'),
             ('finance-invariants', '4-59/5 * * * *'),
-            ('finance-projections', '1-59/2 * * * *'),
-            ('fraud-checks', '3-59/5 * * * *'),
+            ('finance-projections', '1-59/10 * * * *'),
+            ('fraud-checks', '3-59/15 * * * *'),
             ('native-push-reminders', '*/5 * * * *'),
             ('payments-expire-unpaid', '1-59/5 * * * *'),
             ('paystack-sweep', '*/2 * * * *'),
             ('stay-payments-expire', '1-59/2 * * * *') $$,
-  'The two- and five-minute jobs keep their frequency on different minutes.');
+  'The two- and five-minute jobs start on different minutes (finance projections every 10 and fraud checks every 15 since 20270386000300).');
 
 -- ------------------------------------------------------- the push sender
 

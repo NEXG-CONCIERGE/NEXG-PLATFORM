@@ -1,5 +1,12 @@
--- One connection a minute for the five-, ten- and fifteen-second jobs
--- (database slowdowns of 1 Dec 2026, 06:12-06:24 and 08:53-09:12 UTC).
+-- One connection a minute for the five- and ten-second jobs (database
+-- slowdowns of 1 Dec 2026, 06:12-06:24 and 08:53-09:12 UTC, and of 2 Dec,
+-- 11:10, 11:15, 11:42, 12:15 and 12:55-13:07 UTC, each with pg_cron "job
+-- startup timeout" on these jobs).
+--
+-- Written as 20270369000100 on 1 Dec, renumbered 20270370000100 and then
+-- 20270386000100 at the release gate's request, and changed on 2 Dec for
+-- 20270379000100, which runs the review rider demo every 5 seconds (it was
+-- 15): the demo keeps its 5 seconds here.
 --
 -- What production showed (pg_stat_statements since the 30 Nov 15:17 restart,
 -- 18.4 hours; postgres_logs; cron.job_run_details):
@@ -14,7 +21,7 @@
 --     is off, and this server has only six worker processes, so turning it on
 --     is not an option). The three sub-minute jobs alone open 22 connections a
 --     minute: native-push-dispatch every 5 s, dispatch-advance every 10 s and
---     review-rider-demo every 15 s. That is most of the 40 new connections a
+--     review-rider-demo every 15 s (1 Dec). That is most of the 40 new connections a
 --     minute the server saw (44,389 sessions in 18.4 hours).
 --   * Each of those connections starts cold: every function is compiled and
 --     every statement planned again. With nothing to do, dispatch's tick still
@@ -24,30 +31,34 @@
 --     511 s over 23,554 runs.
 --   * In a stall the scheduler keeps starting all of them on time, so 5 to 10
 --     jobs at once sit on the slow server and slow it further.
+--   * Since 20270379000100 the review rider demo runs every 5 s, so the three
+--     jobs now open 30 connections a minute (12 + 6 + 12).
 --
 -- The change: one job, fast-tick, starts each minute and does the same work
 -- on that one connection, then ends before the next minute:
 --   every 5 s   public.cron_native_push_dispatch()
+--   every 5 s   public.cron_review_rider_demo()
 --   every 10 s  dispatch.cron_advance_tick()
---   every 15 s  public.cron_review_rider_demo()
 -- The three functions are unchanged and keep their cadence. Each call commits
 -- on its own, so now() is current for every call, nothing is held between
 -- calls, and a failed call is rolled back alone; the run is marked failed
 -- afterwards with the names of the calls that failed, as minute-tick does.
+-- Going online still offers the review rider a demo at once: that is the
+-- trigger 20270379000100 added, not this timer.
 --
 -- This is not the old dispatch loop: cron_advance_minute (replaced by
 -- 20270325000100) ran six ticks inside ONE transaction, so now() stood still
 -- and its row locks lasted 50 s. Here every call is its own transaction. What
 -- stays from the old design is one connection that is busy (mostly sleeping)
--- for 55 s of each minute, instead of 22 connection starts.
+-- for 55 s of each minute, instead of 30 connection starts.
 --
 -- In a slow minute a call that overruns its slot makes the loop skip the
 -- slots it missed, as the scheduler would; it never runs calls back to back
 -- to catch up, and it never opens a second connection.
 --
--- Expected effect: about 21 fewer connection starts a minute (30,000 a day);
--- the three functions are compiled and planned once a minute instead of 22
--- times; about 21 fewer run-log rows a minute (each one an insert and two
+-- Expected effect: about 29 fewer connection starts a minute (42,000 a day);
+-- the three functions are compiled and planned once a minute instead of 30
+-- times; about 29 fewer run-log rows a minute (each one an insert and two
 -- updates, which Realtime's change decoder reads too); and at most one
 -- connection for this work during a stall.
 
@@ -89,22 +100,20 @@ begin
     end;
     commit;
 
+    begin
+      perform public.cron_review_rider_demo();
+    exception when others then
+      v_failures := v_failures + 1;
+      v_failed := v_failed || jsonb_build_object('cron_review_rider_demo', sqlerrm);
+    end;
+    commit;
+
     if v_slot % 2 = 0 then
       begin
         perform dispatch.cron_advance_tick();
       exception when others then
         v_failures := v_failures + 1;
         v_failed := v_failed || jsonb_build_object('dispatch.cron_advance_tick', sqlerrm);
-      end;
-      commit;
-    end if;
-
-    if v_slot % 3 = 0 then
-      begin
-        perform public.cron_review_rider_demo();
-      exception when others then
-        v_failures := v_failures + 1;
-        v_failed := v_failed || jsonb_build_object('cron_review_rider_demo', sqlerrm);
       end;
       commit;
     end if;
@@ -133,7 +142,7 @@ end;
 $$;
 
 comment on procedure public.cron_fast_tick() is
-  'The five-, ten- and fifteen-second jobs (push sender, dispatch tick, review rider demo) on one connection a minute, each call committed on its own (1 Dec 2026 slowdowns). Scheduled as cron job fast-tick. Replaces native-push-dispatch, dispatch-advance and review-rider-demo.';
+  'The five- and ten-second jobs (push sender and review rider demo every 5 s, dispatch tick every 10 s) on one connection a minute, each call committed on its own (1 and 2 Dec 2026 slowdowns). Scheduled as cron job fast-tick. Replaces native-push-dispatch, dispatch-advance and review-rider-demo.';
 
 revoke all on procedure public.cron_fast_tick() from public, anon, authenticated;
 grant execute on procedure public.cron_fast_tick() to service_role;
