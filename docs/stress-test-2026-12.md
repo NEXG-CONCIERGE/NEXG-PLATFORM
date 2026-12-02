@@ -27,6 +27,32 @@ slowdown diagnosis._
    console page loads. Moving the database to our own VPS is not the first step (see
    [Supabase Pro or our own VPS](#supabase-pro-or-our-own-vps)).
 
+## Production confirmed it on 2 December
+
+Read-only checks by the gate session on production (no load sent) found three more stalls
+on 2 December, at 11:10, 11:15 and 11:42 UTC, each at **227–282 requests a minute**, inside the
+band this test predicted. Each time:
+
+- PostgREST statement timeouts and 500s on the merchant dashboard views (`merchant_home_v`,
+  `merchant_orders_v`, `merchant_setup_progress_v`, `merchant_attention_v`,
+  `merchant_branch_live_v`, `merchant_week_money_v`), on `property_public` and on
+  `rpc_coverage_lookup`;
+- pg_cron "job startup timeout" on dispatch-advance, native-push-dispatch and review-rider-demo;
+- **each burst came while a new merchant was using the dashboard.**
+
+Production's cumulative statement statistics put `merchant_setup_progress_v` at 708 ms mean
+(max 5 s), `merchant_attention_v` at 366 ms (max 5.8 s) and one per-merchant RPC at 573 ms
+(max 7.4 s). `merchant_public` has the largest total time of all statements (5,356 calls, 215 s).
+
+Two corrections to this report from those numbers:
+
+- **One merchant on the dashboard is enough to tip Nano over.** That moves fix 5 (fewer
+  database calls per portal page) up next to fix 2 in practice.
+- **The scheduled jobs are cheaper in production than on the copy.** review-rider-demo averages
+  about 22 ms a run in production, not 1.3 s. The jobs still fail first when the server is full,
+  and the sub-minute ones still open a connection every few seconds, but on a healthy Nano server
+  they are a smaller share than the idle-copy figures above suggest.
+
 ## What was tested
 
 **The copy.** A fresh local Supabase stack built from `main` at `c1eac76e` with all 567
