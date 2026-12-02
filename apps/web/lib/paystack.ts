@@ -279,10 +279,19 @@ export function sweepSignatureValid(header: string | null, now = Date.now()): bo
 /**
  * Paystack needs an email for every payment. A guest has none, so the
  * payment's own receipt address stands in; NexG sends its own receipt.
+ * The same goes for an address Paystack refuses as not valid: one on a
+ * reserved ending such as nexg.test, where the store-review logins live.
  */
 export function payerEmail(userEmail: string | null | undefined, reference: string): string {
   const email = userEmail?.trim();
-  if (email && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) && email.length <= 200) return email;
+  if (
+    email &&
+    /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) &&
+    email.length <= 200 &&
+    !/\.(test|example|invalid|localhost)$/i.test(email)
+  ) {
+    return email;
+  }
   return `${reference.toLowerCase().replace(/[^a-z0-9-]/g, '')}@receipts.nexgapp.com`;
 }
 
