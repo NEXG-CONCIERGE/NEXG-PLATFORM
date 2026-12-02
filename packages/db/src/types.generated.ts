@@ -77522,6 +77522,10 @@ export type Database = {
         Args: { p_challenge_id: string; p_code: string };
         Returns: Json;
       };
+      rpc_rider_pickup_problem: {
+        Args: { p_details: string; p_order_id: string; p_photo_paths?: string[]; p_reason: string };
+        Returns: Json;
+      };
       rpc_rider_reference_log: {
         Args: {
           p_name: string;
