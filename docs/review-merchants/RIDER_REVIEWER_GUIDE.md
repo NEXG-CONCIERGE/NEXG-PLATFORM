@@ -23,7 +23,7 @@ These review accounts only ever get demo deliveries: no real customer, shop or m
 **Take deliveries:**
 1. Allow location while using the app. It is used for directions and is only shared while you are delivering.
 2. On the home screen tap **Go online**.
-3. Within 15 seconds a delivery offer appears from **NexG Demo Kitchen**, about 600 m from you. Tap **Accept delivery**. (Or tap **Decline offer**: that demo ends and a new one comes 30 seconds later.)
+3. A delivery offer appears straight away from **NexG Demo Kitchen**, about 600 m from you. Tap **Accept delivery**. (Or tap **Decline offer**: that demo ends and a new one comes a few seconds later.)
 4. Ride to the pickup if you like, or tap **I've arrived at pickup** straight away.
 5. Follow the screens to the end. The card's delivery note says what this delivery is about.
 
@@ -37,7 +37,7 @@ Each new offer shows a different situation that riders meet, in this order:
 | 4. Left with the askari | Nobody to hand it to | Tap **Use photo proof instead**, choose who took it, take any photo, **Submit proof** |
 | 5. Can't deliver | The customer doesn't answer | Try contacting them, then **Can't deliver it?** with a photo; NexG approves it about a minute later |
 
-A new offer comes 30 seconds after each delivery ends. Tap **Pause availability** to stop them.
+A new offer comes a few seconds after each delivery ends. Tap **Pause availability** to stop them.
 
 **Your account:** Earnings shows the pay for your demo deliveries. You can ask for an early payout to M-Pesa: the review account gets the answer a rider would, but nothing is sent or paid. Also try Notifications (a welcome message is waiting), Settings, Privacy, help and support, and Sign out. The phone number can't be changed on the review account.
 
