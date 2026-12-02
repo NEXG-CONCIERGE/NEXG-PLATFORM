@@ -134,7 +134,7 @@ export function ListYourProperty() {
         />
         <div
           aria-hidden="true"
-          className="absolute inset-0 -z-10 bg-[linear-gradient(90deg,rgba(10,9,8,0.85)_0%,rgba(10,9,8,0.62)_40%,rgba(10,9,8,0.25)_70%,rgba(10,9,8,0.15)_100%)]"
+          className="absolute inset-0 -z-10 bg-[linear-gradient(90deg,rgba(10,9,8,0.7)_0%,rgba(10,9,8,0.45)_40%,rgba(10,9,8,0.15)_70%,rgba(10,9,8,0.05)_100%)]"
         />
         <div className="mx-auto max-w-[120rem] px-4 pb-12 pt-14 sm:px-[30px] lg:pb-14 lg:pr-[470px] lg:pt-20 xl:pr-[500px]">
           <p className="text-gold text-[0.8125rem] font-bold uppercase tracking-[0.12em]">

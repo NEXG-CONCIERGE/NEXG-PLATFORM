@@ -44,6 +44,7 @@ const COLUMNS: { key: string; links: FooterLink[] }[] = [
       { key: 'footer.hosts', href: '/hosts' },
       { key: 'footer.riders', href: '/riders' },
       { key: 'footer.openings', href: '/careers' },
+      { key: 'nav.askConcierge', href: '/ask' },
     ],
   },
   {
