@@ -153,6 +153,96 @@ export function monthName(month: string): string {
   return m ? `${MONTHS[Number(m[2]) - 1] ?? m[2]} ${m[1]}` : month;
 }
 
+/**
+ * A moment as Nairobi wall-clock time: "2 Dec 2026, 14:05 EAT". Kenya keeps
+ * UTC+3 all year, so no time-zone table is needed.
+ */
+export function nairobiStamp(at: Date): string {
+  const iso = new Date(at.getTime() + 3 * 3_600_000).toISOString();
+  return `${day(iso.slice(0, 10), true)}, ${iso.slice(11, 16)} EAT`;
+}
+
+/** The first and last day of a YYYY-MM month. */
+export function monthDays(month: string): { from: string; to: string } {
+  const [y, m] = month.split('-').map(Number) as [number, number];
+  const last = new Date(Date.UTC(y, m, 0)).getUTCDate();
+  return { from: `${month}-01`, to: `${month}-${String(last).padStart(2, '0')}` };
+}
+
+/** One row of a day-by-day table: the day and its values, in the order of the heads. */
+export interface DayRow {
+  /** YYYY-MM-DD. */
+  day: string;
+  cells: string[];
+}
+
+/**
+ * A "Day by day" table in the house look: a black head, zebra rows, the date
+ * in the first column and the values right-aligned. Runs onto new pages
+ * (from `newPage`) as needed; returns the canvas and y it ended on.
+ */
+export function drawDayTable(
+  start: Canvas,
+  top: number,
+  heads: string[],
+  rows: DayRow[],
+  newPage: () => Canvas,
+  totals?: string[],
+): { c: Canvas; y: number } {
+  const ROW = 15;
+  const HEAD = 18;
+  const firstW = 120;
+  const restW = (WIDTH - firstW) / Math.max(1, heads.length);
+  let c = start;
+  const head = (y: number) => {
+    c.box(LEFT, y, WIDTH, HEAD, { fill: C.black, radius: 4 });
+    c.text('Date', LEFT + 5, y + 12, { size: 8, weight: 'bold', color: C.white });
+    heads.forEach((h, i) =>
+      c.text(h, LEFT + firstW + restW * (i + 1) - 5, y + 12, {
+        size: 8,
+        weight: 'bold',
+        color: C.white,
+        align: 'right',
+      }),
+    );
+    return y + HEAD;
+  };
+  let y = head(top);
+  rows.forEach((r, ri) => {
+    if (y + ROW > BODY_BOTTOM) {
+      c = newPage();
+      y = head(BODY_TOP + 6);
+    }
+    if (ri % 2 === 1) c.rect(LEFT, y, WIDTH, ROW, C.zebra);
+    const weekday = new Date(`${r.day.slice(0, 10)}T12:00:00Z`).toLocaleDateString('en-GB', {
+      weekday: 'short',
+      timeZone: 'UTC',
+    });
+    c.text(`${weekday} ${day(r.day, true)}`, LEFT + 5, y + 10.5, { size: 8 });
+    r.cells.forEach((v, i) =>
+      c.text(v, LEFT + firstW + restW * (i + 1) - 5, y + 10.5, { size: 8, align: 'right' }),
+    );
+    y += ROW;
+  });
+  if (totals) {
+    if (y + 22 > BODY_BOTTOM) {
+      c = newPage();
+      y = BODY_TOP + 6;
+    }
+    c.line(LEFT, y + 2, RIGHT, y + 2, C.gold, 0.9);
+    c.text('Total', LEFT + 5, y + 16, { size: 9, weight: 'bold' });
+    totals.forEach((v, i) =>
+      c.text(v, LEFT + firstW + restW * (i + 1) - 5, y + 16, {
+        size: 9,
+        weight: 'bold',
+        align: 'right',
+      }),
+    );
+    y += 22;
+  }
+  return { c, y };
+}
+
 /* ----------------------------------------------------------------- canvas */
 
 export class Canvas {

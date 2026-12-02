@@ -4,6 +4,7 @@ import { cookies } from 'next/headers';
 
 import { COOKIE, COOKIE_MAX_AGE, DEFAULT_LOCALE, isAuthored, isLocaleTag } from '@/lib/i18n';
 import { canMachineTranslate, fillTranslations } from '@/lib/i18n/translate';
+import { translationWriter } from '@/lib/i18n/translation-writer';
 import { createPublicClient } from '@/lib/supabase/public';
 
 export interface ConsentResult {
@@ -123,9 +124,11 @@ export async function setLocale(locale: string): Promise<ConsentResult> {
     return { ok: true };
   }
 
-  const result = await fillTranslations(tag, async (rows) => {
-    await supabase.rpc('rpc_translations_put', { p_locale: tag, p_rows: rows });
-  });
+  /* Stored by the server alone: the public key may not write site text. */
+  const write = translationWriter();
+  if (!write) return { ok: true };
+
+  const result = await fillTranslations(tag, (rows) => write(tag, rows));
 
   return { ok: true, message: result.ok ? undefined : result.message };
 }

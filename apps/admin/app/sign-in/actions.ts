@@ -83,7 +83,13 @@ export async function signIn(
   }
 
   // Only ever to a path on this console — `next` comes from the query string.
-  redirect(next.startsWith('/') && !next.startsWith('//') ? next : '/');
+  // A browser reads `/\host` as `//host`, so a backslash or control
+  // character after the slash is refused as well.
+  const local =
+    /^\/(?![/\\])/.test(next) &&
+    !next.includes('\\') &&
+    ![...next].some((c) => c.charCodeAt(0) < 0x20);
+  redirect(local ? next : '/');
 }
 
 export async function signOut() {

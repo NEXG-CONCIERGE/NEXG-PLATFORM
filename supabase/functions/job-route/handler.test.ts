@@ -128,6 +128,27 @@ test("somebody else's job is not found, and Google is not asked", async () => {
   );
 });
 
+test("somebody else's job is not found when the REST layer answers its P0002 with a 500", async () => {
+  const { calls, handler } = mock({
+    mine: () =>
+      Response.json({ code: 'P0002', message: 'This job is not yours.' }, { status: 500 }),
+  });
+  const res = await handler(request());
+  assert.equal(res.status, 404);
+  assert.equal((await res.json()).code, 'not_found');
+  assert.deepEqual(
+    calls.map((c) => c.path),
+    ['/rest/v1/rpc/rpc_my_job_route'],
+  );
+});
+
+test('any other database failure is still unavailable', async () => {
+  const { handler } = mock({
+    mine: () => Response.json({ code: '57014', message: 'canceling statement' }, { status: 500 }),
+  });
+  assert.equal((await handler(request())).status, 503);
+});
+
 test('when Google cannot answer, the straight-line estimate stands and nothing is stored', async () => {
   const { calls, handler } = mock({ google: () => new Response('boom', { status: 500 }) });
   const res = await handler(request());

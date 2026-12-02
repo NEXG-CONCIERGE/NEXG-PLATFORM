@@ -6,7 +6,12 @@ import {
   PAGE_W,
   RIGHT,
   WIDTH,
+  BODY_TOP,
   day,
+  dayRange,
+  drawDayTable,
+  monthDays,
+  nairobiStamp,
   drawFootBar,
   drawHeader,
   drawTab,
@@ -45,7 +50,12 @@ export interface ReportDocument {
   expensesCents: number;
   /** Revenue by source, largest first; the bars follow the largest. */
   lines: ReportLine[];
+  /** Revenue and office expenses for each day that had any; drawn on a "Day by day" page. */
+  days?: { day: string; revenueCents: number; expensesCents: number }[];
+  /** Who printed it. */
+  generatedBy?: string;
   company: DocumentCompany;
+  /** When it was made; printed in Nairobi time. Defaults to now. */
   createdAt?: Date;
 }
 
@@ -168,6 +178,8 @@ function drawSignOff(c: Canvas, top: number) {
 }
 
 export async function renderReport(doc: ReportDocument): Promise<RenderedDocument> {
+  const created = doc.createdAt ?? new Date();
+  const { from, to } = monthDays(doc.month);
   const book = await newBook();
   const c = book.addPage();
   drawHeader(c, doc.company);
@@ -186,37 +198,96 @@ export async function renderReport(doc: ReportDocument): Promise<RenderedDocumen
 
   drawTab(c, LEFT + 2, 233, 28);
   c.text('Monthly financial performance', 51, 249, { size: 21, weight: 'bold' });
-  c.text(`${monthName(doc.month)}  •  KES  •  Issued ${day(doc.issueDate, true)}`, 51, 265, {
-    size: 12,
-    color: C.muted,
-  });
+  c.text(
+    `Period: ${dayRange(from, to)}  •  KES  •  Reference issued ${day(doc.issueDate, true)}`,
+    51,
+    265,
+    { size: 12, color: C.muted, maxWidth: WIDTH - 40 },
+  );
+  c.text(
+    `Generated ${nairobiStamp(created)} (Nairobi time)${doc.generatedBy ? ` by ${doc.generatedBy}` : ''}`,
+    51,
+    279,
+    { size: 8, color: C.muted, maxWidth: 520 },
+  );
 
   drawCards(c, doc);
   const end = drawRevenue(c, doc);
   const summaryEnd = drawSummary(c, doc, Math.max(end + 4, 580));
   drawSignOff(c, Math.min(summaryEnd + 18, 728));
-  drawWatermark(c, 492, 716, 92);
 
-  drawFootBar(c, 788, 10);
-  c.text('NEXG FINANCE  •  CONFIDENTIAL  •  PAGE 1 OF 1', CENTER, 816, {
-    size: 10,
-    weight: 'bold',
-    tracking: 1.6,
-    align: 'center',
-  });
+  /* Page two: each day of the month (to the day it was made), so the owner can see what happened when. */
+  if (doc.days) {
+    const today = new Date(created.getTime() + 3 * 3_600_000).toISOString().slice(0, 10);
+    const last = to < today ? to : today;
+    const byDay = new Map(doc.days.map((d) => [d.day, d]));
+    const rows: { day: string; cells: string[] }[] = [];
+    let revenue = 0;
+    let expenses = 0;
+    for (let d = from; d <= last; ) {
+      const v = byDay.get(d);
+      const r = v?.revenueCents ?? 0;
+      const e = v?.expensesCents ?? 0;
+      revenue += r;
+      expenses += e;
+      rows.push({
+        day: d,
+        cells: v ? [moneyShort(r), moneyShort(e), moneyShort(r - e)] : ['–', '–', '–'],
+      });
+      const next = new Date(`${d}T12:00:00Z`);
+      next.setUTCDate(next.getUTCDate() + 1);
+      d = next.toISOString().slice(0, 10);
+    }
+    const addPage = () => {
+      const p = book.addPage();
+      drawHeader(p, doc.company);
+      return p;
+    };
+    const p = addPage();
+    drawTab(p, LEFT + 2, BODY_TOP + 6, 20);
+    p.text('Day by day', 43, BODY_TOP + 22.5, { size: 19, weight: 'bold' });
+    drawDayTable(
+      p,
+      BODY_TOP + 36,
+      ['Net NEXG revenue', 'Office expenses', 'Net for the day'],
+      rows,
+      addPage,
+      [moneyShort(revenue), moneyShort(expenses), moneyShort(revenue - expenses)],
+    );
+  }
+
+  const pages = book.pages.length;
   const company = doc.company;
-  c.text(
-    `${company.legalName}  ·  KRA PIN ${company.kraPin}  ·  ${company.email}  ·  ${phoneText(company)}  ·  Verify at nexgapp.com/verify/${doc.reference}`,
-    CENTER,
-    830,
-    { size: 6.6, color: C.muted, align: 'center', maxWidth: WIDTH },
-  );
+  book.pages.forEach((page, i) => {
+    if (i === pages - 1) drawWatermark(page, 492, 716, 92);
+    if (i > 0) {
+      page.text(
+        `Financial report  •  Period: ${dayRange(from, to)}  •  Generated ${nairobiStamp(created)}`,
+        RIGHT,
+        BODY_TOP - 4,
+        { size: 8, color: C.muted, align: 'right', maxWidth: WIDTH },
+      );
+    }
+    drawFootBar(page, 788, 10);
+    page.text(`NEXG FINANCE  •  CONFIDENTIAL  •  PAGE ${i + 1} OF ${pages}`, CENTER, 816, {
+      size: 10,
+      weight: 'bold',
+      tracking: 1.6,
+      align: 'center',
+    });
+    page.text(
+      `${company.legalName}  ·  KRA PIN ${company.kraPin}  ·  ${company.email}  ·  ${phoneText(company)}  ·  Verify at nexgapp.com/verify/${doc.reference}`,
+      CENTER,
+      830,
+      { size: 6.6, color: C.muted, align: 'center', maxWidth: WIDTH },
+    );
+  });
 
   return finish(book, {
     title: `Financial Report ${doc.reference}`,
     subject: `Monthly financial report for ${monthName(doc.month)}`,
     reference: doc.reference,
-    createdAt: doc.createdAt ?? new Date(`${doc.issueDate.slice(0, 10)}T09:00:00Z`),
+    createdAt: created,
     company,
   });
 }
