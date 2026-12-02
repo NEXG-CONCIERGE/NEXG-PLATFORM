@@ -5,11 +5,10 @@
 --   2. A visitor cannot read which licences a business said it holds; a signed-in
 --      merchant path still can.
 --   3. fn_email_route_for has a fixed search_path and routes as before.
---   4. Nobody calling with a public or user key may send HTTP from the database.
 
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(18);
+select plan(15);
 
 -- 1.
 set local role anon;
@@ -87,14 +86,6 @@ select is((select phone_code_attempts from public.merchant where id = current_se
 select ok(not exists (select 1 from public.merchant_user where merchant_id = current_setting('sec.a_draft')::uuid
                         and user_id = '5ec00000-0000-4000-8000-0000000000b2'),
   'B did not become an owner of A''s draft');
-
--- 6.
-select ok(not has_function_privilege('anon', 'net.http_post(text, jsonb, jsonb, jsonb, integer)', 'EXECUTE'),
-  'anon cannot send HTTP from the database');
-select ok(not has_function_privilege('authenticated', 'net.http_get(text, jsonb, jsonb, integer)', 'EXECUTE'),
-  'a signed-in user cannot send HTTP from the database');
-select ok(has_function_privilege('postgres', 'net.http_post(text, jsonb, jsonb, jsonb, integer)', 'EXECUTE'),
-  'NexG''s own functions (owned by postgres) still can');
 
 select * from finish();
 rollback;

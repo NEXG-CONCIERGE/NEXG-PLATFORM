@@ -15,7 +15,9 @@ import { createClient } from '@supabase/supabase-js';
  */
 export type TranslationRows = { key: string; source: string; translated: string }[];
 
-export function translationWriter(): ((locale: string, rows: TranslationRows) => Promise<void>) | null {
+export function translationWriter():
+  | ((locale: string, rows: TranslationRows) => Promise<void>)
+  | null {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
   if (!url || !key) return null;
@@ -24,10 +26,13 @@ export function translationWriter(): ((locale: string, rows: TranslationRows) =>
     global: { fetch: (input, init) => fetch(input, { ...init, cache: 'no-store' }) },
   });
   return async (locale, rows) => {
-    const { error } = await client.rpc('rpc_translations_put' as never, {
-      p_locale: locale,
-      p_rows: rows,
-    } as never);
+    const { error } = await client.rpc(
+      'rpc_translations_put' as never,
+      {
+        p_locale: locale,
+        p_rows: rows,
+      } as never,
+    );
     if (error) throw new Error(error.message);
   };
 }
