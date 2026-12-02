@@ -161,10 +161,10 @@ export function ExpenseReportPicker({ today }: { today: string }) {
               ) : null}
             </p>
             {state === 'loading' && !view ? (
-              <p className="text-muted mt-1 text-[0.75rem]">Reading the day's expenses…</p>
+              <p className="text-muted mt-1 text-[0.75rem]">Reading the day’s expenses…</p>
             ) : state === 'error' ? (
               <p className="mt-1 text-[0.75rem] text-red-700">
-                Could not read the day's expenses. The PDF and CSV links still work.
+                Could not read the day’s expenses. The PDF and CSV links still work.
               </p>
             ) : view && view.items.length === 0 ? (
               <p className="text-muted mt-1 text-[0.75rem]">No expenses recorded on this day.</p>
