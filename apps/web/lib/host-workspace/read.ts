@@ -933,7 +933,12 @@ export async function readHostWorkspace(access: HostWorkspaceAccess): Promise<Wo
               teamPeople.get(row.user_id)?.email ??
               label(row.role)),
         email: row.user_id === actor.id ? actor.email : (teamPeople.get(row.user_id)?.email ?? ''),
-        role: row.role === 'owner' ? 'Owner' : row.role === 'manager' ? 'Manager' : 'Caretaker',
+        role:
+          row.role === 'owner'
+            ? ('Owner' as const)
+            : row.role === 'manager'
+              ? ('Manager' as const)
+              : ('Caretaker' as const),
         unitIds: row.units ?? null,
         propertyIds: row.units
           ? [
