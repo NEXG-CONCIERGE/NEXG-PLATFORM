@@ -122,13 +122,19 @@ export function createJobRouteHandler(config: Config, options: Options = {}) {
       /* 1. The rider's own open job. */
       const mine = await rpc('rpc_my_job_route', { p_job_id: jobId }, false);
       if (!mine.ok) {
-        void mine.body?.cancel().catch(() => {});
-        if (mine.status === 401) return failure('unauthenticated');
-        return failure(
-          mine.status === 400 || mine.status === 404 || mine.status === 403
-            ? 'not_found'
-            : 'unavailable',
-        );
+        if (
+          mine.status === 401 ||
+          mine.status === 400 ||
+          mine.status === 404 ||
+          mine.status === 403
+        ) {
+          void mine.body?.cancel().catch(() => {});
+          return failure(mine.status === 401 ? 'unauthenticated' : 'not_found');
+        }
+        /* rpc_my_job_route raises P0002 for a job that is not the caller's, and the live REST
+           layer answers that with a 500, so read the error's code before calling it unavailable. */
+        const error = await readBoundedJson(mine, MAX_RPC_RESPONSE_BYTES, signal).catch(() => null);
+        return failure(isObject(error) && error.code === 'P0002' ? 'not_found' : 'unavailable');
       }
       const job = await readBoundedJson(mine, MAX_RPC_RESPONSE_BYTES, signal);
       if (!isObject(job) || job.jobId !== jobId) return failure('unavailable');
