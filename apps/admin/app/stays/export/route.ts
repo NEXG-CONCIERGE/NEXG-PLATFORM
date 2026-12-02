@@ -1,7 +1,7 @@
 import { documentCompany, renderTableReport } from '@nexg/merchant-agreement/documents';
 import { NextResponse, type NextRequest } from 'next/server';
 
-import { periodFrom, toCsv } from '@/lib/portal';
+import { periodFrom, toCsv, todayInNairobi } from '@/lib/portal';
 import { requireModule, requireStaff } from '@/lib/staff';
 import {
   asObject,
@@ -78,6 +78,7 @@ export async function GET(request: NextRequest) {
       });
       rows = [
         [
+          'Booked on',
           'Booking ref',
           'Guest',
           'Unit',
@@ -96,6 +97,7 @@ export async function GET(request: NextRequest) {
           'Paid through NexG',
         ],
         ...stays.map((s) => [
+          s.created_at ? todayInNairobi(new Date(s.created_at)) : null,
           s.ref,
           s.guest_name,
           s.unit_label,

@@ -56,6 +56,27 @@ export async function GET(request: NextRequest) {
   const summary = summarise((data ?? []) as ExpenseReportRow[]);
   const name = `NexG-Expense-Report-${period.key}`;
 
+  /* The same expenses for the screen, so staff see the day before they print it. */
+  if (sp.get('format') === 'json') {
+    return NextResponse.json(
+      {
+        spentCents: summary.spentCents,
+        paidCents: summary.paidCents,
+        unpaidCents: summary.unpaidCents,
+        items: summary.items.map((r) => ({
+          number: r.number,
+          spentOn: r.spent_on,
+          description: r.description,
+          category: summary.categories.find((c) => c.key === r.category)?.label ?? r.category,
+          payee: r.payee,
+          status: statusText(r),
+          cents: Number(r.amount_cents),
+        })),
+      },
+      { headers: { 'cache-control': 'private, no-store' } },
+    );
+  }
+
   if (sp.get('format') === 'csv') {
     /* A byte-order mark first, so Excel reads the shillings and names as UTF-8. */
     return new NextResponse(String.fromCharCode(0xfeff) + toCsv(expenseCsvRows(summary)), {

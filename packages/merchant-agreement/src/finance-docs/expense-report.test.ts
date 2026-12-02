@@ -62,6 +62,27 @@ describe('expense report', () => {
       company: NEXG_DOCUMENT_COMPANY,
     });
     expect(r.pages).toBe(1);
+    if (out) writeFileSync(join(out, 'expense-day-empty.pdf'), r.bytes);
+  }, 30_000);
+
+  it('draws a day with its expenses', async () => {
+    const items = [1, 2, 3].map((i) => ({ ...item(i), spentOn: '2026-12-02' }));
+    const spent = items.reduce((s, x) => s + x.cents, 0);
+    const r = await renderExpenseReport({
+      reference: 'EXP-RPT-2026-12-02',
+      kind: 'day',
+      period: '2026-12-02',
+      issueDate: '2026-12-02',
+      generatedBy: 'Sample Staff',
+      spentCents: spent,
+      paidCents: items[0]!.cents + items[1]!.cents,
+      unpaidCents: items[2]!.cents,
+      categories: [{ label: 'Office Supplies', cents: spent }],
+      items,
+      company: NEXG_DOCUMENT_COMPANY,
+      createdAt: new Date('2026-12-02T15:30:00Z'),
+    });
+    expect(r.pages).toBe(1);
     if (out) writeFileSync(join(out, 'expense-day.pdf'), r.bytes);
   }, 30_000);
 });

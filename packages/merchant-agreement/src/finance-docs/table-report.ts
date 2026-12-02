@@ -5,7 +5,7 @@ import { PDFDocument, StandardFonts, type PDFFont, type PDFPage } from 'pdf-lib'
 import { drawString, printable, widthOf, type Fonts } from '../pdf';
 import { DOC_LOGO_PNG_BASE64 } from './assets.generated';
 import type { DocumentCompany } from './company';
-import { C, dayRange, type RenderedDocument } from './kit';
+import { C, dayRange, nairobiStamp, type RenderedDocument } from './kit';
 
 /**
  * A report table as a branded PDF: the same rows a spreadsheet export has,
@@ -162,14 +162,14 @@ export async function renderTableReport(doc: TableReportDocument): Promise<Rende
       bold: true,
       align: 'right',
     });
-    text(page, `${period}  •  ${doc.scope}  •  KES`, W - M, 52, {
+    text(page, `Period: ${period}  •  ${doc.scope}  •  KES`, W - M, 52, {
       size: 9,
       color: C.muted,
       align: 'right',
     });
     text(
       page,
-      `Generated ${created.toISOString().slice(0, 16).replace('T', ' ')} UTC by ${doc.generatedBy}`,
+      `Generated ${nairobiStamp(created)} (Nairobi time) by ${doc.generatedBy}`,
       W - M,
       65,
       { size: 7.5, color: C.muted, align: 'right' },

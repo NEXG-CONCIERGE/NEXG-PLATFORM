@@ -258,7 +258,11 @@ function monthBounds(month: string): { from: string; to: string } {
   return { from: `${month}-01`, to: `${month}-${String(last).padStart(2, '0')}` };
 }
 
-export async function reportPdf(client: Client, month: string): Promise<DocumentResult> {
+export async function reportPdf(
+  client: Client,
+  month: string,
+  generatedBy?: string,
+): Promise<DocumentResult> {
   if (!/^\d{4}-(0[1-9]|1[0-2])$/.test(month))
     return { ok: false, status: 400, message: 'Give the month as YYYY-MM.' };
   const { from, to } = monthBounds(month);
@@ -267,12 +271,12 @@ export async function reportPdf(client: Client, month: string): Promise<Document
     movementSummary(client, from, to),
     client
       .from('fin_fee_line_v')
-      .select('account_name, account_code, amount_cents')
+      .select('day, account_name, account_code, amount_cents')
       .gte('day', from)
       .lte('day', to),
     client
       .from('fin_office_expense')
-      .select('amount_cents, status')
+      .select('spent_on, amount_cents, status')
       .gte('spent_on', from)
       .lte('spent_on', to)
       .in('status', ['approved', 'paid']),
@@ -285,22 +289,33 @@ export async function reportPdf(client: Client, month: string): Promise<Document
     .reduce((s, r) => s + r.cents, 0);
 
   const bySource = new Map<string, number>();
+  /* The same rows again, per day, for the report's "Day by day" page. */
+  const byDay = new Map<string, { revenueCents: number; expensesCents: number }>();
+  const dayOf = (d: string) => {
+    const v = byDay.get(d) ?? { revenueCents: 0, expensesCents: 0 };
+    byDay.set(d, v);
+    return v;
+  };
   for (const f of (fees.data ?? []) as {
+    day: string | null;
     account_name: string | null;
     account_code: string | null;
     amount_cents: number | null;
   }[]) {
     const label = f.account_name ?? f.account_code ?? 'Other';
     bySource.set(label, (bySource.get(label) ?? 0) + Number(f.amount_cents ?? 0));
+    if (f.day) dayOf(f.day.slice(0, 10)).revenueCents += Number(f.amount_cents ?? 0);
   }
   const lines: ReportLine[] = [...bySource.entries()]
     .map(([label, cents]) => ({ label, cents, icon: iconFor(label) }))
     .sort((a, b) => b.cents - a.cents);
   const revenue = lines.reduce((s, l) => s + l.cents, 0);
-  const spent = ((expenses.data ?? []) as { amount_cents: number }[]).reduce(
-    (s, e) => s + Number(e.amount_cents),
-    0,
-  );
+  let spent = 0;
+  for (const e of (expenses.data ?? []) as { spent_on: string; amount_cents: number }[]) {
+    spent += Number(e.amount_cents);
+    dayOf(e.spent_on.slice(0, 10)).expensesCents += Number(e.amount_cents);
+  }
+  const days = [...byDay.entries()].map(([day, v]) => ({ day, ...v }));
 
   const got = await issue(client, 'report', { month });
   if ('error' in got) return { ok: false, status: got.status, message: got.error };
@@ -314,8 +329,9 @@ export async function reportPdf(client: Client, month: string): Promise<Document
     revenueCents: revenue,
     expensesCents: spent,
     lines,
+    days,
+    generatedBy,
     company: await company(client),
-    createdAt: new Date(issued.issued_at),
   });
   return { ok: true, doc, filename: `NexG-Financial-Report-${month}.pdf` };
 }
