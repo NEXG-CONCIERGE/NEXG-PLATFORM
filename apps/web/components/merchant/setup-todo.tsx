@@ -142,11 +142,11 @@ export function SetupTodo({
         <ul className="text-muted mt-3 space-y-1 text-sm font-semibold">
           {ours.map((item) => (
             <li key={item.key}>
-              Then NexG: {item.label}
+              Then {item.label}
               {item.count ? ` (${item.count})` : ''}
             </li>
           ))}
-          <li>Then NexG: approves you, and your business goes live</li>
+          <li>Then NexG approves you, and your business goes live</li>
         </ul>
       ) : null}
     </section>
