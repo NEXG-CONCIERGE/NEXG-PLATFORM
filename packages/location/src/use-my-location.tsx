@@ -1,6 +1,6 @@
 'use client';
 
-import { Lock, MapPin } from 'lucide-react';
+import { ChevronRight, Loader2, LocateFixed, Lock, MapPin } from 'lucide-react';
 import * as React from 'react';
 
 import { ConfirmPin } from './confirm-pin';
@@ -26,15 +26,24 @@ import type { Place } from './types';
  */
 export function UseMyLocation({
   onDone,
+  onConfirming,
   variant = 'panel',
 }: {
   onDone?: () => void;
+  /** Told when the confirm view takes this button's place, and when it goes. */
+  onConfirming?: (confirming: boolean) => void;
+  /** `sheet` is a row in the address picker, drawn on the page ground. */
   variant?: 'panel' | 'sheet';
 }) {
   const { consent, setConsent, actions, setPlace, markBlockedNoticeSeen } = useLocation();
   const [busy, setBusy] = React.useState(false);
   const [error, setError] = React.useState<string | null>(null);
   const [pending, setPending] = React.useState<Place | null>(null);
+
+  function confirming(next: Place | null) {
+    setPending(next);
+    onConfirming?.(next !== null);
+  }
 
   async function ask() {
     setBusy(true);
@@ -75,7 +84,7 @@ export function UseMyLocation({
      * rider ends up outside the wrong gate with hot food, so the
      * guest sees the circle and moves the pin.
      */
-    setPending({
+    confirming({
       label: street?.address_line ?? 'Pinned location',
       address_line: street?.address_line ?? null,
       plus_code: street?.plus_code ?? null,
@@ -95,29 +104,71 @@ export function UseMyLocation({
     return (
       <ConfirmPin
         candidate={pending}
-        onCancel={() => setPending(null)}
+        onCancel={() => confirming(null)}
         onConfirm={async (confirmed) => {
           await setPlace(confirmed, 'gps');
-          setPending(null);
+          confirming(null);
           onDone?.();
         }}
       />
     );
   }
 
-  const dark = variant === 'sheet';
-  /* The first-visit sheet is kept small, so its sub-label is one short line. */
-  const compact = variant === 'sheet';
+  const unavailable = busy || consent === 'unavailable';
+
+  if (variant === 'sheet') {
+    return (
+      <div>
+        {/* A row like the saved addresses above it: same icon column, same
+            two lines. The wider box behind it is the hover and press ground. */}
+        <button
+          type="button"
+          onClick={() => void ask()}
+          disabled={unavailable}
+          className="active:bg-page/10 [@media(hover:hover)]:hover:bg-page/5 -mx-3 flex min-h-[3.75rem] w-[calc(100%+1.5rem)] items-center gap-3.5 rounded-xl px-3 py-2.5 text-start transition-colors duration-150 disabled:opacity-60"
+        >
+          <LocateFixed className="h-6 w-6 shrink-0" strokeWidth={1.5} aria-hidden="true" />
+          <span className="min-w-0 flex-1">
+            <span className="block text-[0.9375rem] font-bold leading-5">
+              {busy ? 'Waiting for your browser…' : 'Use my current location'}
+            </span>
+            <span className="text-muted-light mt-0.5 block text-xs font-medium leading-4">
+              {shortSubLabel(consent)}
+            </span>
+          </span>
+          {busy ? (
+            <Loader2
+              className="text-muted-light h-[1.125rem] w-[1.125rem] shrink-0 animate-spin"
+              aria-hidden="true"
+            />
+          ) : (
+            <ChevronRight
+              className="text-muted-light h-[1.125rem] w-[1.125rem] shrink-0 rtl:-scale-x-100"
+              strokeWidth={1.75}
+              aria-hidden="true"
+            />
+          )}
+        </button>
+
+        {error ? (
+          <p
+            role="alert"
+            className="border-page-line text-page-muted mt-2 rounded-xl border px-3.5 py-2.5 text-xs font-medium leading-[1.125rem]"
+          >
+            {error}
+          </p>
+        ) : null}
+      </div>
+    );
+  }
 
   return (
     <div>
       <button
         type="button"
         onClick={() => void ask()}
-        disabled={busy || consent === 'unavailable'}
-        className={`flex w-full items-center gap-3 rounded-xl p-3 text-left transition-opacity disabled:opacity-60 sm:p-4 ${
-          dark ? 'bg-ink text-white' : 'bg-ink text-white hover:opacity-90'
-        }`}
+        disabled={unavailable}
+        className="bg-ink flex w-full items-center gap-3 rounded-xl p-3 text-left text-white transition-opacity hover:opacity-90 disabled:opacity-60 sm:p-4"
       >
         <span className="bg-gold flex h-9 w-9 shrink-0 items-center justify-center rounded-full">
           <MapPin className="text-ink h-4 w-4" aria-hidden="true" />
@@ -127,19 +178,20 @@ export function UseMyLocation({
             {busy ? 'Waiting for your browser…' : 'Use my current location'}
           </span>
           <span className="block text-[0.6875rem] font-semibold text-white/70">
-            {compact ? shortSubLabel(consent) : subLabel(consent)}
+            {subLabel(consent)}
           </span>
         </span>
-        {compact ? null : (
-          <span className="hidden shrink-0 items-center gap-1 text-[0.6875rem] font-extrabold text-white/70 sm:flex">
-            <Lock className="h-3 w-3" aria-hidden="true" />
-            {consent === 'granted' ? 'Allowed earlier' : 'Asks first'}
-          </span>
-        )}
+        <span className="hidden shrink-0 items-center gap-1 text-[0.6875rem] font-extrabold text-white/70 sm:flex">
+          <Lock className="h-3 w-3" aria-hidden="true" />
+          {consent === 'granted' ? 'Allowed earlier' : 'Asks first'}
+        </span>
       </button>
 
       {error ? (
-        <p className="border-border bg-bg text-muted mt-2 rounded-lg border px-3 py-2 text-[0.75rem] font-semibold">
+        <p
+          role="alert"
+          className="border-border bg-bg text-muted mt-2 rounded-lg border px-3 py-2 text-[0.75rem] font-semibold"
+        >
           {error}
         </p>
       ) : null}

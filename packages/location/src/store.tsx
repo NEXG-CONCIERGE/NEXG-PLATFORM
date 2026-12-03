@@ -72,6 +72,8 @@ interface Ctx extends LocationState {
   setPanelOpen: (open: boolean) => void;
   setPlace: (place: Place, step: ResolutionStep) => Promise<void>;
   clearPlace: () => void;
+  /** New details for a saved place whose pin has not moved. It is not selected by this. */
+  updateSaved: (place: SavedPlace) => void;
   forget: (id: string) => Promise<void>;
   deviceId: string;
   sessionId: string;
@@ -406,6 +408,8 @@ export function LocationProvider({
   savedRef.current = savedPlaces;
   const stepRef = React.useRef(step);
   stepRef.current = step;
+  const placeRef = React.useRef(place);
+  placeRef.current = place;
   const autoTried = React.useRef(false);
 
   React.useEffect(() => {
@@ -492,7 +496,16 @@ export function LocationProvider({
          whether it also reached an account — a signed-in guest
          who signs out still has their own browser. */
       const saved = saveDevicePlace(next);
-      setSavedPlaces((current) => [saved, ...current.filter((p) => metresBetween(p, next) >= 30)]);
+      setSavedPlaces((current) => {
+        /* A place from the account stays the account's row, with its
+           id, so removing it later removes it there and not only the
+           copy in this browser. */
+        const known = current.find((p) => !p.deviceOnly && metresBetween(p, next) < 30);
+        const row: SavedPlace = known
+          ? { ...known, ...next, id: known.id, deviceOnly: false }
+          : saved;
+        return [row, ...current.filter((p) => metresBetween(p, next) >= 30)];
+      });
 
       void actions.note('confirmed', {
         band: accuracyBand(next.accuracy_m),
@@ -513,17 +526,54 @@ export function LocationProvider({
     channel.current?.postMessage({ place: null, step: 'none' });
   }, []);
 
+  /*
+   * The address picker's edit. The pin stays where it is, so this is
+   * the same doorway with a new gate number, landmark or name: the row
+   * keeps its place in the list, and the place being delivered to
+   * follows only when it is this one.
+   */
+  const updateSaved = React.useCallback((next: SavedPlace) => {
+    /* Where a copy is kept is the row's own business, not the edit's. */
+    const fields: Place & { deviceOnly?: boolean } = { ...next };
+    delete fields.deviceOnly;
+    setSavedPlaces((current) => current.map((p) => (p.id === next.id ? { ...p, ...fields } : p)));
+
+    /* The copy in this browser, when there is one. */
+    const storage = safeStorage('local');
+    const local = readJSON<StoredDevicePlace[]>(storage, PLACES_KEY, []);
+    if (local.some((p) => metresBetween(p, next) < 30)) {
+      writeJSON(
+        storage,
+        PLACES_KEY,
+        local.map((p) =>
+          metresBetween(p, next) < 30 ? { ...p, ...fields, id: p.id, saved_at: Date.now() } : p,
+        ),
+      );
+    }
+
+    const current = placeRef.current;
+    if (current && metresBetween(current, next) < 30) {
+      const merged: Place = { ...current, ...fields, id: current.id };
+      setPlaceState(merged);
+      writeJSON(storage, CURRENT_KEY, { place: merged, step: stepRef.current });
+      channel.current?.postMessage({ place: merged, step: stepRef.current });
+    }
+  }, []);
+
   const forget = React.useCallback(
     async (id: string) => {
       const target = savedPlaces.find((p) => p.id === id);
       setSavedPlaces((current) => current.filter((p) => p.id !== id));
 
+      /* By id, and by doorway: a place from the account also has a
+         copy in this browser under an id of its own, and leaving that
+         behind would bring the address back on the next visit. */
       const storage = safeStorage('local');
       const local = readJSON<StoredDevicePlace[]>(storage, PLACES_KEY, []);
       writeJSON(
         storage,
         PLACES_KEY,
-        local.filter((p) => p.id !== id),
+        local.filter((p) => p.id !== id && !(target && metresBetween(p, target) < 30)),
       );
 
       if (target && !target.deviceOnly) {
@@ -573,6 +623,7 @@ export function LocationProvider({
     setPanelOpen,
     setPlace,
     clearPlace,
+    updateSaved,
     forget,
     deviceId,
     sessionId,

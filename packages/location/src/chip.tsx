@@ -58,7 +58,11 @@ export function DeliverToChip({ tone = 'light' }: { tone?: 'light' | 'dark' }) {
     };
   }, [panelOpen, setPanelOpen]);
 
-  const { title, hint } = describe(chip, place);
+  const { title, hint, name } = describe(chip, place);
+  /* The header pill has room for a few words, so it shows the place alone
+     ("Nairobi") and, with nothing set, the hero pill's own "Set location".
+     The whole line stays in its label for a screen reader. */
+  const short = chip === 'empty' ? 'Set location' : name;
 
   /* The wrapper and the button may both shrink (min-w-0), so in a crowded
      header row the title truncates instead of pushing the row wider than
@@ -88,7 +92,7 @@ export function DeliverToChip({ tone = 'light' }: { tone?: 'light' | 'dark' }) {
               fill="currentColor"
               stroke="#0b0907"
             />
-            <span className="truncate text-[0.8125rem] font-bold sm:text-sm">{title}</span>
+            <span className="truncate text-[0.8125rem] font-bold sm:text-sm">{short}</span>
             <ChevronDown className="h-3.5 w-3.5 shrink-0 text-white/70" aria-hidden="true" />
           </>
         ) : (
@@ -133,12 +137,17 @@ export function DeliverToChip({ tone = 'light' }: { tone?: 'light' | 'dark' }) {
 }
 
 /**
- * The words on the chip.
+ * The words for where the order is going.
  *
- * Every state names its own source. "Nairobi · from your
- * connection" is a different promise from "Home · [Estate],
- * Lavington", and a chip that rendered both as plain place names
- * would let somebody read city-wide estimates as a quoted price.
+ * Every state names its own source. "Nairobi (estimated)" is a
+ * different promise from "Home · [Estate], Lavington", and a chip
+ * that rendered both as plain place names would let somebody read
+ * city-wide estimates as a quoted price.
+ *
+ * `title` is the whole line. `name` is the place alone and
+ * `estimated` says whether it is only a guess, for a control that
+ * sets the two apart (the menu and the address picker) or has room
+ * for the name only (the header chip).
  */
 export function describe(
   chip: ChipState,
@@ -150,39 +159,39 @@ export function describe(
     eta_max?: number | null;
     nearest_km?: number | null;
   } | null,
-): { title: string; hint: string } {
+): { title: string; hint: string; name: string; estimated: boolean } {
+  const named = (name: string, hint: string) => ({ title: name, hint, name, estimated: false });
+  /* A city worked out from the connection: a guess, and said to be one. */
+  const guessed = (name: string, hint: string) => ({
+    title: `${name} (estimated)`,
+    hint,
+    name,
+    estimated: true,
+  });
+
   switch (chip) {
     case 'empty':
-      return {
-        title: 'Choose a delivery location',
-        hint: 'Prices and merchants depend on it',
-      };
+      return named('Choose a delivery location', 'Prices and merchants depend on it');
     case 'city':
-      return {
-        title: `${place?.city ?? 'Your city'} · from your connection`,
-        hint: 'Set an exact spot for prices',
-      };
+      return guessed(place?.city ?? 'Your city', 'Add your address for exact prices');
     case 'qr':
-      return { title: place?.label ?? 'Your host’s place', hint: "From your host's QR card" };
+      return named(place?.label ?? 'Your host’s place', "From your host's QR card");
     case 'room':
-      return { title: place?.label ?? 'Your room', hint: 'Charge to room available' };
+      return named(place?.label ?? 'Your room', 'Charge to room available');
     case 'outside':
-      return { title: place?.label ?? 'That address', hint: 'Outside coverage' };
+      return named(place?.label ?? 'That address', 'Outside coverage');
     case 'unlaunched':
-      return {
-        title: `${place?.city ?? 'That city'} · from your connection`,
-        hint: 'Not live yet',
-      };
+      return guessed(place?.city ?? 'That city', 'Not live yet');
     case 'set':
     default: {
       const window =
         place?.eta_min && place?.eta_max ? `${place.eta_min}–${place.eta_max} min` : null;
-      return {
-        title: place?.label ?? 'Your address',
+      return named(
+        place?.label ?? 'Your address',
         /* No zone is not a problem — a point inside a city's radius is
            served — so the city stands in where a zone name would go. */
-        hint: [place?.zone ?? place?.city, window].filter(Boolean).join(' · ') || 'Confirmed pin',
-      };
+        [place?.zone ?? place?.city, window].filter(Boolean).join(' · ') || 'Confirmed pin',
+      );
     }
   }
 }

@@ -28,8 +28,8 @@ test('the homepage headline has a stable accessible name', async ({ page }) => {
  * No precision banner over the hero, no location sheet over it, and since
  * 14 Nov 2026 (c59a5f3) no prompt beside the location pill either. The
  * question comes with the first search: without an exact spot, the hero
- * search asks "Where should we deliver?" first, then searches once the
- * sheet is answered or skipped.
+ * search opens the "Delivery address" picker first, then searches once
+ * the picker is answered or skipped.
  */
 test('a first visit sees the homepage; the first search asks where to deliver', async ({
   page,
@@ -37,7 +37,7 @@ test('a first visit sees the homepage; the first search asks where to deliver', 
   await page.goto('/');
   await page.waitForTimeout(2500);
 
-  const sheet = page.getByRole('dialog', { name: /where should we deliver/i });
+  const sheet = page.getByRole('dialog', { name: /delivery address/i });
   await expect(sheet).toHaveCount(0);
   await expect(page.getByText(/from your internet connection/i)).toHaveCount(0);
   await expect(

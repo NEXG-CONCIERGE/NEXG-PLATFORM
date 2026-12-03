@@ -8,7 +8,7 @@ import { useLocation } from './store';
 import type { SavedPlace } from './types';
 
 /**
- * The panel under the chip.
+ * Search for an address, or read where the visitor is standing.
  *
  * Search first and focused, because typing an address is the
  * control that always works — on a laptop with no GPS, in a
@@ -21,7 +21,7 @@ export function Panel({
   inline = false,
   onDone,
 }: {
-  /** Shown inside the "Where should we deliver?" sheet rather than under the chip. */
+  /** Shown inside the address picker ("Add a new address") rather than under the chip. */
   inline?: boolean;
   /** Called once a place is chosen. Defaults to closing the chip's panel. */
   onDone?: () => void;
@@ -34,6 +34,8 @@ export function Panel({
   const [picking, setPicking] = React.useState<number | null>(null);
   const [problem, setProblem] = React.useState<string | null>(null);
   const [active, setActive] = React.useState(0);
+  /* True while "Use my current location" is showing its confirm view. */
+  const [confirming, setConfirming] = React.useState(false);
   const inputRef = React.useRef<HTMLInputElement>(null);
   /* One token for the typing and the pick, so Google bills one session. */
   const session = React.useRef(newSession());
@@ -129,15 +131,159 @@ export function Panel({
 
   const showList = query.trim().length >= 2;
 
+  /* One search box, written once, for both layouts. */
+  const search = {
+    ref: inputRef,
+    value: query,
+    onChange: (e: React.ChangeEvent<HTMLInputElement>) => setQuery(e.target.value),
+    onKeyDown,
+    'aria-label': 'Search for an address',
+    role: 'combobox',
+    'aria-expanded': suggestions.length > 0,
+    'aria-controls': 'nexg-place-suggestions',
+    'aria-activedescendant': suggestions.length > 0 ? `nexg-place-${active}` : undefined,
+    'aria-autocomplete': 'list',
+    autoComplete: 'off',
+    spellCheck: false,
+  } as const;
+
+  /*
+   * Inside the address picker ("Add a new address").
+   *
+   * Drawn on the picker's own ground rather than as a white card, in the
+   * same rows as the saved addresses: a search field, what it found, and
+   * the row that reads where they are standing. The picker has its own
+   * title and its own list of saved places, so neither is repeated here,
+   * and while a pin is being confirmed the search steps out of the way.
+   */
+  if (inline) {
+    return (
+      <div className="w-full">
+        {confirming ? null : (
+          <>
+            <div className="border-page-line text-page focus-within:ring-gold focus-within:ring-offset-bg flex h-12 items-center gap-2.5 rounded-xl border bg-white px-3.5 focus-within:ring-2 focus-within:ring-offset-2 dark:border-white/15 dark:bg-white/[0.04]">
+              {searching ? (
+                <Loader2
+                  className="text-page-muted h-[1.125rem] w-[1.125rem] shrink-0 animate-spin"
+                  aria-hidden="true"
+                />
+              ) : (
+                <Search
+                  className="text-page-muted h-[1.125rem] w-[1.125rem] shrink-0"
+                  strokeWidth={1.75}
+                  aria-hidden="true"
+                />
+              )}
+              {/* 16px on a phone: below that iOS zooms the page in on focus. */}
+              <input
+                {...search}
+                placeholder="Search an address or place"
+                className="placeholder:text-page-muted w-full min-w-0 text-ellipsis bg-transparent text-base font-medium outline-none focus-visible:ring-0 focus-visible:ring-offset-0 sm:text-[0.9375rem]"
+              />
+              {query ? (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setQuery('');
+                    inputRef.current?.focus();
+                  }}
+                  aria-label="Clear search"
+                  className="text-page-muted [@media(hover:hover)]:hover:text-page -me-1.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-full transition-colors duration-150"
+                >
+                  <X className="h-4 w-4" aria-hidden="true" />
+                </button>
+              ) : null}
+            </div>
+            <p className="text-muted-light mt-2 text-xs font-medium leading-4">
+              Hotel, apartment, estate, building or Plus Code
+            </p>
+
+            {showList ? (
+              <div className="mt-2">
+                {suggestions.length > 0 ? (
+                  <ul
+                    id="nexg-place-suggestions"
+                    role="listbox"
+                    aria-label="Suggested places"
+                    className="-mx-3"
+                  >
+                    {suggestions.map((s, i) => (
+                      <li
+                        key={s.place_id ?? `known:${i}:${s.lat},${s.lng}`}
+                        id={`nexg-place-${i}`}
+                        role="option"
+                        aria-selected={i === active}
+                      >
+                        <button
+                          type="button"
+                          tabIndex={-1}
+                          onMouseEnter={() => setActive(i)}
+                          onClick={() => void pick(i)}
+                          className={
+                            'flex min-h-[3.25rem] w-full items-center gap-3.5 rounded-xl px-3 py-2 text-start transition-colors duration-150 ' +
+                            (i === active ? 'bg-page/[0.06]' : '')
+                          }
+                        >
+                          <span className="text-muted-light flex w-6 shrink-0 justify-center">
+                            {picking === i ? (
+                              <Loader2 className="h-5 w-5 animate-spin" aria-hidden="true" />
+                            ) : (
+                              <MapPin className="h-5 w-5" strokeWidth={1.5} aria-hidden="true" />
+                            )}
+                          </span>
+                          <span className="min-w-0 flex-1">
+                            <span className="block truncate text-[0.9375rem] font-medium leading-5">
+                              <Highlighted text={s.main} matches={s.matches} />
+                            </span>
+                            {s.secondary ? (
+                              <span className="text-muted-light mt-0.5 block truncate text-xs font-medium leading-4">
+                                {s.secondary}
+                              </span>
+                            ) : null}
+                          </span>
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                ) : (
+                  <p className="text-muted-light py-4 text-center text-sm font-medium">
+                    {searching
+                      ? 'Looking…'
+                      : (problem ??
+                        `Nothing matched “${query.trim()}”. Try a building, an estate or a Plus Code.`)}
+                  </p>
+                )}
+                {suggestions.length > 0 && problem ? (
+                  <p className="text-muted-light mt-1 text-xs font-medium">{problem}</p>
+                ) : null}
+                {suggestions.some((s) => s.place_id) ? (
+                  <p className="text-muted-light mt-1 text-end text-[0.6875rem] font-medium">
+                    Powered by Google
+                  </p>
+                ) : null}
+              </div>
+            ) : null}
+          </>
+        )}
+
+        <div className={confirming ? undefined : 'mt-3'}>
+          <UseMyLocation variant="sheet" onDone={finish} onConfirming={setConfirming} />
+        </div>
+
+        {confirming ? null : (
+          <p className="text-muted-light mt-3 text-xs font-medium leading-4">
+            Changing this re-checks your cart, fees and delivery times.
+          </p>
+        )}
+      </div>
+    );
+  }
+
   return (
     <div
       role="dialog"
       aria-label="Choose where to deliver"
-      className={
-        inline
-          ? 'w-full'
-          : 'border-border bg-surface absolute left-0 right-auto top-[calc(100%+0.5rem)] z-50 w-[min(34rem,calc(100vw-2rem))] rounded-2xl border p-4 shadow-2xl sm:p-5'
-      }
+      className="border-border bg-surface absolute left-0 right-auto top-[calc(100%+0.5rem)] z-50 w-[min(34rem,calc(100vw-2rem))] rounded-2xl border p-4 shadow-2xl sm:p-5"
     >
       <div className="mb-3 flex items-center justify-between gap-3">
         <h2 className="text-base font-extrabold tracking-tight">Deliver to</h2>
@@ -154,19 +300,8 @@ export function Panel({
           <Search className="text-muted-light h-4 w-4 shrink-0" aria-hidden="true" />
         )}
         <input
-          ref={inputRef}
-          value={query}
-          onChange={(e) => setQuery(e.target.value)}
-          onKeyDown={onKeyDown}
+          {...search}
           placeholder="Hotel, apartment, estate, building or Plus Code…"
-          aria-label="Search for an address"
-          role="combobox"
-          aria-expanded={suggestions.length > 0}
-          aria-controls="nexg-place-suggestions"
-          aria-activedescendant={suggestions.length > 0 ? `nexg-place-${active}` : undefined}
-          aria-autocomplete="list"
-          autoComplete="off"
-          spellCheck={false}
           className="placeholder:text-muted-light w-full bg-transparent text-sm font-semibold outline-none"
         />
         {query ? (

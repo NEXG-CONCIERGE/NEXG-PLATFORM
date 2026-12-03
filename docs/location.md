@@ -35,7 +35,7 @@ The resolution ladder runs on every load with no prompt and no interaction. Firs
 | 5 | Nothing known → the sheet, once per visit | browser | `empty` |
 | 6 | IP city, from the edge headers | `cityFromConnection()` | `city` |
 
-Step 6 is deliberately the weakest. It is a city, not a place; it is labelled "from your connection" everywhere it appears; and **no price is ever locked against it** — checkout asks again.
+Step 6 is deliberately the weakest. It is a city, not a place; it is labelled "(estimated)" everywhere it appears; and **no price is ever locked against it** — checkout asks again.
 
 ---
 
@@ -45,7 +45,7 @@ Each is one banner under the nav and one chip variant. **No state blocks the pag
 
 | State | Chip | Banner |
 |---|---|---|
-| Skipped → IP city | `Nairobi · from your connection` | city-wide estimates, we ask again at checkout |
+| Skipped → IP city | `Nairobi (estimated)` | city-wide estimates, we ask again at checkout |
 | Blocked in the browser | `Choose a delivery location` | shown once, padlock hint, search stays the control |
 | Confirmed pin, beyond every city we serve | `[Village], Kitui · Outside coverage` | nearest served city with the **real** distance past its edge, waitlist |
 | City not launched | `Kampala · Not live yet` | readable pages, ordering closed, waitlist |

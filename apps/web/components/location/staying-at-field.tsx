@@ -20,7 +20,7 @@ import * as React from 'react';
  *     is one
  *   * searches as you type, against the same endpoint the header
  *     panel uses
- *   * hands off to the same "Where should we deliver?" sheet for
+ *   * hands off to the same "Delivery address" picker for
  *     the GPS path, rather than growing a second picker
  *
  * Choosing something here sets the delivery location for the
@@ -77,7 +77,7 @@ export function StayingAtField({
 
     /*
      * A city guessed from the connection is not an address.
-     * Putting "Nairobi · from your connection" in a field asking
+     * Putting "Nairobi (estimated)" in a field asking
      * where somebody is staying is a worse answer than an empty
      * box, and it is pre-filled, so most people would send it.
      *

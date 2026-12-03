@@ -113,12 +113,31 @@ module.exports = {
           to: { transform: 'translateX(100%)' },
         },
         'fade-in': { from: { opacity: '0' }, to: { opacity: '1' } },
+        'fade-out': { to: { opacity: '0' } },
+        /* A sheet from the bottom edge. Leaving has no `from`, so a sheet
+           that was dragged part of the way down carries on from there. */
+        'slide-in-bottom': {
+          from: { transform: 'translateY(100%)' },
+          to: { transform: 'translateY(0)' },
+        },
+        'slide-out-bottom': { to: { transform: 'translateY(100%)' } },
+        /* A box in the middle of the screen: it never grows from nothing. */
+        'pop-in': {
+          from: { opacity: '0', transform: 'scale(0.96)' },
+          to: { opacity: '1', transform: 'scale(1)' },
+        },
+        'pop-out': { to: { opacity: '0', transform: 'scale(0.98)' } },
         shimmer: { '100%': { transform: 'translateX(100%)' } },
       },
       animation: {
         'slide-in-right': 'slide-in-right 220ms cubic-bezier(0.32, 0.72, 0, 1)',
         'slide-out-right': 'slide-out-right 180ms cubic-bezier(0.32, 0.72, 0, 1)',
         'fade-in': 'fade-in 150ms ease-out',
+        'fade-out': 'fade-out 180ms ease-out forwards',
+        'slide-in-bottom': 'slide-in-bottom 300ms cubic-bezier(0.32, 0.72, 0, 1)',
+        'slide-out-bottom': 'slide-out-bottom 220ms cubic-bezier(0.32, 0.72, 0, 1) forwards',
+        'pop-in': 'pop-in 200ms cubic-bezier(0.23, 1, 0.32, 1)',
+        'pop-out': 'pop-out 150ms ease-out forwards',
         shimmer: 'shimmer 1.6s infinite',
       },
     },

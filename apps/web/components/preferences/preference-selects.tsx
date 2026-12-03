@@ -1,5 +1,6 @@
 'use client';
 
+import { cn } from '@nexg/ui';
 import { ChevronDown, Loader2 } from 'lucide-react';
 import { usePathname, useRouter } from 'next/navigation';
 import * as React from 'react';
@@ -9,8 +10,6 @@ import { notifyPreferencesUpdated } from '@/components/consent/personalized-chro
 import { setDisplayCurrency, useDisplayCurrency } from '@/lib/currency/client';
 import { CURRENCIES } from '@/lib/currency/money';
 import { AUTHORED_LOCALES, dirFor, localeName } from '@/lib/i18n/dictionaries';
-
-import { CurrencyFlag } from './flags';
 
 /** The language part of a tag, as the lists use it: `pt-BR` → `pt`. */
 export const baseLocale = (locale: string) => locale.toLowerCase().split('-')[0] ?? locale;
@@ -46,59 +45,67 @@ export function languageValue(locale: string): string {
   return (AUTHORED_LOCALES as readonly string[]).includes(base) ? base : 'en';
 }
 
-const pill =
-  'bg-surface text-ink focus-visible:ring-gold h-8 cursor-pointer appearance-none rounded-full pe-7 text-xs font-bold focus-visible:outline-none focus-visible:ring-2 disabled:opacity-60';
+/*
+ * One of the menu's two chips: what is chosen, and a chevron.
+ *
+ * The control is a native <select> lying invisible over the chip, so it
+ * takes the tap and the keyboard, a screen reader hears a select, and a
+ * phone opens its own picker, which is the easiest list to use one-handed.
+ * What shows is the chip under it: a list's own text cannot be sized or
+ * weighted the same in every browser, and at the size a chip wants, iOS
+ * zooms the page in when a select is tapped.
+ *
+ * The chip sits on the menu's ground, so its colours are the page's, set
+ * by hand; the list it opens is given a ground and a text colour for each
+ * theme, so it is never light text on a light list.
+ */
+const pillSelect =
+  'peer absolute inset-0 h-full w-full cursor-pointer appearance-none rounded-full text-base opacity-0 disabled:cursor-default [&>option]:bg-white [&>option]:text-ink dark:[&>option]:bg-night dark:[&>option]:text-page';
 
-/* A native <select> dressed as one of the menu's pills: the phone's own
-   picker opens, which is the easiest list to use one-handed. */
+const pillFace =
+  'border-page-line text-page pointer-events-none inline-flex h-10 items-center gap-1.5 whitespace-nowrap rounded-full border bg-white pe-3 ps-4 text-sm font-bold transition-colors duration-150 dark:border-white/15 dark:bg-white/[0.04] [@media(hover:hover)]:peer-hover:border-ink/40 dark:[@media(hover:hover)]:peer-hover:border-white/40 peer-focus-visible:ring-gold peer-focus-visible:ring-offset-bg peer-focus-visible:ring-2 peer-focus-visible:ring-offset-2 peer-disabled:opacity-60';
+
 function Pill({
-  icon,
-  busy,
   children,
+  shown,
+  lang,
+  busy,
 }: {
-  icon?: React.ReactNode;
-  busy?: boolean;
+  /** The <select>. It comes first, so the chip can follow its hover and focus. */
   children: React.ReactNode;
+  /** What the chip reads. */
+  shown: string;
+  lang?: string;
+  busy?: boolean;
 }) {
   return (
-    <span className="relative inline-flex items-center">
-      {icon && (
-        <span className="pointer-events-none absolute start-3 flex items-center">{icon}</span>
-      )}
+    <span className="relative inline-flex min-w-0">
       {children}
-      {busy ? (
-        <Loader2
-          className="text-muted pointer-events-none absolute end-2.5 h-3.5 w-3.5 animate-spin"
-          aria-hidden="true"
-        />
-      ) : (
-        <ChevronDown
-          className="text-muted pointer-events-none absolute end-2.5 h-3.5 w-3.5"
-          aria-hidden="true"
-        />
-      )}
+      <span aria-hidden="true" className={cn(pillFace, 'min-w-0')}>
+        <span lang={lang} className="truncate">
+          {shown}
+        </span>
+        {busy ? (
+          <Loader2 className="text-page-muted h-4 w-4 animate-spin" />
+        ) : (
+          <ChevronDown className="text-page-muted h-4 w-4" strokeWidth={2} />
+        )}
+      </span>
     </span>
   );
 }
 
-export function LanguagePill({
-  locale,
-  label,
-  icon,
-}: {
-  locale: string;
-  label: string;
-  icon?: React.ReactNode;
-}) {
+export function LanguagePill({ locale, label }: { locale: string; label: string }) {
   const { busy, choose } = useLanguageChoice(locale);
+  const value = languageValue(locale);
   return (
-    <Pill icon={icon} busy={busy !== null}>
+    <Pill shown={localeName(value)} lang={value} busy={busy !== null}>
       <select
         aria-label={label}
-        value={languageValue(locale)}
+        value={value}
         disabled={busy !== null}
         onChange={(event) => void choose(event.target.value)}
-        className={`${pill} ${icon ? 'ps-9' : 'ps-3'}`}
+        className={pillSelect}
       >
         {AUTHORED_LOCALES.map((option) => (
           <option key={option} value={option} lang={option}>
@@ -123,29 +130,19 @@ export function CurrencyOptions() {
   );
 }
 
-/*
- * The pill reads just the code ("KES"); the list it opens names each one.
- * The select sits invisible over the label, so it still takes the tap and
- * the keyboard, and screen readers hear the select.
- */
+/* The chip reads just the code ("KES"); the list it opens names each one. */
 export function CurrencyPill({ label }: { label: string }) {
   const { currency } = useDisplayCurrency();
   return (
-    <Pill icon={<CurrencyFlag code={currency} className="!h-3 !w-[1.125rem]" />}>
+    <Pill shown={currency}>
       <select
         aria-label={label}
         value={currency}
         onChange={(event) => setDisplayCurrency(event.target.value)}
-        className="peer absolute inset-0 cursor-pointer opacity-0"
+        className={pillSelect}
       >
         <CurrencyOptions />
       </select>
-      <span
-        aria-hidden="true"
-        className={`${pill} peer-focus-visible:ring-gold pointer-events-none inline-flex items-center ps-9 peer-focus-visible:ring-2`}
-      >
-        {currency}
-      </span>
     </Pill>
   );
 }

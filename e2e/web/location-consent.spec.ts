@@ -111,7 +111,13 @@ test.describe('location is never read without a gesture', () => {
       .getByRole('banner')
       .getByRole('button', { name: /deliver to/i })
       .click();
-    const sheet = page.getByRole('dialog', { name: /where should we deliver/i });
+    const picker = page.getByRole('dialog', { name: /delivery address/i });
+    await expect(picker).toBeVisible();
+
+    /* The search and the button that reads a position are one step in,
+       behind "Add a new address". Getting there must not ask either. */
+    await picker.getByRole('button', { name: /add a new address/i }).click();
+    const sheet = page.getByRole('dialog', { name: /add a new address/i });
     await expect(sheet).toBeVisible();
     await page.waitForTimeout(500);
 
@@ -207,7 +213,7 @@ test.describe('a guessed city is never presented as an address', () => {
    * field guarded on `coverage`, which looked right — and
    * Nairobi's own IP coordinate falls inside a live zone, so an
    * IP guess comes back `covered` and filled the box with
-   * "Nairobi · from your connection". Pre-filled, so most people
+   * "Nairobi (estimated)". Pre-filled, so most people
    * would have sent it.
    *
    * It cannot reproduce in development, because the edge headers
@@ -222,7 +228,7 @@ test.describe('a guessed city is never presented as an address', () => {
         JSON.stringify({
           step: 'ip_city',
           place: {
-            label: 'Nairobi · from your connection',
+            label: 'Nairobi (estimated)',
             city: 'Nairobi',
             lat: -1.2921,
             lng: 36.8219,

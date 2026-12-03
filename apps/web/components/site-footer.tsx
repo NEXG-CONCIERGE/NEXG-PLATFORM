@@ -7,10 +7,11 @@ import { DATA_PROTECTION_POLICY_URL, NEW_TAB } from '@/lib/legal-documents';
 import type { Locale, Translate } from '@/lib/i18n/dictionaries';
 
 import { Logo } from './logo';
+import { SocialLinks } from './social-links';
 
 /**
  * The site footer: a dark rounded panel with a gold top edge, the logo and
- * where NexG is live on the left, and three link columns as cards.
+ * NexG's social accounts on the left, and three link columns as cards.
  *
  * A link with no `href` is a page that does not exist yet: it is listed,
  * marked "Soon", and not clickable, rather than leading to a dead page.
@@ -95,6 +96,8 @@ export async function SiteFooter({
             >
               <Logo onDark className="h-28 w-auto sm:h-32" />
             </Link>
+            {/* NexG's social accounts: here, and no longer in the menu. */}
+            <SocialLinks />
           </div>
 
           <nav aria-label="Footer" className="grid gap-4 sm:grid-cols-3 sm:gap-5 lg:gap-8">

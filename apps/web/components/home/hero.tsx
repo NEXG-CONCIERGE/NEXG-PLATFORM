@@ -230,7 +230,7 @@ function HeroSearch({ copy }: { copy: HeroCopy }) {
   /*
    * Nothing asks for a location when the page opens. The first search of a
    * visit without an exact spot (nothing at all, or only the connection's
-   * guess of a city) opens "Where should we deliver?" first, so the results
+   * guess of a city) opens the "Delivery address" picker first, so the results
    * are what is around them. After the sheet has been answered or skipped,
    * searches go straight through.
    */

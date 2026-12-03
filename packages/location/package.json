@@ -19,6 +19,7 @@
   },
   "dependencies": {
     "@nexg/ui": "workspace:*",
+    "@radix-ui/react-dialog": "1.1.4",
     "lucide-react": "0.469.0"
   },
   "devDependencies": {

@@ -199,7 +199,7 @@ export async function noteLocationEvent(
  * a place: the headers resolve to the exit point of a mobile
  * network, which in Kenya can be a different town from the
  * handset. So it is used only to open the site somewhere
- * plausible, it is always labelled "from your connection", and
+ * plausible, it is always labelled "(estimated)", and
  * no price is ever locked against it.
  *
  * Vercel sets these at the edge. Locally there are none, and the
@@ -217,7 +217,7 @@ export async function cityFromConnection(): Promise<{ step: 'ip_city'; place: Pl
    * because `Number(null)` is 0 and `Number.isFinite(0)` is
    * true. Reading them straight through resolved every local
    * request to 0°N 0°E — a real point in the Gulf of Guinea —
-   * and the site opened on "Nairobi · from your connection" with
+   * and the site opened on "Nairobi (estimated)" with
    * a banner offering Karen, 4,085 km away. Nothing errored.
    * It was simply confidently wrong, which is the failure mode
    * this whole layer exists to avoid.
@@ -241,7 +241,7 @@ export async function cityFromConnection(): Promise<{ step: 'ip_city'; place: Pl
   return {
     step: 'ip_city',
     place: {
-      label: `${decodeURIComponent(city)} · from your connection`,
+      label: `${decodeURIComponent(city)} (estimated)`,
       city: decodeURIComponent(city),
       city_slug: citySlug,
       lat,

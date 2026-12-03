@@ -83,8 +83,8 @@ export const CHIP_COPY: Record<ChipState, { title: string; hint: string }> = {
     hint: 'Prices and merchants depend on it',
   },
   city: {
-    title: '', // filled with "<City> · from your connection"
-    hint: 'Set an exact spot for prices',
+    title: '', // filled with "<City> (estimated)"
+    hint: 'Add your address for exact prices',
   },
   set: { title: '', hint: '' },
   qr: { title: '', hint: "From your host's QR card" },
