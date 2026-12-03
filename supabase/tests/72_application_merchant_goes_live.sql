@@ -35,6 +35,27 @@ returns void language sql as $f$
   insert into public.merchant_dpa_acceptance (merchant_id, version, accepted_by, details, reference)
   select p_merchant, (public.fn_merchant_dpa_current_version()).version, p_user, '{}'::jsonb,
     'NXG-DPA-' || upper(left(md5(p_merchant::text), 12));
+  -- NexG's signed copies of both (20270387000100: going live needs them).
+  insert into public.merchant_agreement_signer (signatory_name, signatory_title,
+    representative_name, representative_title, po_box, registered_office, email, phone, website,
+    in_room_commission_pct, signature_path, signature_type, signature_sha256)
+  select 'Test Signatory', 'Director', 'Test Signatory', 'Director', '100', 'Moi Avenue, Nairobi',
+    'legal@example.test', '+254700000000', 'nexg.test', 10,
+    'signer/' || gen_random_uuid() || '.png', 'image/png', repeat('a', 64)
+  where not exists (select 1 from public.merchant_agreement_signer);
+  insert into public.merchant_agreement_signed (merchant_id, acceptance_id, agreement_id, version,
+    signer_id, storage_path, sha256, bytes, pages, reference, template_version, effective_on, details)
+  select x.merchant_id, x.id, x.agreement_id, x.version,
+    (select s.id from public.merchant_agreement_signer s order by s.created_at desc limit 1),
+    'signed/' || x.merchant_id || '/' || gen_random_uuid() || '.pdf', repeat('b', 64), 1000, 5,
+    'NXG-MA-' || upper(left(md5(x.id::text), 12)), 'test', current_date, '{}'::jsonb
+  from public.merchant_agreement_acceptance x where x.merchant_id = p_merchant;
+  update public.merchant_dpa_acceptance
+  set storage_path = 'dpa/' || merchant_id || '/' || gen_random_uuid() || '.pdf',
+      sha256 = repeat('c', 64), bytes = 1000, pages = 4, render_version = 'test',
+      signer_id = (select s.id from public.merchant_agreement_signer s order by s.created_at desc limit 1),
+      copy_stored_at = now()
+  where merchant_id = p_merchant;
 $f$;
 
 insert into auth.users (

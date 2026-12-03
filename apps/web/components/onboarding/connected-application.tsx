@@ -766,9 +766,10 @@ export function ConnectedApplication({
         onSubmit={submit}
         renderAgreement={() => (
           <p className="border-border text-muted mb-4 rounded-xl border p-4 text-sm font-semibold leading-[1.6]">
-            That is all we need to review your application. Once NexG approves it, you finish the
-            rest from your dashboard: your onboarding details, the merchant agreement and your
-            documents. We take your business live once they are in and checked.
+            That is all we need to open your workspace. You finish the rest from your dashboard:
+            your business details, hours, what you sell, payout details, the merchant agreement, the
+            data processing agreement and your documents. NexG then checks your documents, signs
+            both agreements and approves you, and your business goes live.
           </p>
         )}
         canSubmit={!emailOtpEnabled || emailIsVerified}

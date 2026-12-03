@@ -1,3 +1,4 @@
+import { approvalBlockers, describeItems, type OpenItem } from '@/lib/merchant-final-step';
 import {
   BadgeCheck,
   Building2,
@@ -515,23 +516,19 @@ async function ReviewPane({
    * merchant page, so the button is not offered when the database will refuse.
    * Older merchants without the list keep the documents-and-branch rule.
    */
-  let open: { label: string; who: string; count?: number }[] | null = null;
+  let open: OpenItem[] | null = null;
   if (mode === 'activate') {
     const { data: todo } = await supabase.rpc('rpc_merchant_setup_todo', {
       p_merchant_id: merchantId,
     });
-    open =
-      (todo as { items?: { label: string; who: string; count?: number }[] } | null)?.items ?? null;
+    open = (todo as { items?: OpenItem[] } | null)?.items ?? null;
   }
-  const ready = open ? open.length === 0 : standing.allVerified && detail.branches > 0;
-  const blocker = open
-    ? open.length
-      ? `Still open: ${open
-          .map(
-            (item) =>
-              `${item.label}${item.count ? ` (${item.count})` : ''}${item.who === 'merchant' ? ' (merchant)' : ''}`,
-          )
-          .join('; ')}.`
+  /* The signatures are done by the button itself (sign and approve, 3 Dec 2026). */
+  const blocking = open ? approvalBlockers(open) : null;
+  const ready = blocking ? blocking.length === 0 : standing.allVerified && detail.branches > 0;
+  const blocker = blocking
+    ? blocking.length
+      ? `Still open: ${describeItems(blocking)}.`
       : null
     : !standing.allVerified
       ? `Verify every required document first (${left} of ${standing.required} still to verify).`

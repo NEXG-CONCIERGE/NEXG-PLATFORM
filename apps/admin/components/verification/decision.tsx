@@ -158,7 +158,7 @@ export function VerificationDecision({
           title={offNote ?? (!ready && mode !== 'review' ? (blocker ?? undefined) : undefined)}
           onClick={() => (mode === 'review' ? setDecision('approved') : void activate())}
         >
-          {busy && mode !== 'review' ? 'Activating…' : 'Approve & Activate'}
+          {busy && mode !== 'review' ? 'Signing…' : 'Sign & approve'}
         </PaneButton>
       </div>
       {(offNote || (blocker && !ready && mode !== 'review')) && (

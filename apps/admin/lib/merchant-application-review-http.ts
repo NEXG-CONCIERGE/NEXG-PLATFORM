@@ -233,17 +233,7 @@ export function merchantApplicationReviewHandler(ports: ReviewTransportPorts) {
         record.operation_id !== input.operationId
       )
         throw new Error('Invalid review response.');
-      if (input.decision === 'approved' && ports.goLive) {
-        // The approval is saved either way; going live is reported, not assumed.
-        let notLive: string | null;
-        try {
-          notLive = await bounded(() => ports.goLive!(input.merchantId, controller.signal));
-        } catch {
-          notLive = 'Going live could not be confirmed. Use Take live on the merchant record.';
-        }
-        headers['x-merchant-live'] = notLive ? 'false' : 'true';
-        if (notLive) headers['x-merchant-live-detail'] = encodeURIComponent(notLive.slice(0, 300));
-      }
+      // Sign first: going live needs both signed copies (20270387000100).
       if (input.decision === 'approved' && ports.issueAgreement) {
         // The approval is saved either way; signing is reported, not assumed.
         let agreement: { issued: boolean; detail: string };
@@ -258,6 +248,17 @@ export function merchantApplicationReviewHandler(ports: ReviewTransportPorts) {
         }
         headers['x-merchant-agreement'] = agreement.issued ? 'signed' : 'waiting';
         headers['x-merchant-agreement-detail'] = encodeURIComponent(agreement.detail.slice(0, 400));
+      }
+      if (input.decision === 'approved' && ports.goLive) {
+        // The approval is saved either way; going live is reported, not assumed.
+        let notLive: string | null;
+        try {
+          notLive = await bounded(() => ports.goLive!(input.merchantId, controller.signal));
+        } catch {
+          notLive = 'Going live could not be confirmed. Use Take live on the merchant record.';
+        }
+        headers['x-merchant-live'] = notLive ? 'false' : 'true';
+        if (notLive) headers['x-merchant-live-detail'] = encodeURIComponent(notLive.slice(0, 300));
       }
       return Response.json(record, { headers });
     } catch (error) {

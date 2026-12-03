@@ -139,8 +139,8 @@ export default async function MerchantDashboard() {
 
   const person = firstName(m.contact_name, m.name);
 
-  // Approve first (20270124000100): an approved merchant that is not live yet
-  // sees what is left before NexG takes it live. Null before that migration.
+  // A merchant that is not live yet sees what is left: its own steps, then
+  // NexG's checks, signatures and approval (20270387000100).
   const todo =
     dashboard && !live
       ? (await supabase.rpc('rpc_merchant_setup_todo', { p_merchant_id: me.id })).data
@@ -236,10 +236,19 @@ export default async function MerchantDashboard() {
   const missingDocs = ((reqRes.data as { id: string }[] | null) ?? []).filter(
     (r) => !have.has(r.id),
   ).length;
+  /* One checklist before going live (3 Dec 2026): what you sell and payout
+     details are on it as recommended steps, and the documents banner gives way
+     to it. */
+  const checklist = dashboard && !live && todoItems.length > 0;
+  const recommended: SetupTodoItem[] = [];
+  if (checklist && progress && !progress.step_catalogue)
+    recommended.push({ key: 'catalogue', who: 'merchant', label: 'Add what you sell' });
+  if (checklist && progress && !progress.step_payout)
+    recommended.push({ key: 'payout', who: 'merchant', label: 'Your payout details' });
 
   return (
     <>
-      {missingDocs > 0 && (
+      {missingDocs > 0 && !checklist && (
         <div className="mx-auto max-w-[90rem] px-4 pt-6 sm:px-8">
           <div className="border-gold/50 bg-surface flex flex-wrap items-center gap-3 rounded-2xl border p-4">
             <p className="min-w-0 flex-1 text-[0.9375rem] font-extrabold">
@@ -259,7 +268,7 @@ export default async function MerchantDashboard() {
       )}{' '}
       {dashboard ? (
         <>
-          <SetupTodo items={todoItems} />
+          <SetupTodo items={todoItems} recommended={recommended} />
           <LiveGaps items={liveGaps} />
           <HomeLive
             m={m}

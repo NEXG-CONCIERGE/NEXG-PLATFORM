@@ -38,6 +38,13 @@ export default async function MerchantApplicationsPage({
         <ConsoleHeader title="Merchant applications" breadcrumb="Merchants / Applications" />
         <main className="px-4 py-6 sm:px-8">
           <MerchantTabs current="applications" />
+          <p className="text-muted mb-4 mt-4 max-w-3xl text-sm font-semibold leading-[1.7]">
+            A sent registration now opens the merchant&rsquo;s workspace straight away, so new
+            applications no longer wait here. The merchant finishes setting up in their portal;
+            staff then check the documents and press <strong>Sign and approve</strong> on the
+            merchant record (or in Verification), which signs the agreement and the DPA and takes
+            the business live.
+          </p>
           <ApplicationReviewUnavailable
             status={error instanceof ReviewSourceError ? error.status : 503}
           />

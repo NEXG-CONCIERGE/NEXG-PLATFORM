@@ -47,8 +47,8 @@ select lives_ok(
 
 select ok(
   pg_temp.keys(public.fn_merchant_go_live_missing('0e720000-0000-4000-8000-0000000000c1'))
-    @> array['agreement', 'agreement_details', 'application', 'branch', 'documents', 'onboarding_details'],
-  'before approval the list starts with NexG''s approval and everything the merchant still owes');
+    @> array['agreement', 'agreement_details', 'agreement_signed', 'branch', 'documents', 'dpa_signed', 'onboarding_details'],
+  'once sent, the list has everything the merchant still owes and NexG''s two signatures (20270387000100)');
 
 -- ------------------------------------------------------------------ approval
 
